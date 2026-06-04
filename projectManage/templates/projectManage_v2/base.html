@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>项目交付管理平台</title>
+    <link rel="stylesheet" href="{% static 'projectManage/css/project_manage.css' %}">
+</head>
+<body>
+
+<aside class="sidebar">
+
+    <a class="brand" href="{% url 'pm_project_list' %}">
+        项目交付管理平台
+    </a>
+
+    <nav class="menu">
+
+        <div class="menu-group">
+
+            <div class="menu-title">
+                项目信息管理
+            </div>
+
+            <div class="submenu">
+
+                <a href="{% url 'pm_project_list' %}"
+                   class="{% if request.resolver_match.url_name == 'pm_project_list' %}active{% endif %}">
+                    项目列表
+                </a>
+
+                <a href="{% url 'pm_project_add' %}"
+                   class="{% if request.resolver_match.url_name == 'pm_project_add' %}active{% endif %}">
+                    新增项目
+                </a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+</aside>
+
+<main class="content">
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

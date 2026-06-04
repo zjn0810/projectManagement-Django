@@ -1,0 +1,30 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>导入服务器</h1>
+        <p>{{ project.name }} · 支持 CSV、XLS、XLSX，列名需要包含：服务器SN、供应商。</p>
+    </div>
+    <a class="button" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
+</div>
+
+<section class="panel narrow">
+    {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+    {% if result %}
+    <div class="notice success">
+        导入完成：新增 {{ result.created }}，更新 {{ result.updated }}，跳过 {{ result.skipped }}。
+    </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
+        <label>
+            文件
+            <input type="file" name="file" accept=".csv,.xls,.xlsx" required>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">开始导入</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

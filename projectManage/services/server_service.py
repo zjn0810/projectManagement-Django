@@ -1,0 +1,240 @@
+import csv
+from dataclasses import dataclass
+from pathlib import Path
+
+from django.db import transaction
+
+from projectManage.models import Project, RepairRecord, ServerAsset
+
+
+@dataclass(frozen=True)
+class ImportResult:
+    created: int = 0
+    updated: int = 0
+    skipped: int = 0
+
+
+def get_project_stats(project: Project) -> dict:
+    servers = ServerAsset.objects.filter(project=project, is_deleted=False)
+    repairs = RepairRecord.objects.filter(server__project=project, is_deleted=False)
+
+    return {
+        "total_count": servers.count(),
+        "normal_count": servers.filter(status=ServerAsset.STATUS_NORMAL).count(),
+        "pending_count": repairs.filter(is_completed=RepairRecord.RepairStatus.PENDING).count(),
+        "repairing_count": repairs.filter(is_completed=RepairRecord.RepairStatus.DOING).count(),
+        "completed_count": repairs.filter(is_completed=RepairRecord.RepairStatus.DONE).count(),
+    }
+
+
+def get_sn_values(project: Project, stat_type: str) -> list[str]:
+    servers = ServerAsset.objects.filter(project=project, is_deleted=False)
+    repairs = RepairRecord.objects.filter(server__project=project, is_deleted=False)
+
+    if stat_type == "all":
+        return list(servers.order_by("sn").values_list("sn", flat=True))
+    if stat_type == "normal":
+        return list(
+            servers.filter(status=ServerAsset.STATUS_NORMAL)
+            .order_by("sn")
+            .values_list("sn", flat=True)
+        )
+    if stat_type == "abnormal":
+        return list(
+            servers.filter(status=ServerAsset.STATUS_ABNORMAL)
+            .order_by("sn")
+            .values_list("sn", flat=True)
+        )
+    if stat_type == "repairing":
+        return list(
+            repairs.filter(is_completed=False)
+            .order_by("server__sn")
+            .values_list("server__sn", flat=True)
+            .distinct()
+        )
+    if stat_type == "completed":
+        return list(
+            repairs.filter(is_completed=True)
+            .order_by("server__sn")
+            .values_list("server__sn", flat=True)
+            .distinct()
+        )
+    return []
+
+
+UNFINISHED_STATUSES = [
+    RepairRecord.RepairStatus.PENDING,
+    RepairRecord.RepairStatus.DOING,
+]
+
+def sync_server_status(server: ServerAsset) -> None:
+    has_unfinished_repair = server.repair_records.filter(
+        is_deleted=False,
+        is_completed__in=UNFINISHED_STATUSES,
+    ).exists()
+
+    server.status = (
+        ServerAsset.STATUS_ABNORMAL
+        if has_unfinished_repair
+        else ServerAsset.STATUS_NORMAL
+    )
+
+    server.save(update_fields=["status", "updated_at"])
+
+
+def import_servers_from_table(project: Project, file_obj) -> ImportResult:
+    rows = _read_table_rows(file_obj)
+    required_columns = {"服务器SN", "供应商"}
+
+    columns = set(rows[0].keys()) if rows else set()
+    if not required_columns.issubset(columns):
+        missing = required_columns - columns
+        raise ValueError(f"文件缺少必要列：{', '.join(sorted(missing))}")
+
+    created = 0
+    updated = 0
+    skipped = 0
+
+    with transaction.atomic():
+        for row in rows:
+            sn = (row.get("服务器SN") or "").strip()
+            supplier = (row.get("供应商") or "").strip()
+
+            if not sn:
+                skipped += 1
+                continue
+
+            _, was_created = ServerAsset.objects.update_or_create(
+                project=project,
+                sn=sn,
+                defaults={
+                    "supplier": supplier,
+                    "is_deleted": False,
+                },
+            )
+
+            if was_created:
+                created += 1
+            else:
+                updated += 1
+
+    return ImportResult(created=created, updated=updated, skipped=skipped)
+
+
+def import_servers_from_csv(project: Project, file_obj) -> ImportResult:
+    return import_servers_from_table(project, file_obj)
+
+
+CONFIG_COLUMN_MAP = {
+    "服务器SN": "sn",
+    "SN": "sn",
+    "供应商": "supplier",
+    "设备状态": "status",
+    "状态": "status",
+    "BMC_IP": "bmc_ip",
+    "机柜": "rack",
+    "机位": "rack_position",
+    "服务器型号": "server_model",
+    "CPU型号": "cpu_model",
+    "内存型号": "memory_model",
+    "内存SN": "memory_sns",
+    "系统盘型号": "sys_disk_model",
+    "系统盘SN": "sys_disk_sns",
+    "数据盘型号": "data_disk_model",
+    "数据盘SN":"data_disk_sns",
+    "GPU型号": "gpu_model",
+    "GPU数量": "gpu_count",
+    "GPU_SN": "gpu_sns",
+    "业务网卡型号": "service_network_card_model",
+    "业务网卡SN列表": "service_network_card_sns",
+    "存储网卡型号": "service_network_card_model",
+    "存储网卡SN": "storage_network_card_sns",
+    "计算网卡型号": "compute_network_card_model",
+    "compute_network_card_sns": "计算网卡SN列表",
+    "备注": "remark",
+}
+
+
+def import_server_config(project: Project, file_obj) -> ImportResult:
+    rows = _read_table_rows(file_obj)
+
+    created = 0
+    updated = 0
+    skipped = 0
+
+    with transaction.atomic():
+        for row in rows:
+            data = _normalize_config_row(row)
+            sn = data.pop("sn", "")
+
+            if not sn:
+                skipped += 1
+                continue
+
+            supplier = data.pop("supplier", "")
+            defaults = {key: value for key, value in data.items() if value not in ("", None)}
+            if supplier:
+                defaults["supplier"] = supplier
+            defaults["is_deleted"] = False
+
+            _, was_created = ServerAsset.objects.update_or_create(
+                project=project,
+                sn=sn,
+                defaults=defaults,
+            )
+
+            if was_created:
+                created += 1
+            else:
+                updated += 1
+
+    return ImportResult(created=created, updated=updated, skipped=skipped)
+
+
+def _read_table_rows(file_obj) -> list[dict]:
+    suffix = Path(file_obj.name).suffix.lower()
+
+    if suffix == ".csv":
+        decoded_lines = (line.decode("utf-8-sig") for line in file_obj)
+        return list(csv.DictReader(decoded_lines))
+
+    if suffix in {".xls", ".xlsx"}:
+        try:
+            import pandas as pd
+        except ImportError as exc:
+            raise ValueError("缺少 pandas，无法读取 Excel 文件") from exc
+
+        try:
+            df = pd.read_excel(file_obj).fillna("")
+        except ImportError as exc:
+            package_name = "openpyxl" if suffix == ".xlsx" else "xlrd"
+            raise ValueError(f"缺少 {package_name}，无法读取 {suffix} 文件") from exc
+
+        return df.to_dict("records")
+
+    raise ValueError("仅支持 CSV、XLS、XLSX 文件")
+
+
+def _normalize_config_row(row: dict) -> dict:
+    normalized = {}
+
+    for source_key, model_key in CONFIG_COLUMN_MAP.items():
+        value = row.get(source_key)
+        if value is None:
+            continue
+
+        value = str(value).strip()
+        if model_key == "status":
+            value = _normalize_status(value)
+        if model_key == "gpu_count":
+            value = int(value) if value.isdigit() else None
+
+        normalized[model_key] = value
+
+    return normalized
+
+
+def _normalize_status(value: str) -> str:
+    if value in {"异常", "abnormal", "0"}:
+        return ServerAsset.STATUS_ABNORMAL
+    return ServerAsset.STATUS_NORMAL

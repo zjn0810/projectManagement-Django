@@ -1,0 +1,102 @@
+{% extends "dashboard.html" %}
+
+{% block content %}
+
+{% load static %}
+    <link rel="stylesheet" href="{% static 'css/repair_add.css' %}">
+
+<div class="container-box">
+
+    <div class="title">新增维修工单</div>
+
+    {% if error %}
+        <div style="color:#ef4444;margin-bottom:10px;">
+            提交失败：{{ error }}
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="repairForm">
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+            <label>服务器SN</label>
+            <div class="sn-box">
+                <input type="text" id="server_sn" name="server_sn" autocomplete="off" required>
+                <div id="sn-list"></div>
+            </div>
+
+            <label>服务器供应商</label>
+            <input type="text" id="server_vendor" name="server_vendor" readonly>
+
+            <label>报修时间</label>
+            <input type="datetime-local" name="report_time" id="report_time">
+
+            <label>维修完成时间</label>
+            <input type="datetime-local" name="repair_finish_time">
+
+            <label>是否维修完成</label>
+            <select name="is_completed">
+                <option value="0">未完成</option>
+                <option value="1">已完成</option>
+            </select>
+
+            <label>是否返厂</label>
+            <select name="is_return_factory">
+                <option value="0">否</option>
+                <option value="1">是</option>
+            </select>
+
+            <label>返厂时间</label>
+            <input type="datetime-local" name="return_factory_time">
+
+            <label>返回时间</label>
+            <input type="datetime-local" name="return_time">
+
+            <label>故障现象</label>
+            <textarea name="fault_description"></textarea>
+
+            <label>故障原因</label>
+            <textarea name="fault_reason"></textarea>
+
+            <label>维修方法</label>
+            <textarea name="repair_method"></textarea>
+
+            <label>维修主体</label>
+            <input name="repair_entity">
+            <label>返厂状态</label>
+
+            <select name="return_status">
+                <option value="0">未返厂</option>
+                <option value="1">已返厂</option>
+            </select>
+
+            <label>故障截图</label>
+
+            <input
+                type="file"
+                name="fault_screenshot"
+                accept=".png,.jpg,.jpeg,.gif"
+            />
+
+            <label>故障日志</label>
+
+            <input
+                type="file"
+                name="fault_log_file"
+            />
+
+            <label>备注</label>
+            <textarea name="remark"></textarea>
+
+            <button type="submit" class="btn">提交工单</button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script src="{% static 'js/repair_add.js' %}"></script>
+
+{% endblock %}

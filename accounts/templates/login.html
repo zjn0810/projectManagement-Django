@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI算力设备管理平台</title>
+
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+
+<body>
+
+<!-- WebGL背景 -->
+<canvas id="webgl"></canvas>
+
+<!-- HUD层 -->
+<div class="hud-grid"></div>
+<div class="hud-scan"></div>
+
+<!-- 登录区域 -->
+<main class="login">
+
+    <section class="panel">
+
+        <header class="title">
+            <h1>AI算力设备管理平台</h1>
+            <p>AI COMPUTE DEVICE MANAGEMENT PLATFORM</p>
+        </header>
+
+        <form method="post" class="form">
+
+            {% csrf_token %}
+
+            <label for="id_username">用户名</label>
+            <input
+                    id="id_username"
+                    type="text"
+                    name="username"
+                    autocomplete="username"
+                    placeholder="请输入用户名"
+                    required
+            >
+
+            <label for="id_password">密码</label>
+            <input
+                    id="id_password"
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    placeholder="请输入密码"
+                    required
+            >
+
+            {% if error %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <button type="submit">
+                登 录
+            </button>
+
+        </form>
+
+        <footer>
+            GPU CLUSTER MANAGEMENT SYSTEM
+        </footer>
+
+    </section>
+
+</main>
+
+<script src="{% static 'js/webgl_hud.js' %}"></script>
+
+</body>
+
+</html>

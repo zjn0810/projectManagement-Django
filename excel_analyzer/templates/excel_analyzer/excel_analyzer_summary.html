@@ -1,0 +1,367 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>物料编码总计</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --primary: #2f6fd6;
+        --primary-strong: #1f55b6;
+        --primary-soft: #e6f0ff;
+        --accent: #21a0ff;
+        --text: #1f2a44;
+        --muted: #667085;
+        --border: #e3e8f0;
+        --success: #1fbf75;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        background: radial-gradient(circle at top right, #eaf2ff 0%, #f7f9fd 40%, #f1f4f9 100%);
+        color: var(--text);
+      }
+      .page {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 220px 1fr;
+      }
+      .sidebar {
+        background: #0f2d5c;
+        color: #e9f1ff;
+        padding: 24px 18px;
+      }
+      .brand {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 24px;
+      }
+      .nav {
+        display: grid;
+        gap: 10px;
+        font-size: 14px;
+      }
+      .nav-item {
+        display: block;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: #e9f1ff;
+        text-decoration: none;
+      }
+      .nav-item.active {
+        background: rgba(255, 255, 255, 0.22);
+        font-weight: 700;
+      }
+      .content {
+        padding: 28px 32px 40px;
+        position: relative;
+      }
+      .content::before {
+        content: "";
+        position: absolute;
+        top: 12px;
+        right: 24px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(47, 111, 214, 0.16), rgba(47, 111, 214, 0));
+        z-index: 0;
+      }
+      .content::after {
+        content: "";
+        position: absolute;
+        top: 140px;
+        left: 40px;
+        width: 140px;
+        height: 140px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, rgba(33, 160, 255, 0.12), rgba(47, 111, 214, 0));
+        z-index: 0;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        position: relative;
+        z-index: 1;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin-top: 6px;
+        font-size: 13px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 12px 30px rgba(21, 44, 86, 0.08);
+        position: relative;
+        z-index: 1;
+        animation: card-in 0.35s ease;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        align-items: end;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input[type="text"], input[type="file"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+      }
+      .btn {
+        border: none;
+        background: linear-gradient(135deg, #2f6fd6, #1f8bff);
+        color: #fff;
+        font-weight: 700;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(47, 111, 214, 0.25);
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .alert {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .alert.error {
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+        color: var(--danger);
+      }
+      .alert.warn {
+        background: #fff7e6;
+        border: 1px solid #fde2b3;
+        color: #b45309;
+      }
+      .summary {
+        margin: 16px 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+      }
+      .summary .chip {
+        background: #f1f6ff;
+        border: 1px solid #dbe7ff;
+        color: #2454b2;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .summary .chip:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(47, 111, 214, 0.15);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      thead th {
+        text-align: left;
+        color: var(--muted);
+        font-weight: 600;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        background: #f7f9fc;
+      }
+      tbody td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      tbody tr:hover {
+        background: #f6f9ff;
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 20px 0;
+      }
+      .section-title {
+        margin: 18px 0 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1f3d7a;
+      }
+      @keyframes card-in {
+        from { transform: translateY(6px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      @media (max-width: 980px) {
+        .page { grid-template-columns: 1fr; }
+        .sidebar { display: none; }
+        .content { padding: 22px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <aside class="sidebar">
+        <div class="brand">金蝶风格 · 工具栏</div>
+        <div class="nav">
+          <a class="nav-item" href="/excel-analyzer/">物料编码单筛</a>
+          <a class="nav-item active" href="/excel-analyzer/summary/">物料编码总计</a>
+        </div>
+      </aside>
+      <main class="content">
+        <div class="header">
+          <div>
+            <h1>物料编码总计</h1>
+            <div class="subtitle">按物料编码汇总统计（自动剔除异常采购单位/规格型号）。</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="cached_file_path" value="{{ cached_file_path }}" />
+            <input type="hidden" name="cached_file_name" value="{{ cached_file_name }}" />
+            <div class="form-grid">
+              <div>
+                <label>上传 Excel（.xlsx）</label>
+                <input type="file" name="excel_file" accept=".xlsx" />
+                <div class="hint">首次上传后，可直接点击统计。</div>
+              </div>
+              <div>
+                <label>本地文件路径（可选）</label>
+                <input type="text" name="file_path" placeholder="例如：C:\Users\zhangjiannan\Desktop\Test\xxx.xlsx" />
+                <div class="hint">服务器可访问路径时可直接填写。</div>
+              </div>
+              <div>
+                <button class="btn" type="submit">开始统计</button>
+              </div>
+            </div>
+          </form>
+
+          {% for error in errors %}
+            <div class="alert error">{{ error }}</div>
+          {% endfor %}
+          {% for warning in warnings %}
+            <div class="alert warn">{{ warning }}</div>
+          {% endfor %}
+          {% if has_cached_file %}
+            <div class="alert warn">已缓存文件：{{ cached_file_name }}</div>
+          {% endif %}
+
+          {% if results %}
+            <div class="summary">
+              <div class="chip">数据来源：{{ source_name }}</div>
+              <div class="chip">数据行数：{{ row_count }}</div>
+              <div class="chip">物料编码数：{{ results|length }}</div>
+              <div class="chip">异常数据行：{{ abnormal_count }}</div>
+            </div>
+
+            <div class="section-title">统计结果</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>编号</th>
+                  <th>物料编码</th>
+                  <th>物料名称</th>
+                  <th>物料类别</th>
+                  <th>采购总量</th>
+                  <th>含税合计</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in results %}
+                  <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ row.code }}</td>
+                    <td>{{ row.material_name }}</td>
+                    <td>{{ row.material_category }}</td>
+                    <td>{{ row.qty_sum_display }}</td>
+                    <td>{{ row.amount_sum_display }}</td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="empty">未读取到有效物料编码。</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+
+            {% if abnormal_rows %}
+              <div class="section-title">异常数据（已排除）</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>原始行号</th>
+                    <th>采购日期</th>
+                    <th>供应商</th>
+                    <th>物料类别</th>
+                    <th>单据状态</th>
+                    <th>关闭状态</th>
+                    <th>物料编码</th>
+                    <th>物料名称</th>
+                    <th>规格型号</th>
+                    <th>采购单位</th>
+                    <th>含税单价</th>
+                    <th>采购数量</th>
+                    <th>含税合计</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in abnormal_rows %}
+                    <tr>
+                      <td>{{ row.row_index }}</td>
+                      <td>{{ row.purchase_date }}</td>
+                      <td>{{ row.supplier }}</td>
+                      <td>{{ row.material_category }}</td>
+                      <td>{{ row.document_status }}</td>
+                      <td>{{ row.close_status }}</td>
+                      <td>{{ row.code }}</td>
+                      <td>{{ row.material_name }}</td>
+                      <td>{{ row.spec_model }}</td>
+                      <td>{{ row.purchase_unit }}</td>
+                      <td>{{ row.unit_price_display }}</td>
+                      <td>{{ row.qty_display }}</td>
+                      <td>{{ row.amount_display }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% endif %}
+          {% elif source_name %}
+            <div class="empty">未生成结果，请检查表格数据。</div>
+          {% endif %}
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

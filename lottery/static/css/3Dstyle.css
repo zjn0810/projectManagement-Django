@@ -1,0 +1,153 @@
+/* 设置整个页面的默认字体为 Arial，如果 Arial 不可用则使用无衬线字体 */
+body {
+    font-family: Arial, sans-serif;
+}
+
+/* 设置 h1 标题的样式 */
+h1 {
+    text-align: center;
+    font-weight: bold;
+    font-size: 24px;
+}
+
+/* 设置容器元素的样式，使用 Flexbox 布局 */
+.container {
+    display: flex;
+}
+
+/* 设置侧边栏的样式 */
+.sidebar {
+    width: 200px;
+}
+
+/* 设置侧边栏内按钮的样式 */
+.sidebar button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+/* 设置侧边栏内激活状态的按钮样式 */
+.sidebar button.active {
+    background-color: #bc9c56;
+    color: white;
+}
+
+/* 设置内容区域的样式 */
+.content {
+    flex-grow: 1;
+    padding: 20px;
+}
+
+/* 设置内容区域中每一行的样式 */
+.content .row {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.content label {
+    margin-right: 10px;
+}
+
+.content .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.content .checkbox-group input[type="checkbox"] {
+    display: none;
+}
+
+.content .checkbox-group label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin: 5px;
+    cursor: pointer;
+    background-color: #f0f0f0;
+}
+
+.content .checkbox-group input[type="checkbox"]:checked + label {
+    background-color: lightgray;
+}
+
+.content .checkbox-group.sha-hao input[type="checkbox"]:checked + label {
+    background-color: red;
+    color: white;
+}
+
+.content .checkbox-group.ding-dan input[type="checkbox"]:checked + label {
+    background-color: green;
+    color: white;
+}
+
+.content .output {
+    margin-top: 20px;
+    position: relative;
+}
+
+.output textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 300px;
+    height: 600px;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    resize: vertical;
+    font-size: 14px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+}
+
+.combination-count {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    font-size: 14px;
+    color: #666;
+}
+
+.description {
+    margin-top: 10px;
+    text-align: left;
+}
+
+.flex-container {
+    display: flex;
+    flex-direction: row;
+    gap: 60px;
+}
+
+/* Custom CSS for larger text display area */
+.large-text-area {
+    min-height: 100px;
+    padding: 10px;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+
+.btn-margin {
+    margin-right: 40px;
+}
+
+/* 只针对排除形态复选框设置间距 */
+.checkbox-group.exclude-shape-checkbox input[type="checkbox"]:checked + label {
+    margin-right: 50px; /* 设置每个复选框之间的水平间距 */
+    background-color: red;
+    color: #000000;
+}
+
+.checkbox-group.exclude-shape-checkbox label {
+    margin-right: 50px; /* 设置每个标签之间的水平间距 */
+}

@@ -1,0 +1,28 @@
+{% extends "dashboard.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="panel">
+
+    <h2>导入SN-供应商数据</h2>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <input type="file" name="file" accept=".xlsx,.xls" required>
+
+        <button type="submit">上传并导入</button>
+    </form>
+
+    {% if msg %}
+        <p style="margin-top:20px;color:green;">{{ msg }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p style="margin-top:20px;color:red;">{{ error }}</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

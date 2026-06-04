@@ -1,0 +1,83 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>维修记录</h1>
+        <p>{{ project.name }}</p>
+    </div>
+    <div class="button-row">
+        <a class="button" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
+        <a class="button primary" href="{% url 'pm_repair_add' project.id %}">新建维修</a>
+    </div>
+</div>
+
+<section class="panel">
+    <table>
+    <colgroup>
+        <col style="width: 120px;">
+        <col style="width: 120px;">
+        <col style="width: 160px;">
+        <col style="width: 260px;">  <!-- 故障现象 -->
+        <col style="width: 120px;">
+        <col style="width: 100px;">
+        <col style="width: 140px;">
+        <col style="width: 160px;">
+        <col style="width: 120px;">
+        <col style="width: 80px;">
+        <col style="width: 80px;">
+        <col style="width: 120px;">
+    </colgroup>
+        <thead>
+        <tr>
+            <th>SN</th>
+            <th>供应商</th>
+            <th>报修时间</th>
+            <th>故障现象</th>
+            <th>维修状态</th>
+            <th>返厂</th>
+            <th>返厂状态</th>
+            <th>返回时间</th>
+            <th>维修主体</th>
+            <th>截图</th>
+            <th>日志</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for record in records %}
+        <tr>
+            <td>{{ record.server.sn }}</td>
+            <td>{{ record.server.supplier|default:"-" }}</td>
+            <td>{{ record.report_time|date:"Y-m-d" }}</td>
+            <td>{{ record.fault_description|default:"-"|truncatechars:40 }}</td>
+            <td>{{ record.get_is_completed_display }}</td>
+            <td>{{ record.get_is_return_factory_display }}</td>
+            <td>{% if record.return_status %}已返厂{% else %}未返厂{% endif %}</td>
+            <td>{{ record.return_time|date:"Y-m-d"|default:"-" }}</td>
+            <td>{{ record.repair_entity|default:"-" }}</td>
+            <td>
+                {% if record.fault_screenshot %}
+                <a href="{{ record.fault_screenshot.url }}" target="_blank">查看</a>
+                {% else %}-{% endif %}
+            </td>
+            <td>
+                {% if record.fault_log_file %}
+                <a href="{{ record.fault_log_file.url }}" target="_blank">下载</a>
+                {% else %}-{% endif %}
+            </td>
+            <td class="actions">
+                <a href="{% url 'pm_repair_detail' project.id record.id %}">详情</a>
+                <a href="{% url 'pm_repair_edit' project.id record.id %}">编辑</a>
+                <a class="danger" href="{% url 'pm_repair_delete' project.id record.id %}">删除</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="10" class="empty">暂无维修记录。</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

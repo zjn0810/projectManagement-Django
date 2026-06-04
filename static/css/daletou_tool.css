@@ -1,0 +1,124 @@
+.container {
+    margin-top: 50px;
+}
+
+.btn-calculate {
+    margin-top: 10px;
+}
+
+.progress {
+    display: none;
+}
+
+.filters-section {
+    margin-bottom: 20px;
+}
+
+.number-circle {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    border-radius: 50%;
+    background-color: #e9ecef;
+    margin-right: 5px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.number-circle.checked {
+    background-color: #28a745;
+    color: white;
+}
+
+.number-circle.red.checked {
+    background-color: #f60606;
+}
+
+.number-circle.orange.checked {
+    background-color: #fd7e14;
+}
+
+.number-rectangle {
+    display: inline-block;
+    padding: 5px 10px;
+    margin-right: 5px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    font-size: 14px;
+    background-color: #e9ecef;
+}
+
+.number-rectangle.checked {
+    background-color: #28a745;
+    color: white;
+}
+
+.number-rectangle.red.checked {
+    background-color: #f4031a;
+}
+
+.number-rectangle.orange.checked {
+    background-color: #f37106;
+}
+
+.checkbox-group-interval {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.checkbox-group-interval .number-rectangle {
+    width: calc(100% / 14 - 10px);
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
+
+/* 进度条样式 */
+#progress {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px; /* 进度条高度 */
+    background-color: #007bff; /* 进度条颜色 */
+    z-index: 9999;
+}
+
+#progress .bar {
+    width: 0;
+    height: 100%;
+    background-color: #17a2b8; /* 进度条动画颜色 */
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+@keyframes progress-bar-stripes {
+    from {
+        background-position: 1rem 0;
+    }
+    to {
+        background-position: 0 0;
+    }
+}
+
+
+.btn-margin {
+    margin-right: 40px; /* 或者使用其他你想要的距离值 */
+}
+
+/* 控制每条数据的样式 */
+.number-item {
+    width: 150px; /* 设置固定宽度，可以根据需要调整 */
+    height: 20px; /* 设置固定高度，可以根据需要调整 */
+    padding: 3px; /* 可以根据需要调整间距 */
+    box-sizing: border-box; /* 内边距和边框不会增加元素的宽度 */
+    text-align: left; /* 居中显示 */
+    /* border: 1px solid #ccc; /* 添加边框, 注释掉就没有边框了 */
+    margin: 2px; /* 控制每个项之间的间距 */
+    flex-shrink: 0; /* 防止元素缩小以适应容器 */
+    color: black; /* 设置字体颜色为黑色 */
+}
+

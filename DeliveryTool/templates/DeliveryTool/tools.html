@@ -1,0 +1,104 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工具导航</title>
+    <style>
+      :root {
+        --bg: #0f111a;
+        --card: #1a1f2e;
+        --accent: #6be1ff;
+        --muted: #8a93a6;
+        --text: #eef1f7;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 24px;
+      }
+      h1 { margin: 0 0 16px; font-size: 26px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 18px;
+        text-decoration: none;
+        color: var(--text);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      }
+      .title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .desc {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .tag {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        color: var(--accent);
+        background: rgba(107, 225, 255, 0.12);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>工具导航</h1>
+    <div class="grid">
+      <a class="card" href="/ip/">
+        <div class="title">IP 查询</div>
+        <div class="desc">手动输入或自动识别访问 IP 的归属地。</div>
+        <div class="tag">/ip/</div>
+      </a>
+      <a class="card" href="/ip-monitor/">
+        <div class="title">IP 监控</div>
+        <div class="desc">读取日志，按国家/地区/设备类型统计访问。</div>
+        <div class="tag">/ip-monitor/</div>
+      </a>
+      <a class="card" href="/tree/">
+        <div class="title">Love Tree</div>
+        <div class="desc">爱情树动画页面。</div>
+        <div class="tag">/tree/</div>
+      </a>
+      <a class="card" href="/logtool/">
+        <div class="title">日志工具</div>
+        <div class="desc">GPU 日志分析工具集合。</div>
+        <div class="tag">/logtool/</div>
+      </a>
+      <a class="card" href="/pcie-io/">
+        <div class="title">PCIe IO 资源分析</div>
+        <div class="desc">上传 lspci_vt.txt，计算 IO/MEM 资源占用并判断是否超限。</div>
+        <div class="tag">/pcie-io/</div>
+      </a>
+      <a class="card" href="/excel-analyzer/">
+        <div class="title">物料编码单独筛选</div>
+        <div class="desc">上传 Excel，按物料编码汇总数量、金额、均价与最低价。</div>
+        <div class="tag">/excel-analyzer/</div>
+      </a>
+      <a class="card" href="/lottery/">
+        <div class="title">抽奖工具</div>
+        <div class="desc">输入候选名单，按指定数量随机抽取结果。</div>
+        <div class="tag">/lottery/</div>
+      </a>
+    </div>
+  </body>
+</html>

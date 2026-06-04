@@ -1,0 +1,21 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ title }}</h1>
+        <p>{{ project.name }}</p>
+    </div>
+    <a class="button" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
+</div>
+
+<section class="panel narrow">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <div class="form-actions">
+            <button class="button primary" type="submit">保存</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

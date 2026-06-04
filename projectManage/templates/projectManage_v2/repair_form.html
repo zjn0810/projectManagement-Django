@@ -1,0 +1,47 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <div>
+        <h1 style="margin:0; font-size:1.8rem;">{{ title }}</h1>
+        <p style="margin:0.3rem 0 0 0; color:#666;">{{ project.name }}</p>
+    </div>
+    <a class="button" href="{% url 'pm_repair_list' project.id %}" style="background:#f0f0f0; color:#333; border:1px solid #ccc; padding:0.5rem 1rem; border-radius:4px; text-decoration:none;">
+        返回维修列表
+    </a>
+</div>
+
+<section class="panel narrow" style="background:#fff; padding:2rem; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+    {% if error %}
+    <div class="notice error" style="background:#ffe6e6; color:#c00; padding:0.8rem 1rem; border-radius:4px; margin-bottom:1rem;">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="form-grid" style="display:grid; grid-template-columns:1fr; gap:1rem;">
+        {% csrf_token %}
+        <label style="display:flex; flex-direction:column; font-weight:500; color:#333;">
+            服务器
+            <select name="server_id" {% if record %}disabled{% endif %} required
+                    style="margin-top:0.4rem; padding:0.5rem; border:1px solid #ccc; border-radius:4px; font-size:1rem;">
+                {% for server in servers %}
+                <option value="{{ server.id }}" {% if selected_server.id == server.id %}selected{% endif %}>
+                    {{ server.sn }}{% if server.supplier %} / {{ server.supplier }}{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <div style="margin-top:0.5rem;">
+            {{ form.as_div }}
+        </div>
+
+        <div class="form-actions" style="margin-top:1.5rem;">
+            <button class="button primary" type="submit"
+                    style="background:#007bff; color:#fff; border:none; padding:0.6rem 1.2rem; border-radius:4px; cursor:pointer; font-size:1rem;">
+                保存
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>项目列表</h1>
+        <p>每个项目复用同一套服务器、维修和统计功能。</p>
+    </div>
+    <a class="button primary" href="{% url 'pm_project_add' %}">新增项目</a>
+</div>
+
+<section class="panel">
+    <table>
+        <thead>
+        <tr>
+            <th>项目名称</th>
+            <th>GPU型号</th>
+            <th>服务器型号</th>
+            <th>项目地点</th>
+            <th>入场时间</th>
+            <th>服务器规模</th>
+            <th>我司负责人</th>
+            <th>甲方负责人</th>
+            <th>交付状态</th>
+            <th>交付结束时间</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for project in projects %}
+        <tr>
+            <td><a href="{% url 'pm_project_detail' project.id %}">{{ project.name }}</a></td>
+            <td>{{ project.gpu_model|default:"-" }}</td>
+            <td>{{ project.server_model|default:"-" }}</td>
+            <td>{{ project.location|default:"-" }}</td>
+            <td>
+                {% if project.entry_time %}
+                    {{ project.entry_time|date:"Y-m-d" }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>{{ project.project_size|default:"-" }}</td>
+            <td>{{ project.owner|default:"-" }}</td>
+            <td>{{ project.customer_contact|default:"-" }}</td>
+            <td>{{ project.get_status_display }}</td>
+            <td>
+            {% if project.finish_time %}
+                {{ project.finish_time|date:"Y-m-d" }}
+            {% else %}
+                -
+            {% endif %}
+        </td>
+            <td class="actions">
+                <a href="{% url 'pm_project_detail' project.id %}">控制台</a>
+                <a href="{% url 'pm_project_edit' project.id %}">编辑</a>
+                <a class="danger" href="{% url 'pm_project_delete' project.id %}">删除</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="10" class="empty">暂无项目，先新增一个项目用于测试。</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

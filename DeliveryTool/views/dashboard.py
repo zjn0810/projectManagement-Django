@@ -1,0 +1,6 @@
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+
+@login_required
+def dashboard(request):
+    return HttpResponse("登录成功 - 系统主页")

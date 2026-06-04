@@ -1,0 +1,309 @@
+{% extends "dashboard.html" %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/repair_add.css' %}">
+
+<div class="container-box">
+
+    <div class="title">
+        编辑维修工单
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+            <!-- SN -->
+            <label>服务器SN</label>
+
+            <div class="sn-box">
+
+                <input
+                    type="text"
+                    id="server_sn"
+                    name="server_sn"
+                    autocomplete="off"
+                    value="{{ obj.server_sn }}"
+                    required
+                >
+
+                <div id="sn-list"></div>
+
+            </div>
+
+            <!-- 供应商 -->
+            <label>服务器供应商</label>
+
+            <input
+                type="text"
+                id="server_vendor"
+                name="server_vendor"
+                value="{{ obj.server_vendor }}"
+                readonly
+            >
+
+            <!-- 报修时间 -->
+            <label>报修时间</label>
+
+            <input
+                type="datetime-local"
+                name="report_time"
+                value="{{ obj.report_time|date:'Y-m-d\\TH:i' }}"
+                required
+            >
+
+            <!-- 是否完成 -->
+            <label>是否完成</label>
+
+            <select name="is_completed">
+
+                <option value="0"
+                    {% if not obj.is_completed %}
+                        selected
+                    {% endif %}
+                >
+                    未完成
+                </option>
+
+                <option value="1"
+                    {% if obj.is_completed %}
+                        selected
+                    {% endif %}
+                >
+                    已完成
+                </option>
+
+            </select>
+
+            <!-- 完成时间 -->
+            <label>维修完成时间</label>
+
+            <input
+                type="datetime-local"
+                name="repair_finish_time"
+                value="{{ obj.repair_finish_time|date:'Y-m-d\\TH:i' }}"
+            >
+
+            <!-- 是否返厂 -->
+            <label>是否返厂</label>
+
+            <select name="is_return_factory">
+
+                <option value="0"
+                    {% if not obj.is_return_factory %}
+                        selected
+                    {% endif %}
+                >
+                    否
+                </option>
+
+                <option value="1"
+                    {% if obj.is_return_factory %}
+                        selected
+                    {% endif %}
+                >
+                    是
+                </option>
+
+            </select>
+
+            <!-- 返厂时间 -->
+            <label>返厂时间</label>
+
+            <input
+                type="datetime-local"
+                name="return_factory_time"
+                value="{{ obj.return_factory_time|date:'Y-m-d\\TH:i' }}"
+            >
+
+            <!-- 返回时间 -->
+            <label>返回时间</label>
+
+            <input
+                type="datetime-local"
+                name="return_time"
+                value="{{ obj.return_time|date:'Y-m-d\\TH:i' }}"
+            >
+
+            <!-- 返厂状态 -->
+            <label>返厂状态</label>
+
+            <select name="return_status">
+
+                <option value="0"
+                    {% if not obj.return_status %}
+                        selected
+                    {% endif %}
+                >
+                    进行中
+                </option>
+
+                <option value="1"
+                    {% if obj.return_status %}
+                        selected
+                    {% endif %}
+                >
+                    已完成
+                </option>
+
+            </select>
+
+            <!-- 故障现象 -->
+            <label>故障现象</label>
+
+            <textarea name="fault_description">{{ obj.fault_description }}</textarea>
+
+            <!-- 故障原因 -->
+            <label>故障原因</label>
+
+            <textarea name="fault_reason">{{ obj.fault_reason }}</textarea>
+
+            <!-- 维修方法 -->
+            <label>维修方法</label>
+
+            <textarea name="repair_method">{{ obj.repair_method }}</textarea>
+            <label>返厂状态</label>
+
+            <select name="return_status">
+
+                <option value="0"
+                    {% if not obj.return_status %}selected{% endif %}
+                >
+                    未返厂
+                </option>
+
+                <option value="1"
+                    {% if obj.return_status %}selected{% endif %}
+                >
+                    已返厂
+                </option>
+
+            </select>
+            <!-- 故障截图 -->
+            <label>故障截图</label>
+
+            <input type="file"
+                   name="fault_screenshot">
+
+            {% if obj.fault_screenshot %}
+
+            {% endif %}
+
+            <!-- 日志路径 -->
+            <label>故障日志</label>
+
+            <input type="file"
+                   name="fault_log_file">
+
+            {% if obj.fault_log_path %}
+
+            {% endif %}
+
+            <!-- 维修主体 -->
+            <label>维修主体</label>
+
+            <input
+                type="text"
+                name="repair_entity"
+                value="{{ obj.repair_entity }}"
+            >
+
+            <!-- 备注 -->
+            <label>备注</label>
+
+            <textarea name="remark">{{ obj.remark }}</textarea>
+
+            <!-- 按钮 -->
+            <label></label>
+
+            <div>
+
+                <button
+                    type="submit"
+                    class="btn"
+                >
+                    保存修改
+                </button>
+
+                <a
+                    href="/repair/list/"
+                    class="btn"
+                    style="
+                        margin-left:10px;
+                        background:#64748b;
+                        color:white;
+                        text-decoration:none;
+                        display:inline-block;
+                    "
+                >
+                    返回列表
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+
+const snInput = document.getElementById("server_sn");
+const snList = document.getElementById("sn-list");
+const vendorInput = document.getElementById("server_vendor");
+
+snInput.addEventListener("input", function () {
+
+    fetch(`/repair/sn/search/?keyword=${this.value}`)
+
+        .then(res => res.json())
+
+        .then(data => {
+
+            snList.innerHTML = "";
+
+            data.forEach(item => {
+
+                const div = document.createElement("div");
+
+                div.innerHTML = `
+                    <span class="sn-item-sn">${item.sn}</span>
+                    <span class="sn-item-supplier">${item.supplier}</span>
+                `;
+
+                div.onclick = function () {
+
+                    snInput.value = item.sn;
+
+                    vendorInput.value = item.supplier;
+
+                    snList.innerHTML = "";
+
+                };
+
+                snList.appendChild(div);
+
+            });
+
+        });
+
+});
+
+document.addEventListener("click", function(e){
+
+    if(!snInput.contains(e.target) &&
+       !snList.contains(e.target))
+    {
+        snList.innerHTML = "";
+    }
+
+});
+
+</script>
+
+{% endblock %}

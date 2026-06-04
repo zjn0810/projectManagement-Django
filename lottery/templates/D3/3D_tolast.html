@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>F3排列组合统计</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        #query-section, #table-section {
+            margin: 20px;
+        }
+        .dropdown {
+            margin-right: 10px;
+        }
+        .query-result {
+            margin-left: 20px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+        .highlight-red {
+            background-color: red;
+        }
+       .center-title {
+           text-align: center;
+        }
+    </style>
+    <script src="{% static 'js/jquery.js' %}"></script>
+</head>
+<body>
+    <div class="center-title">
+        <h1>F3排列组合统计</h1>
+    </div>
+    <div id="query-section">
+        <form id="queryForm" method="POST" style="display: inline-block;">
+            {% csrf_token %}
+            <label>F3：  百</label>
+            <select name="hundred" class="dropdown">
+                <option value="">选择</option>
+                {% for i in number_range %}
+                    <option value="{{ i }}">{{ i }}</option>
+                {% endfor %}
+            </select>
+            <label>十</label>
+            <select name="tens" class="dropdown">
+                <option value="">选择</option>
+                {% for i in number_range %}
+                    <option value="{{ i }}">{{ i }}</option>
+                {% endfor %}
+            </select>
+            <label>个</label>
+            <select name="ones" class="dropdown">
+                <option value="">选择</option>
+                {% for i in number_range %}
+                    <option value="{{ i }}">{{ i }}</option>
+                {% endfor %}
+            </select>
+            <button type="button" id="queryButton">查询</button>
+        </form>
+        <div class="query-result" id="queryResult">
+            {% if result %}
+                F3共{{ result.all }}条数据，{{ result.number }}出现过{{ result.count }}次，上次出现在{{ result.last_date }}，沉默时间: {{ result.gap }}
+            {% endif %}
+        </div>
+    </div>
+    <div id="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th rowspan="2">F3</th>
+                    <th rowspan="2">日期</th>
+                    <th rowspan="2">编号</th>
+                    <th rowspan="2">排列组合</th>
+                    <th rowspan="2">出现次数</th>
+                    <th colspan="8">沉默时间</th>
+                </tr>
+                <tr>
+                    <th>1000</th>
+                    <th>2000</th>
+                    <th>3000</th>
+                    <th>4000</th>
+                    <th>5000</th>
+                    <th>6000</th>
+                    <th>7000</th>
+                    <th>>7000</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for draw in draw_data %}
+                    <tr>
+                        <td>F3</td>
+                        <td>{{ draw.date|date:"Y年m月d日" }}</td>
+                        <td>{{ draw.issue }}</td>
+                        <td>{{ draw.number }}</td>
+                        <td>{{ draw.count }}</td>
+                        <td class="{% if draw.gap <= 1000 %}highlight-red{% endif %}">{% if draw.gap <= 1000 %}{{ draw.gap }}{% endif %}</td>
+                        <td class="{% if draw.gap > 1000 and draw.gap <= 2000 %}highlight-red{% endif %}">{% if draw.gap > 1000 and draw.gap <= 2000 %}{{ draw.gap }}{% endif %}</td>
+                        <td class="{% if draw.gap > 2000 and draw.gap <= 3000 %}highlight-red{% endif %}">{% if draw.gap > 2000 and draw.gap <= 3000 %}{{ draw.gap }}{% endif %}</td>
+                        <td class="{% if draw.gap > 3000 and draw.gap <= 4000 %}highlight-red{% endif %}">{% if draw.gap > 3000 and draw.gap <= 4000 %}{{ draw.gap }}{% endif %}</td>
+                        <td class="{% if draw.gap > 4000 and draw.gap <= 5000 %}highlight-red{% endif %}">{% if draw.gap > 4000 and draw.gap <= 5000 %}{{ draw.gap }}{% endif %}</td>
+                        <td class="{% if draw.gap > 5000 and draw.gap <= 6000 %}highlight-red{% endif %}">{% if draw.gap > 5000 and draw.gap <= 6000 %}{{ draw.gap }}{% endif %}</td>
+                        <td class="{% if draw.gap > 6000 and draw.gap <= 7000 %}highlight-red{% endif %}">{% if draw.gap > 6000 and draw.gap <= 7000 %}{{ draw.gap }}{% endif %}</td>
+                        <td class="{% if draw.gap > 7000 %}highlight-red{% endif %}">{% if draw.gap > 7000 %}{{ draw.gap }}{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            $('#queryButton').click(function () {
+                var formData = $('#queryForm').serialize();
+                $.ajax({
+                    type: 'POST',
+                    url: '{% url "lottery:3d_tolast" %}',
+                    data: formData,
+                    dataType: 'json',
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    success: function (response) {
+                        if (response.result) {
+                            $('#queryResult').html(`
+                                F3共${response.result.all}条数据，${response.result.number}出现过${response.result.count}次，上次出现在${response.result.last_date}，沉默时间: ${response.result.gap}
+                            `);
+                        } else {
+                            $('#queryResult').html('未找到相关记录');
+                        }
+                    },
+                    error: function (error) {
+                        console.error('Error:', error);
+                        $('#queryResult').html('查询过程中出现错误');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

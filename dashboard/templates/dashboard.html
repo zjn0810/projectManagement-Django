@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>DeliveryTool Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+
+<body>
+
+<!-- 左侧菜单 -->
+<div class="sidebar">
+
+    <!-- Logo -->
+    <div class="logo">
+        <a href="/dashboard/">DASHBOARD</a>
+    </div>
+
+    <!-- 项目管理 -->
+    <div class="menu-group">
+
+        <div class="menu-title {% if '/project/' in request.path %}active-parent{% endif %}"
+             onclick="toggleMenu('m1')">
+
+            <span>项目信息管理</span>
+            <span>▼</span>
+        </div>
+
+        <div class="submenu" id="m1">
+
+            <a href="/project/list/"
+               class="{% if request.path == '/project/list/' %}active{% endif %}">
+                项目列表
+            </a>
+
+            <a href="/project/add/"
+               class="{% if request.path == '/project/add/' %}active{% endif %}">
+                添加项目
+            </a>
+
+        </div>
+    </div>
+
+    <!-- 服务器管理 -->
+    <div class="menu-group">
+
+        <div class="menu-title {% if '/server/' in request.path %}active-parent{% endif %}"
+             onclick="toggleMenu('m2')">
+
+            <span>服务器管理</span>
+            <span>▼</span>
+        </div>
+
+        <div class="submenu" id="m2">
+
+            <div class="submenu" id="m2">
+
+            {% for project in sidebar_projects %}
+
+                <a href="/project/func/">
+                    {{ project.name }}
+                </a>
+
+            {% endfor %}
+
+
+        </div>
+
+        </div>
+    </div>
+
+    <!-- 维修管理 -->
+    <div class="menu-group">
+
+        <div class="menu-title {% if '/repair/' in request.path %}active-parent{% endif %}"
+             onclick="toggleMenu('m3')">
+
+            <span>维修管理</span>
+            <span>▼</span>
+        </div>
+
+        <div class="submenu" id="m3">
+
+            <a href="/repair/add/">新建维修记录</a>
+
+        </div>
+        <div class="submenu" id="m3">
+
+            <a href="/repair/list/">维修记录管理</a>
+
+        </div>
+    </div>
+
+    <!-- 供应商 -->
+    <div class="menu-group">
+
+        <div class="menu-title {% if '/supplier/' in request.path %}active-parent{% endif %}"
+             onclick="toggleMenu('m4')">
+
+            <span>供应商管理</span>
+            <span>▼</span>
+        </div>
+
+        <div class="submenu" id="m4">
+
+            <a href="/supplier/list/">供应商列表</a>
+
+        </div>
+    </div>
+
+    <!-- 用户 -->
+    <div class="menu-group">
+
+        <div class="menu-title {% if '/user/' in request.path %}active-parent{% endif %}"
+             onclick="toggleMenu('m5')">
+
+            <span>用户管理</span>
+            <span>▼</span>
+        </div>
+
+        <div class="submenu" id="m5">
+
+            <a href="/user/list/">用户列表</a>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- 右侧 -->
+<div class="content">
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+<script>
+
+function toggleMenu(id) {
+
+    const menu = document.getElementById(id);
+
+    if (menu.style.display === "none") {
+        menu.style.display = "block";
+    } else {
+        menu.style.display = "none";
+    }
+
+}
+
+</script>
+
+</body>
+</html>

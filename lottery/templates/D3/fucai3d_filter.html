@@ -1,0 +1,174 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <title>F3排列组合计算器</title>
+    <link rel="stylesheet" href="{% static 'css/3Dstyle.css' %}">
+</head>
+<body>
+    <h1>F3排列组合计算器</h1>
+    <div class="container">
+        <div class="content">
+            <p id="3d-content">
+              <div id="screenshot-area">
+                <div style="display: flex;">
+                    <div class="row">
+                        <label>全局排除:</label>
+                        <div class="checkbox-group sha-hao">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="sh_{{i}}" name="sha_hao" value="{{i}}"><label for="sh_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <label>全局定位:</label>
+                        <div class="checkbox-group ding-dan">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="dd_{{i}}" name="ding_dan" value="{{i}}"><label for="dd_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex;">
+                    <div class="row">
+                        <label>百位排除:</label>
+                        <div class="checkbox-group sha-hao">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="bw_sh_{{i}}" name="bai_wei_sha_hao" value="{{i}}"><label for="bw_sh_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <label>百位定位:</label>
+                        <div class="checkbox-group ding-dan">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="bw_dd_{{i}}" name="bai_wei_ding_dan" value="{{i}}"><label for="bw_dd_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex;">
+                    <div class="row">
+                        <label>十位排除:</label>
+                        <div class="checkbox-group sha-hao">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="sw_sh_{{i}}" name="shi_wei_sha_hao" value="{{i}}"><label for="sw_sh_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <label>十位定位:</label>
+                        <div class="checkbox-group ding-dan">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="sw_dd_{{i}}" name="shi_wei_ding_dan" value="{{i}}"><label for="sw_dd_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex;">
+                    <div class="row">
+                        <label>个位排除:</label>
+                        <div class="checkbox-group sha-hao">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="gw_sh_{{i}}" name="ge_wei_sha_hao" value="{{i}}"><label for="gw_sh_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <label>个位定位:</label>
+                        <div class="checkbox-group ding-dan">
+                            {% for i in numbers %}
+                            <input type="checkbox" id="gw_dd_{{i}}" name="ge_wei_ding_dan" value="{{i}}"><label for="gw_dd_{{i}}">{{i}}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex;">
+                        <div class="row">
+                            <label>排除跨度:</label>
+                            <div class="checkbox-group sha-hao">
+                                {% for i in numbers %}
+                                <input type="checkbox" id="kd_sh_{{i}}" name="sha_kuadu" value="{{i}}"><label for="kd_sh_{{i}}">{{i}}</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label>定位跨度:</label>
+                            <div class="checkbox-group ding-dan">
+                                {% for i in numbers %}
+                                <input type="checkbox" id="kd_dd_{{i}}" name="ding_kuadu" value="{{i}}"><label for="kd_dd_{{i}}">{{i}}</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                </div>
+
+                <div class="row">
+                    <label>排除和值:</label>
+                    <div class="checkbox-group sha-hao">
+                        {% for i in sums %}
+                        <input type="checkbox" id="shhz_{{i}}" name="sha_he_zhi" value="{{i}}"><label for="shhz_{{i}}">{{i}}</label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="row">
+                    <label>定位和值:</label>
+                    <div class="checkbox-group ding-dan">
+                        {% for i in sums %}
+                        <input type="checkbox" id="dhz_{{i}}" name="ding_he_zhi" value="{{i}}"><label for="dhz_{{i}}">{{i}}</label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="row">
+                    <label>排除出现次数:</label>
+                    <div class="checkbox-group sha-hao">
+                        {% for i in max_frequency %}
+                        <input type="checkbox" id="shfr_{{i}}" name="sha_frequence" value="{{i}}"><label for="shfr_{{i}}">{{i}}</label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class=flex-container style="display: flex;">
+                    <div class="row">
+                        <label>排除沉默时间:</label>
+                        <div class="checkbox-group sha-hao">
+                            <input type="checkbox" id="less_100" name="sha_tolastissue" value="0.1"><label for="less_100"><100</label>
+                            <input type="checkbox" id="less_500" name="sha_tolastissue" value="0.5"><label for="less_500"><500</label>
+                            <input type="checkbox" id="less_1000" name="sha_tolastissue" value="1"><label for="less_1000">0~1k</label>
+                            <input type="checkbox" id="less_2000" name="sha_tolastissue" value="2"><label for="less_2000">1~2k</label>
+                            <input type="checkbox" id="less_3000" name="sha_tolastissue" value="3"><label for="less_3000">2~3k</label>
+                            <input type="checkbox" id="less_4000" name="sha_tolastissue" value="4"><label for="less_4000">3~4k</label>
+                            <input type="checkbox" id="less_5000" name="sha_tolastissue" value="5"><label for="less_5000">4~5k</label>
+                            <input type="checkbox" id="less_6000" name="sha_tolastissue" value="6"><label for="less_6000">5~6k</label>
+                            <input type="checkbox" id="less_7000" name="sha_tolastissue" value="7"><label for="less_7000">6~7k</label>
+                            <input type="checkbox" id="less_8000" name="sha_tolastissue" value="8"><label for="less_8000">7~8k</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <label>定三/六:</label>
+                        <div class="checkbox-group ding-dan">
+                            <!-- for的值要和id对应，否则导致点击无效 -->
+                            <input type="checkbox" id="zusan" name="ding_zu" value="3"><label for="zusan">三</label>
+                            <input type="checkbox" id="zuliu" name="ding_zu" value="6"><label for="zuliu">六</label>
+                        </div>
+                    </div>
+                </div>
+              </div>
+                <div class="output">
+                    <button id="reset-btn" onclick="resetCheckboxes()">重置</button>
+                    <button id="screenshot-btn">保存筛选条件</button>
+
+                    <textarea id="output-text" rows="10" cols="50">{{ combinations|join:', ' }}</textarea>
+                    <div class="combination-count" id="combination-count">组合数量: {{ combinations|length }}</div>
+                </div>
+
+
+
+                </div>
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            </div>
+        </div>
+        <script src="{% static 'js/3D.js' %}"></script>
+        <script src="{% static 'js/html2canvas.min.js' %}"></script>
+        <script src="{% static 'js/screenshot.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ project.name }}</h1>
+        <p>{{ project.location|default:"未填写地点" }} · {{ project.owner|default:"未填写负责人" }}</p>
+    </div>
+    <div class="button-row">
+        <a class="button" href="{% url 'pm_server_import' project.id %}">导入服务器</a>
+        <a class="button" href="{% url 'pm_server_config_import' project.id %}">导入配置</a>
+        <a class="button" href="{% url 'pm_server_add' project.id %}">新增服务器</a>
+        <a class="button primary" href="{% url 'pm_repair_add' project.id %}">新建维修</a>
+    </div>
+</div>
+
+<section class="stats">
+    <button class="stat" data-type="all"><span>设备总数</span><strong>{{ stats.total_count }}</strong></button>
+    <button class="stat" data-type="normal"><span>正常设备</span><strong>{{ stats.normal_count }}</strong></button>
+    <button class="stat" data-type="abnormal"><span>待处理</span><strong>{{ stats.pending_count }}</strong></button>
+    <button class="stat" data-type="repairing"><span>维修中</span><strong>{{ stats.repairing_count }}</strong></button>
+    <button class="stat" data-type="completed"><span>已完成维修</span><strong>{{ stats.completed_count }}</strong></button>
+</section>
+
+<section class="panel">
+    <div class="section-head">
+        <h2>服务器列表</h2>
+        <a href="{% url 'pm_repair_list' project.id %}">查看维修记录</a>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th>SN</th>
+            <th>供应商</th>
+            <th>服务器型号</th>
+            <th>机柜</th>
+            <th>机位</th>
+            <th>bmc ip</th>
+            <th>内存型号</th>
+            <th>cpu型号</th>
+            <th>GPU型号</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for server in servers %}
+        <tr>
+            <td>{{ server.sn }}</td>
+            <td>{{ server.supplier|default:"-" }}</td>
+            <td>{{ server.server_model|default:"-" }}</td>
+            <td>{{ server.rack|default:"-" }}</td>
+            <td>{{ server.rack_position|default:"-" }}</td>
+            <td>{{ server.bmc_ip|default:"-" }}</td>
+            <td>{{ server.memory_model|default:"-" }}</td>
+            <td>{{ server.cpu_model|default:"-" }}</td>
+            <td>
+                {{ server.gpu_model|default:"-" }}
+                {% if server.gpu_count %} x {{ server.gpu_count }}{% endif %}
+            </td>
+            <td>{{ server.get_status_display }}</td>
+            <td class="actions">
+                <a href="{% url 'pm_server_detail' project.id server.id %}">详情</a>
+                <a href="{% url 'pm_server_edit' project.id server.id %}">编辑</a>
+                <a href="{% url 'pm_server_repair_add' project.id server.id %}">报修</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" class="empty">这个项目还没有服务器。</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<dialog id="sn-dialog">
+    <div class="dialog-head">
+        <strong>SN列表</strong>
+        <button onclick="document.getElementById('sn-dialog').close()">关闭</button>
+    </div>
+    <div id="sn-content" class="sn-list"></div>
+</dialog>
+
+<script>
+document.querySelectorAll(".stat").forEach((button) => {
+    button.addEventListener("click", () => {
+        fetch("{% url 'pm_sn_list' project.id %}?type=" + button.dataset.type)
+            .then((res) => res.json())
+            .then((data) => {
+                const content = document.getElementById("sn-content");
+                content.innerHTML = "";
+
+                if (!data.data.length) {
+                    content.innerHTML = "<div class='empty'>无数据</div>";
+                } else {
+                    data.data.forEach((sn) => {
+                        const item = document.createElement("div");
+                        item.textContent = sn;
+                        content.appendChild(item);
+                    });
+                }
+
+                document.getElementById("sn-dialog").showModal();
+            });
+    });
+});
+</script>
+{% endblock %}

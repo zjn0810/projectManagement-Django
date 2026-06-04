@@ -1,0 +1,35 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>导入服务器配置</h1>
+        <p>{{ project.name }} · 支持 CSV、XLS、XLSX。至少需要 SN 或 服务器SN 列。</p>
+    </div>
+    <a class="button" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
+</div>
+
+<section class="panel narrow">
+    {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+    {% if result %}
+    <div class="notice success">
+        导入完成：新增 {{ result.created }}，更新 {{ result.updated }}，跳过 {{ result.skipped }}。
+    </div>
+    {% endif %}
+
+    <div class="field-help">
+        可识别列：服务器SN、供应商、设备状态、BMC_IP、机柜、机位、机柜、服务器型号、CPU型号、内存型号、系统盘型号、系统盘SN（逗号分隔）、数据盘型号、数据盘SN（逗号分隔）、GPU型号、GPU数量、GPU_SN、业务网卡型号、业务网卡SN、存储网卡型号、存储网卡SN、计算网卡型号、计算网卡SN、备注。
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
+        <label>
+            配置文件
+            <input type="file" name="file" accept=".csv,.xls,.xlsx" required>
+        </label>
+        <div class="form-actions">
+            <button class="button primary" type="submit">开始导入</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

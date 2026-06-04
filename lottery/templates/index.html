@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>系统入口门户</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #0b1a2a, #05070d 60%, #020308);
+      color: #d7e7ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 科技网格背景 */
+    body::before {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: linear-gradient(rgba(0,180,255,0.08) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0,180,255,0.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      animation: moveGrid 12s linear infinite;
+    }
+
+    @keyframes moveGrid {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(40px); }
+    }
+
+    .container {
+      width: 92%;
+      max-width: 420px;
+      padding: 24px;
+      border-radius: 18px;
+      background: rgba(10, 25, 45, 0.65);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 30px rgba(0,180,255,0.15);
+      border: 1px solid rgba(0,180,255,0.25);
+      text-align: center;
+    }
+
+    .title {
+      font-size: 22px;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      color: #7fd3ff;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #8aa8c7;
+      margin-bottom: 20px;
+    }
+
+    .time {
+      font-size: 14px;
+      margin-bottom: 18px;
+      color: #b8d9ff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      display: block;
+      padding: 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #dff3ff;
+      background: linear-gradient(135deg, rgba(0,180,255,0.25), rgba(0,80,160,0.25));
+      border: 1px solid rgba(0,180,255,0.35);
+      box-shadow: 0 0 12px rgba(0,180,255,0.1);
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(0,180,255,0.35);
+    }
+
+    .footer {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #6f8fb3;
+    }
+
+    .glow {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: rgba(0,180,255,0.15);
+      filter: blur(60px);
+      border-radius: 50%;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow"></div>
+
+  <div class="container">
+    <div class="title">系统入口门户</div>
+    <div class="subtitle">SECURE GOVERNMENT ACCESS INTERFACE</div>
+    <div class="time" id="time">--:--:--</div>
+
+    <div class="grid">
+      <a class="btn" href="#page1">数据可视化中心</a>
+      <a class="btn" href="#page2">用户管理系统</a>
+      <a class="btn" href="#page3">日志审计平台</a>
+      <a class="btn" href="#page4">设备监控面板</a>
+      <a class="btn" href="#page5">任务调度系统</a>
+    </div>
+
+    <div class="footer">CONFIDENTIAL · AUTHORIZED PERSONNEL ONLY</div>
+  </div>
+
+  <script>
+    function updateTime() {
+      const now = new Date();
+      const t = now.toTimeString().split(' ')[0];
+      document.getElementById('time').innerText = t;
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+  </script>
+
+</body>
+</html>

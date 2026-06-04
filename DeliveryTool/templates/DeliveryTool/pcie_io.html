@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PCIe IO 资源分析</title>
+    <style>
+      :root {
+        --bg: #0f111a;
+        --panel: #151a26;
+        --panel-2: #1d2333;
+        --text: #eef1f7;
+        --muted: #98a4b8;
+        --accent: #5ee3c6;
+        --warn: #f5a524;
+        --danger: #ff5f6d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: radial-gradient(800px 500px at 10% 10%, rgba(94, 227, 198, 0.12), transparent 60%),
+          radial-gradient(700px 500px at 90% 20%, rgba(255, 95, 109, 0.12), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        padding: 24px;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+      h1 { margin: 0 0 12px; font-size: 26px; }
+      .card {
+        background: linear-gradient(160deg, var(--panel), var(--panel-2));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 16px 50px rgba(0, 0, 0, 0.4);
+        margin-bottom: 16px;
+      }
+      label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+      input[type="text"], input[type="file"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--text);
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      .btn {
+        display: inline-block;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #0b1416;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+      .bar {
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+      .bar.warn span { background: var(--warn); }
+      .bar.danger span { background: var(--danger); }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th, td {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 8px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th { color: var(--muted); font-weight: 600; }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .pill.danger { background: rgba(255, 95, 109, 0.2); color: #ffd6db; }
+      .pill.ok { background: rgba(94, 227, 198, 0.2); color: #d9fff3; }
+      .error {
+        color: #ffd6db;
+        background: rgba(255, 95, 109, 0.15);
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+      }
+      .section-title { margin: 0 0 8px; font-size: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>PCIe IO 资源分析</h1>
+
+      <form class="card" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="grid">
+          <div>
+            <label>上传 lspci_vvnn.log（或 lspci -vv 输出）</label>
+            <input type="file" name="log_file" accept=".txt,.log" />
+            <div class="hint">支持 UTF-8 / GBK，解析 IO / MEM / Prefetchable MEM 资源区间。</div>
+          </div>
+          <div>
+            <label>IO 限制（默认 0x10000）</label>
+            <input type="text" name="io_limit" value="{{ limits.io }}" />
+            <div class="hint">支持 0x 前缀或 64k / 256k 等。</div>
+          </div>
+          <div>
+            <label>MEM 限制（默认 0x100000000）</label>
+            <input type="text" name="mem_limit" value="{{ limits.mem }}" />
+          </div>
+          <div>
+            <label>Prefetchable MEM 限制（默认 0x100000000）</label>
+            <input type="text" name="prefmem_limit" value="{{ limits.prefmem }}" />
+          </div>
+        </div>
+        <div style="margin-top: 14px;">
+          <button class="btn" type="submit">开始分析</button>
+        </div>
+      </form>
+
+      {% if errors %}
+        <div class="card">
+          {% for err in errors %}
+            <div class="error">{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if summary %}
+        <div class="card">
+          <div class="section-title">资源占用概览</div>
+          <table>
+            <thead>
+              <tr>
+                <th>类型</th>
+                <th>总量</th>
+                <th>限制</th>
+                <th>使用率</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for label, item in summary_rows %}
+                <tr>
+                  <td>{{ label }}</td>
+                  {% if item %}
+                    <td>{{ item.total_h }}</td>
+                    <td>{{ item.limit_h }}</td>
+                    <td>
+                      <div class="bar {% if item.percent > 100 %}danger{% elif item.percent > 80 %}warn{% endif %}">
+                        <span style="width: {{ item.percent|floatformat:2 }}%;"></span>
+                      </div>
+                      {{ item.percent|floatformat:2 }}%
+                    </td>
+                    <td>
+                      {% if item.exceeded %}
+                        <span class="pill danger">超出</span>
+                      {% else %}
+                        <span class="pill ok">正常</span>
+                      {% endif %}
+                    </td>
+                  {% else %}
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="section-title">识别到的资源区间</div>
+          <table>
+            <thead>
+              <tr>
+                <th>类型</th>
+                <th>范围列表（已合并）</th>
+                <th>区间数</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for label, item in summary_rows %}
+                <tr>
+                  <td>{{ label }}</td>
+                  <td>
+                    {% if item and item.ranges %}
+                      {% for start,end in item.ranges_hex %}
+                        <div>0x{{ start }} - 0x{{ end }}</div>
+                      {% endfor %}
+                    {% else %}
+                      <div class="hint">未识别到</div>
+                    {% endif %}
+                  </td>
+                  <td>{% if item %}{{ item.ranges|length }}{% else %}0{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </body>
+</html>

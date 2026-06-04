@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IP 归属地监控</title>
+    <style>
+      :root {
+        --bg: #0f111a;
+        --card: #1a1f2e;
+        --accent: #6be1ff;
+        --muted: #8a93a6;
+        --text: #eef1f7;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: radial-gradient(800px 500px at 20% 10%, #1a2338, transparent 60%),
+          radial-gradient(900px 600px at 80% 20%, #15243b, transparent 65%),
+          var(--bg);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .card {
+        width: min(860px, 94vw);
+        background: var(--card);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+      }
+      .hint {
+        color: var(--muted);
+        margin-bottom: 18px;
+      }
+      form {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      input {
+        flex: 1 1 260px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #111522;
+        color: var(--text);
+        outline: none;
+      }
+      button {
+        padding: 12px 18px;
+        border-radius: 10px;
+        border: 0;
+        background: linear-gradient(90deg, var(--accent), #7bd8ff);
+        color: #07222b;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .row {
+        margin-top: 18px;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .label {
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .value {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .error {
+        color: #ff9aa8;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>IP 归属地监控</h1>
+      <div class="hint">当前访问者 IP：{{ auto_ip }}</div>
+      <form method="get">
+        <input name="ip" placeholder="输入要查询的 IP（为空则查询当前访问者）" value="{{ ip }}" />
+        <button type="submit">查询</button>
+      </form>
+
+      {% if error %}
+      <div class="row error">查询失败：{{ error }}</div>
+      {% endif %}
+
+      {% if result %}
+      <div class="row grid">
+        <div>
+          <div class="label">IP</div>
+          <div class="value">{{ result.ip }}</div>
+        </div>
+        <div>
+          <div class="label">国家</div>
+          <div class="value">{{ result.country }}</div>
+        </div>
+        <div>
+          <div class="label">省份/地区</div>
+          <div class="value">{{ result.region }}</div>
+        </div>
+        <div>
+          <div class="label">城市</div>
+          <div class="value">{{ result.city }}</div>
+        </div>
+        <div>
+          <div class="label">运营商</div>
+          <div class="value">{{ result.isp }}</div>
+        </div>
+        <div>
+          <div class="label">组织</div>
+          <div class="value">{{ result.org }}</div>
+        </div>
+        <div>
+          <div class="label">AS</div>
+          <div class="value">{{ result.as }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>

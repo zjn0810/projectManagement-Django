@@ -1,0 +1,43 @@
+{% extends "projectManage_v2/base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ server.sn }}</h1>
+        <p>{{ project.name }} · {{ server.get_status_display }}</p>
+    </div>
+    <div class="button-row">
+        <a class="button" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
+        <a class="button primary" href="{% url 'pm_server_repair_add' project.id server.id %}">报修</a>
+    </div>
+</div>
+
+<section class="panel narrow">
+    <dl class="detail-grid">
+        <dt>服务器型号</dt><dd>{{ server.server_model|default:"-" }}</dd>
+        <dt>供应商</dt><dd>{{ server.supplier|default:"-" }}</dd>
+        <dt>主机名</dt><dd>{{ server.hostname|default:"-" }}</dd>
+        <dt>BMC IP</dt><dd>{{ server.bmc_ip|default:"-" }}</dd>
+        <dt>机柜</dt><dd>{{ server.rack|default:"-" }}</dd>
+        <dt>GPU型号</dt><dd>{{ server.gpu_model|default:"-" }}</dd>
+        <dt>GPU数量</dt><dd>{{ server.gpu_count|default:"-" }}</dd>
+        <dt>GPU SN</dt><dd>{{ server.gpu_sns|default:"-" }}</dd>
+        <dt>机位</dt><dd>{{ server.rack_position|default:"-" }}</dd>
+        <dt>CPU型号</dt><dd>{{ server.cpu_model|default:"-" }}</dd>
+        <dt>内存型号</dt><dd>{{ server.memory_model|default:"-" }}</dd>
+        <dt>内存SN</dt><dd>{{ server.memory_sns|default:"-" }}</dd>
+        <dt>系统盘型号</dt><dd>{{ server.sys_disk_model|default:"-" }}</dd>
+        <dt>系统SN</dt><dd>{{ server.sys_disk_sns|default:"-" }}</dd>
+        <dt>数据盘型号</dt><dd>{{ server.data_disk_model|default:"-" }}</dd>
+        <dt>数据盘SN</dt><dd>{{ server.data_disk_sns|default:"-" }}</dd>
+        <dt>系统版本</dt><dd>{{ server.os_version|default:"-" }}</dd>
+        <dt>业务网卡型号</dt><dd>{{ server.service_network_card_model|linebreaksbr|default:"-" }}</dd>
+        <dt>业务网卡SN</dt><dd>{{ server.service_network_card_sns|linebreaksbr|default:"-" }}</dd>
+        <dt>存储网卡型号</dt><dd>{{ server.storage_network_card_model|linebreaksbr|default:"-" }}</dd>
+        <dt>存储网卡SN</dt><dd>{{ server.storage__network_card_sns|linebreaksbr|default:"-" }}</dd>
+        <dt>计算网卡型号</dt><dd>{{ server.compute_network_card_model|linebreaksbr|default:"-" }}</dd>
+        <dt>计算网卡SN</dt><dd>{{ server.compute_network_card_sns|linebreaksbr|default:"-" }}</dd>
+        <dt>备注</dt><dd>{{ server.remark|linebreaksbr|default:"-" }}</dd>
+    </dl>
+</section>
+{% endblock %}

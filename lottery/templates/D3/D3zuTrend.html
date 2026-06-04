@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D3 Sleep 折线走势图</title>
+    <script src="{% static 'js/chart.js' %}"></script>
+</head>
+<body>
+    <h2>Sleep 字段折线走势图</h2>
+
+    <!-- 下拉列表选择期数范围 -->
+    <label for="periodSelect">选择期数范围:</label>
+    <select id="periodSelect">
+        <option value="50">近50期</option>
+        <option value="100" selected>近100期</option>
+        <option value="200">近200期</option>
+        <option value="300">近300期</option>
+        <option value="1000">近1000期</option>
+        <option value="2000">近2000期</option>
+        <option value="3000">近3000期</option>
+        <option value="4000">近4000期</option>
+        <option value="5000">近5000期</option>
+        <option value="all">全部数据</option>
+    </select>
+
+    <!-- 图表容器 -->
+    <canvas id="sleepChart" width="800" height="400"></canvas>
+
+    <script>
+        const ctx = document.getElementById('sleepChart').getContext('2d');
+        let sleepChart;
+
+        function initChart(labels, data) {
+            if (sleepChart) {
+                sleepChart.destroy();  // 销毁之前的图表
+            }
+
+            // 定义不同范围的颜色
+            function getPointColor(value) {
+                if (value >= 0 && value <= 50) return 'rgb(246,3,55)';   // 红色
+                if (value >= 51 && value <= 100) return 'rgb(2,150,250)';  // 蓝色
+                if (value >= 101 && value <= 150) return 'rgba(255, 206, 86, 1)'; // 黄色
+                if (value >= 151 && value <= 200) return 'rgb(248,88,2)'; // 绿色
+                if (value >= 201 && value <= 250) return 'rgb(245,102,255)'; // 紫色
+                if (value >= 251 && value <= 300) return 'rgb(2,248,204)'; // 紫色
+                if (value >= 301 && value <= 350) return 'rgba(255, 159, 64, 1)'; // 橙色
+                if (value >= 351 && value <= 400) return 'rgb(58,2,246)'; // 橙色
+                if (value >= 401 && value <= 800) return 'rgba(227,179,144,0.59)'; // 橙色
+                if (value >= 801 && value <= 1000) return 'rgb(238,246,2)'; // 橙色
+                if (value >= 1001 && value <= 2000) return 'rgb(246,59,2)'; // 橙色
+                if (value >= 2001 && value <= 3000) return 'rgb(243,3,166)'; // 橙色
+                if (value >= 3001) return 'rgb(4,4,4)'; // 橙色
+                return 'rgba(0, 0, 0, 1)'; // 默认颜色：黑色
+            }
+
+            // 生成颜色数组
+            const pointColors = data.map(value => getPointColor(value));
+
+            sleepChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Sleep 值',
+                        data: data,
+                        borderColor: 'rgba(75, 192, 192, 1)',  // 折线颜色
+                        pointBackgroundColor: pointColors,  // 每个点的背景颜色
+                        fill: false,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Issue 期号'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Sleep 值'
+                            },
+                            ticks: {
+                                stepSize: 50  // 设置步长为 50
+                            },
+                            grid: {
+                                drawBorder: true,
+                                drawOnChartArea: true,
+                                drawTicks: true,
+                                color: function(context) {
+                                    const value = context.tick.value;
+
+                                    // 为特定的y轴刻度设置不同颜色
+                                    if (value === 50) return 'rgb(0, 255, 0, 0.7)';
+                                    if (value === 100) return 'rgba(0,0,0,0.7)';
+                                    if (value === 150) return 'rgba(0, 255, 0, 0.7)';
+                                    if (value === 200) return 'rgba(0,0,0,0.7)';
+                                    if (value === 250) return 'rgba(0, 255, 0, 0.7)';
+                                    if (value === 300) return 'rgba(0,0,0,0.7)';
+                                    if (value === 350) return 'rgba(0, 255, 0, 0.7)';
+                                    if (value === 400) return 'rgba(0,0,0,0.7)';
+                                    if (value === 800) return 'rgba(0,0,0,0.7)';
+                                    if (value === 1000) return 'rgba(0,0,0,0.7)';
+                                    if (value === 2000) return 'rgba(0,0,0,0.7)';
+                                    if (value === 3000) return 'rgba(0,0,0,0.7)';
+
+                                    return 'rgba(0, 0, 0, 0.1)';  // 默认颜色
+                                },
+                                borderDash: function(context) {
+                                    const value = context.tick.value;
+                                    if ([50, 100, 150, 200, 250, 300, 350, 400, 800, 1000, 2000, 3000].includes(value)) {
+                                        return [5, 5];  // 虚线
+                                    }
+                                    return [];  // 其他为实线
+                                },
+                                lineWidth: function(context) {
+                                    const value = context.tick.value;
+                                    if ([50, 100, 150, 200, 250, 300, 350, 400, 800, 1000, 2000, 3000].includes(value)) {
+                                        return 1.5;  // 这些虚线的宽度较大
+                                    }
+                                    return 0.5;  // 其他线条宽度
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+    }
+
+function updateChart(period) {
+    fetch(`/lottery/D3zuTrend/?period=${period}`)
+        .then(response => response.json())
+        .then(result => {
+            if (result.error) {
+                console.error('获取数据出错:', result.error);
+                return;
+            }
+
+            const data = result.data;
+            const labels = data.map(item => item.issue);
+            const sleepValues = data.map(item => item.sleep);
+            initChart(labels, sleepValues);
+        })
+        .catch(error => console.error('获取数据出错:', error));
+}
+
+document.getElementById('periodSelect').addEventListener('change', function() {
+    const period = this.value;
+    updateChart(period);
+});
+
+window.onload = function() {
+    updateChart(100); // 默认显示近100期数据
+};
+    </script>
+</body>
+</html>

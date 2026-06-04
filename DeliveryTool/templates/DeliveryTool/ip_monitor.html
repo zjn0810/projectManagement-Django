@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>访问 IP 归属地统计</title>
+    <style>
+      :root {
+        --bg: #0f111a;
+        --card: #1a1f2e;
+        --accent: #6be1ff;
+        --muted: #8a93a6;
+        --text: #eef1f7;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 24px;
+      }
+      h1 { margin: 0 0 12px; font-size: 24px; }
+      .card {
+        background: var(--card);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 16px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      input {
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #111522;
+        color: var(--text);
+      }
+      button {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 0;
+        background: linear-gradient(90deg, var(--accent), #7bd8ff);
+        color: #07222b;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th, td {
+        padding: 10px 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: left;
+      }
+      th { color: var(--muted); font-weight: 600; }
+      .muted { color: var(--muted); }
+      .error { color: #ff9aa8; }
+      .tag {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: rgba(107, 225, 255, 0.15);
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    {% load dict_extras %}
+    <div class="card">
+      <h1>访问 IP 归属地统计</h1>
+      <form method="get" class="row">
+        <label>日志路径：</label>
+        <input name="log" style="min-width: 320px;" value="{{ log_path }}" />
+        <label>读取行数：</label>
+        <input name="limit" type="number" min="10" max="5000" value="{{ limit }}" />
+        <label>包含静态资源：</label>
+        <input name="static" type="checkbox" value="1" {% if include_static %}checked{% endif %} />
+        <label>仅保留唯一 IP：</label>
+        <input name="unique" type="checkbox" value="1" {% if unique %}checked{% endif %} />
+        <button type="submit">刷新</button>
+      </form>
+      {% if error %}
+      <div class="error" style="margin-top: 10px;">{{ error }}</div>
+      {% endif %}
+      <div class="muted" style="margin-top: 8px;">
+        默认读取最新 {{ limit }} 行；归属地查询使用无 key 的公网接口，可能有频率限制。
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>统计汇总</h1>
+      <div class="row">
+        <div style="flex: 1 1 220px;">
+          <div class="muted">国家/地区 Top 10</div>
+          <table>
+            <thead><tr><th>国家</th><th>次数</th></tr></thead>
+            <tbody>
+              {% for name, count in summary.country %}
+              <tr><td>{{ name }}</td><td>{{ count }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div style="flex: 1 1 220px;">
+          <div class="muted">省份/地区 Top 10</div>
+          <table>
+            <thead><tr><th>省份</th><th>次数</th></tr></thead>
+            <tbody>
+              {% for name, count in summary.region %}
+              <tr><td>{{ name }}</td><td>{{ count }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div style="flex: 1 1 220px;">
+          <div class="muted">设备类型</div>
+          <table>
+            <thead><tr><th>设备</th><th>次数</th></tr></thead>
+            <tbody>
+              {% for name, count in summary.device %}
+              <tr><td>{{ name }}</td><td>{{ count }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>IP</th>
+            <th>归属地</th>
+            <th>运营商</th>
+            <th>设备</th>
+            <th>时间</th>
+            <th>请求</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in visits %}
+          <tr>
+            <td>{{ v.ip }}</td>
+            <td>
+              {% with geo=geo_map|get_item:v.ip %}
+              {% if geo %}
+                {{ geo.country }} {{ geo.region }} {{ geo.city }}
+              {% else %}
+                <span class="muted">未知</span>
+              {% endif %}
+              {% endwith %}
+            </td>
+            <td>
+              {% with geo=geo_map|get_item:v.ip %}
+              {% if geo %}
+                {{ geo.isp }}
+              {% else %}
+                <span class="muted">-</span>
+              {% endif %}
+              {% endwith %}
+            </td>
+            <td><span class="tag">{{ v.device }}</span></td>
+            <td>{{ v.time }}</td>
+            <td class="muted">{{ v.method }} {{ v.path }}</td>
+            <td>{{ v.status }}</td>
+          </tr>
+          {% endfor %}
+          {% if not visits %}
+          <tr>
+            <td colspan="7" class="muted">暂无数据</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,436 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f6f7f9;
+    color: #20242a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+a {
+    color: #1764c6;
+    text-decoration: none;
+}
+
+/* =========================
+   SIDEBAR (ANT DESIGN PRO)
+========================= */
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 220px;
+    padding: 20px 12px;
+    background: #001529;
+    color: #fff;
+    overflow-y: auto;
+}
+
+.brand {
+    display: block;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.brand:hover {
+    background: rgba(255,255,255,0.06);
+}
+
+/* =========================
+   MENU SYSTEM
+========================= */
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.menu-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    padding: 10px 12px;
+    letter-spacing: 0.3px;
+}
+
+/* 子菜单容器 */
+.submenu {
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================
+   MENU ITEM
+========================= */
+
+.submenu a {
+    position: relative;
+    padding: 10px 12px 10px 34px;
+    margin: 2px 0;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    color: rgba(255,255,255,0.75);
+
+    transition: all 0.2s ease;
+}
+
+/* 左侧指示条 */
+.submenu a::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: #1677ff;
+    border-radius: 2px;
+    transition: 0.2s;
+}
+
+/* hover */
+.submenu a:hover {
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+}
+
+.submenu a:hover::before {
+    height: 60%;
+}
+
+/* active */
+.submenu a.active {
+    background: rgba(22,119,255,0.15);
+    color: #fff;
+    font-weight: 500;
+}
+
+.submenu a.active::before {
+    height: 70%;
+    background: #1677ff;
+}
+
+/* 父菜单联动高亮 */
+.menu-group:has(.submenu a.active) .menu-title {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.content {
+    margin-left: 220px;
+    padding: 28px;
+    background: #f0f2f5;
+    min-height: 100vh;
+}
+
+/* =========================
+   PAGE HEAD
+========================= */
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.page-head h1,
+.panel h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+}
+
+.page-head p,
+.panel p {
+    margin: 0;
+    color: #667085;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.button-row,
+.actions,
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.button,
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #cfd6df;
+    border-radius: 6px;
+    background: #fff;
+    color: #20242a;
+    cursor: pointer;
+    font: inherit;
+}
+
+.button.primary,
+button.primary {
+    border-color: #1764c6;
+    background: #1764c6;
+    color: #fff;
+}
+
+.danger,
+.danger-bg {
+    color: #b42318;
+}
+
+.danger-bg {
+    border-color: #b42318;
+    background: #b42318;
+    color: #fff;
+}
+
+/* =========================
+   PANEL
+========================= */
+
+.panel {
+    overflow: hidden;
+    border: 1px solid #e2e6ea;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.panel.narrow {
+    max-width: 760px;
+    padding: 24px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e2e6ea;
+}
+
+.section-head h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #eef1f4;
+    text-align: left;
+}
+
+th {
+    background: #fafbfc;
+    color: #475467;
+    font-weight: 600;
+}
+
+.empty {
+    color: #7a8594;
+    text-align: center;
+}
+
+/* =========================
+   STATS
+========================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    min-height: 88px;
+    padding: 16px;
+    border: 1px solid #e2e6ea;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.stat span {
+    color: #667085;
+}
+
+.stat strong {
+    font-size: 28px;
+}
+
+/* =========================
+   FORM
+========================= */
+
+.form-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.form-grid div,
+.form-grid label {
+    display: grid;
+    gap: 6px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #cfd6df;
+    border-radius: 6px;
+    font: inherit;
+}
+
+textarea {
+    min-height: 96px;
+}
+
+/* =========================
+   NOTICE
+========================= */
+
+.notice {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.notice.error {
+    background: #fff1f0;
+    color: #b42318;
+}
+
+.notice.success {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.field-help {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 6px;
+    background: #f6f7f9;
+    color: #475467;
+    line-height: 1.7;
+}
+
+/* =========================
+   DETAIL
+========================= */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 12px 18px;
+    margin: 0;
+}
+
+.detail-grid dt {
+    color: #667085;
+}
+
+.detail-grid dd {
+    margin: 0;
+    color: #20242a;
+}
+
+/* =========================
+   DIALOG
+========================= */
+
+dialog {
+    width: min(520px, 90vw);
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(16, 24, 40, 0.25);
+}
+
+.dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.sn-list {
+    display: grid;
+    gap: 6px;
+    max-height: 360px;
+    overflow: auto;
+}
+
+.sn-list div {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #f6f7f9;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 860px) {
+
+    .sidebar {
+        position: static;
+        width: auto;
+    }
+
+    .content {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
