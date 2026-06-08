@@ -1,0 +1,257 @@
+/*=================玻璃搜索框====================*/
+/* =========================================================
+   GLASS SEARCH COMPONENT
+   ---------------------------------------------------------
+   用途：
+   - 页面顶部搜索框（SN / 关键字 / 筛选）
+   - 提供“玻璃拟态 + 轻微悬浮感”
+
+   设计原则：
+   - 不依赖外部结构
+   - 不影响布局流
+   - 仅作用于 .glass-search + input
+========================================================= */
+
+/* 外层容器：负责玻璃效果主体 */
+.glass-search {
+    display: flex;
+    align-items: center;
+
+    /* 控制整体大小感 */
+    padding: 6px;
+
+    /* pill 圆角（完全胶囊形态） */
+    border-radius: 999px;
+
+    /* ===== 玻璃核心层 ===== */
+    background: rgba(255, 255, 255, 0.22);
+
+    /* 边界弱化（避免“硬边框”） */
+    border: 1px solid rgba(255, 255, 255, 0.10);
+
+    /* 背景模糊（玻璃核心） */
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+
+    /* 空间阴影（轻浮感，不是卡片阴影） */
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.08),
+        0 1px 1px rgba(0, 0, 0, 0.04);
+
+    position: relative;
+    overflow: hidden;
+
+    transition: all 0.25s ease;
+}
+
+/* 光泽层（模拟玻璃折射光） */
+.glass-search::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.35),
+        rgba(255, 255, 255, 0.05)
+    );
+
+    opacity: 0.7;
+
+    pointer-events: none;
+}
+
+/* 悬浮反馈（轻微上浮，不夸张） */
+.glass-search:hover {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.10),
+        0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* 输入框本体（保持“无结构感”） */
+.glass-search input {
+    width: 280px;
+    height: 32px;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    padding: 0 14px;
+
+    font-size: 13px;
+    color: #111827;
+
+    z-index: 1;
+}
+
+/* placeholder（弱化提示信息） */
+.glass-search input::placeholder {
+    color: rgba(107, 114, 128, 0.55);
+}
+
+/* focus 状态（只增强可读性，不改变结构） */
+.glass-search input:focus {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/*=================玻璃按钮====================*/
+/* =========================================================
+   GLASS BUTTON SYSTEM
+   ---------------------------------------------------------
+   用途：
+   - 导出 / 返回 / 操作按钮
+   - 统一 UI 交互规范
+
+   结构：
+   1. .glass-btn        -> 基础按钮
+   2. .primary          -> 强调按钮（蓝色）
+   3. .danger           -> 危险按钮（红色）
+
+   特点：
+   - 支持 hover / active
+   - 支持 glass + solid 混合风格
+========================================================= */
+
+/* =========================
+   基础按钮（默认样式）
+========================= */
+.glass-btn {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    /* 按钮高度统一（与搜索框视觉对齐） */
+    height: 45px;
+
+    /* 横向内边距（控制按钮“重量感”） */
+    padding: 0 16px;
+
+    border-radius: 999px;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    color: #1f2937;
+
+    /* 玻璃主体 */
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    /* 背景模糊 */
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+
+    /* 空间阴影（轻浮层级） */
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.08),
+        0 1px 1px rgba(0, 0, 0, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+    transition: all 0.25s ease;
+
+    overflow: hidden;
+}
+
+/* =========================
+   光泽层（统一视觉质感来源）
+========================= */
+.glass-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.35),
+        rgba(255, 255, 255, 0.05)
+    );
+
+    opacity: 0.65;
+
+    pointer-events: none;
+}
+
+/* =========================
+   hover：轻微浮起
+========================= */
+.glass-btn:hover {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.12),
+        0 2px 6px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* =========================
+   active：按压反馈
+========================= */
+.glass-btn:active {
+    transform: translateY(0px) scale(0.98);
+
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.10),
+        inset 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+/*=================🔵 强调按钮（可选但推荐）====================*/
+/* =========================================================
+   PRIMARY BUTTON（新建/提交类按钮）
+   ---------------------------------------------------------
+   特点：
+   - 蓝色能量块（非玻璃）
+   - 更强视觉优先级
+   - 用于“主操作”
+========================================================= */
+
+.glass-btn.primary {
+    color: #ffffff;
+    font-weight: 600;
+
+    /* 强调渐变背景 */
+    background: linear-gradient(135deg, #007aff 0%, #0056ff 100%);
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+
+    box-shadow:
+        0 14px 32px rgba(0, 122, 255, 0.35),
+        0 6px 16px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* hover：增强发光 */
+.glass-btn.primary:hover {
+    background: linear-gradient(135deg, #1a85ff 0%, #0066ff 100%);
+
+    box-shadow:
+        0 18px 44px rgba(0, 122, 255, 0.45),
+        0 10px 20px rgba(0, 0, 0, 0.14);
+}
+
+/* active：按压 */
+.glass-btn.primary:active {
+    transform: translateY(1px) scale(0.98);
+
+    box-shadow:
+        0 10px 22px rgba(0, 122, 255, 0.30),
+        inset 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+
+/* =========================================================
+   DANGER BUTTON（删除/危险操作）
+========================================================= */
+
+.glass-btn.danger {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    color: #7f1d1d;
+}

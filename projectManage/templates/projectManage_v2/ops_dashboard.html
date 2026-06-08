@@ -1,0 +1,275 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<style>
+
+/* ================= KPI ================= */
+.kpi-box {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.kpi {
+    background: #fff;
+    padding: 14px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+.kpi-title {
+    font-size: 12px;
+    color: #888;
+}
+
+.kpi-value {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+/* ================= 项目卡片 ================= */
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.project-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    border-left: 4px solid #198754;
+}
+
+.project-card.warning { border-left-color: #ffc107; }
+.project-card.danger { border-left-color: #dc3545; }
+
+.project-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.project-meta {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+}
+
+/* ================= chart ================= */
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    background: #fff;
+}
+
+</style>
+
+<!-- ================= HEADER ================= -->
+<div class="page-head">
+    <h1>项目故障率</h1>
+</div>
+
+<!-- ================= KPI ================= -->
+<div class="kpi-box">
+
+    <div class="kpi">
+        <div class="kpi-title">项目数</div>
+        <div class="kpi-value" id="projectCount">-</div>
+    </div>
+
+    <div class="kpi">
+        <div class="kpi-title">服务器总数</div>
+        <div class="kpi-value" id="totalServers">-</div>
+    </div>
+
+    <div class="kpi">
+        <div class="kpi-title">故障服务器(台)</div>
+        <div class="kpi-value" id="faultServers">-</div>
+    </div>
+
+    <div class="kpi">
+        <div class="kpi-title">报修台次</div>
+        <div class="kpi-value" id="repairTickets">-</div>
+    </div>
+</div>
+
+<!-- ================= 项目卡片 ================= -->
+<div class="project-grid" id="projectGrid"></div>
+
+<!-- ================= 图表 ================= -->
+<div class="card">
+    <div class="card-body">
+        <div id="chart" style="height:480px;"></div>
+    </div>
+</div>
+
+<script src="{% static 'projectManage/js/echarts.min.2.js' %}"></script>
+
+<script>
+(async function () {
+
+    const res = await fetch("/pm/api/ops/dashboard/");
+    const data = await res.json();
+
+    const projects = data.projects || [];
+    const safe = v => v ?? 0;
+
+    // ================= KPI =================
+    document.getElementById("projectCount").innerText = projects.length;
+
+    document.getElementById("totalServers").innerText =
+        projects.reduce((s, p) => s + safe(p.total_servers), 0);
+
+    document.getElementById("faultServers").innerText =
+        projects.reduce((s, p) => s + safe(p.fault_servers), 0);
+
+    document.getElementById("repairTickets").innerText =
+        projects.reduce((s, p) => s + safe(p.repair_tickets), 0);
+
+    // ================= 卡片 =================
+    const grid = document.getElementById("projectGrid");
+
+    grid.innerHTML = projects.map(p => {
+
+        let cls = "project-card";
+        if (p.fault_rate >= 10) cls += " danger";
+        else if (p.fault_rate >= 5) cls += " warning";
+
+        return `
+            <div class="${cls}">
+                <div class="project-title">${p.name}</div>
+                <div class="project-meta">服务器：${safe(p.total_servers)}</div>
+                <div class="project-meta">故障：${safe(p.fault_servers)}</div>
+                <div class="project-meta">维修：${safe(p.repair_tickets)}</div>
+                <div class="project-meta" style="margin-top:6px;">
+                    <b>故障率：${safe(p.fault_rate)}%</b>
+                </div>
+            </div>
+        `;
+    }).join("");
+
+    // ================= chart =================
+    const chart = echarts.init(document.getElementById("chart"));
+
+    const categories = [];
+    const projectSeries = [];
+    const supplierSeries = [];
+
+    projects.forEach((p, idx) => {
+
+        categories.push(p.name);
+        projectSeries.push({
+            value: safe(p.fault_rate),
+            itemStyle: { color: "#dc3545" }
+        });
+        supplierSeries.push(null);
+
+        Object.entries(p.suppliers || {}).forEach(([name, val]) => {
+
+            categories.push("  └ " + name);
+
+            projectSeries.push(null);
+            supplierSeries.push({
+                value: safe(val),
+                itemStyle: { color: "#4e79a7" }
+            });
+        });
+
+        if (idx !== projects.length - 1) {
+            categories.push(" ");
+            projectSeries.push(null);
+            supplierSeries.push(null);
+        }
+    });
+
+    chart.setOption({
+
+        backgroundColor: "#fff",
+
+        tooltip: {
+            trigger: "axis",
+            axisPointer: { type: "shadow" }
+        },
+
+        grid: {
+            left: 130,      // ✔ 关键修复：防止 yAxis 被裁切
+            right: 20,
+            top: 30,
+            bottom: 70,
+            containLabel: true
+        },
+
+        xAxis: {
+            type: "category",
+            data: categories,
+
+            axisLabel: {
+                interval: 0,
+                rotate: 15,
+                formatter: v => v.trim() ? v : ""
+            }
+        },
+
+        yAxis: {
+            type: "value",
+            name: "故障率(%)",
+            nameLocation: "middle",
+            nameGap: 60,
+
+            min: 0,
+            max: 100,
+
+            axisLabel: {
+                margin: 18
+            },
+
+            splitLine: {
+                lineStyle: {
+                    type: "dashed",
+                    opacity: 0.25
+                }
+            }
+        },
+
+        series: [
+            {
+                type: "bar",
+                data: projectSeries,
+                barMaxWidth: 22,
+
+                label: {
+                    show: true,
+                    position: "top",
+                    formatter: p => p.value ? p.value + "%" : ""
+                }
+            },
+            {
+                type: "bar",
+                data: supplierSeries,
+                barMaxWidth: 18,
+
+                label: {
+                    show: true,
+                    position: "top",
+                    formatter: p => p.value ? p.value + "%" : "",
+                    color: "#4e79a7"
+                }
+            }
+        ]
+    });
+
+    window.addEventListener("resize", () => chart.resize());
+
+})();
+</script>
+
+{% endblock %}

@@ -1,3 +1,4 @@
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 
 from projectManage.forms import RepairRecordForm
@@ -9,8 +10,12 @@ from projectManage.services.repair_service import (
 )
 
 
+# =========================
+# 列表
+# =========================
 def repair_list(request, project_pk):
     project = get_object_or_404(Project, pk=project_pk, is_deleted=False)
+
     records = (
         RepairRecord.objects.filter(server__project=project, is_deleted=False)
         .select_related("server")
@@ -20,25 +25,53 @@ def repair_list(request, project_pk):
     return render(
         request,
         "projectManage_v2/repair_list.html",
-        {"project": project, "records": records},
+        {
+            "project": project,
+            "records": records,
+        },
     )
 
 
+# =========================
+# 新增维修记录（已修复核心 bug）
+# =========================
 def repair_add(request, project_pk, server_pk=None):
     project = get_object_or_404(Project, pk=project_pk, is_deleted=False)
+
     servers = project.servers.filter(is_deleted=False).order_by("sn")
     selected_server = None
 
-    if server_pk is not None:
-        selected_server = get_object_or_404(servers, pk=server_pk)
+    if server_pk:
+        selected_server = get_object_or_404(
+            ServerAsset,
+            pk=server_pk,
+            project=project,
+            is_deleted=False
+        )
 
     form = RepairRecordForm(request.POST or None, request.FILES or None)
     error = None
 
     if request.method == "POST" and form.is_valid():
+
         server_id = request.POST.get("server_id")
-        selected_server = get_object_or_404(servers, pk=server_id)
-        create_repair_record(selected_server, form.cleaned_data)
+
+        selected_server = get_object_or_404(
+            ServerAsset,
+            pk=server_id,
+            project=project,
+            is_deleted=False
+        )
+
+        # =========================
+        # ⚠️ 关键修复：必须 keyword 传参
+        # =========================
+        create_repair_record(
+            server=selected_server,
+            cleaned_data=form.cleaned_data,
+            user=request.user
+        )
+
         return redirect("pm_repair_list", project_pk=project.pk)
 
     if request.method == "POST" and not form.is_valid():
@@ -58,14 +91,19 @@ def repair_add(request, project_pk, server_pk=None):
     )
 
 
+# =========================
+# 编辑
+# =========================
 def repair_edit(request, project_pk, pk):
     project = get_object_or_404(Project, pk=project_pk, is_deleted=False)
+
     record = get_object_or_404(
         RepairRecord.objects.select_related("server"),
         pk=pk,
         server__project=project,
         is_deleted=False,
     )
+
     form = RepairRecordForm(
         request.POST or None,
         request.FILES or None,
@@ -73,7 +111,7 @@ def repair_edit(request, project_pk, pk):
     )
 
     if request.method == "POST" and form.is_valid():
-        update_repair_record(record, form.cleaned_data)
+        update_repair_record(record, form.cleaned_data, request.user)
         return redirect("pm_repair_list", project_pk=project.pk)
 
     return render(
@@ -89,6 +127,10 @@ def repair_edit(request, project_pk, pk):
         },
     )
 
+
+# =========================
+# 详情
+# =========================
 def repair_detail(request, project_pk, pk):
     project = get_object_or_404(Project, pk=project_pk, is_deleted=False)
 
@@ -107,8 +149,14 @@ def repair_detail(request, project_pk, pk):
             "record": record,
         },
     )
+
+
+# =========================
+# 删除（权限保留）
+# =========================
 def repair_delete(request, project_pk, pk):
     project = get_object_or_404(Project, pk=project_pk, is_deleted=False)
+
     record = get_object_or_404(
         RepairRecord,
         pk=pk,
@@ -117,11 +165,26 @@ def repair_delete(request, project_pk, pk):
     )
 
     if request.method == "POST":
-        soft_delete_repair_record(record)
-        return redirect("pm_repair_list", project_pk=project.pk)
+        try:
+            soft_delete_repair_record(record, request.user)
+            return redirect("pm_repair_list", project_pk=project.pk)
+
+        except PermissionDenied:
+            return render(
+                request,
+                "projectManage_v2/repair_confirm_delete.html",
+                {
+                    "project": project,
+                    "record": record,
+                    "error": "无权限删除该维修记录",
+                },
+            )
 
     return render(
         request,
         "projectManage_v2/repair_confirm_delete.html",
-        {"project": project, "record": record},
+        {
+            "project": project,
+            "record": record,
+        },
     )

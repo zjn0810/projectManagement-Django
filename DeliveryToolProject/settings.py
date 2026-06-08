@@ -12,6 +12,15 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 
+os.environ.setdefault(
+    "SSL_CERT_FILE",
+    "/etc/ssl/certs/ca-certificates.crt"
+)
+
+os.environ.setdefault(
+    "SSL_CERT_DIR",
+    "/etc/ssl/certs"
+)
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -23,6 +32,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-_au-ohh^^)$_0pq8tfhxg8k9!x6)k68%+1)gfdvmy5_5(ikpeh"
 
 # SECURITY WARNING: don't run with debug turned on in production!
+#DEBUG = True
 DEBUG = False 
 
 ALLOWED_HOSTS = ["*"]
@@ -42,8 +52,8 @@ INSTALLED_APPS = [
     'excel_analyzer.apps.ExcelAnalyzerConfig',
     "lottery.apps.LotteryConfig",
     'accounts',
-    'dashboard',
-    'projectManage',
+#    'projectManage',
+    'projectManage.apps.ProjectManageConfig',
 ]
 
 MIDDLEWARE = [
@@ -71,7 +81,6 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                'dashboard.views.serverManage.context_processors.sidebar_projects',
 
             ],
         },
@@ -141,3 +150,34 @@ MEDIA_ROOT = BASE_DIR / "media"
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/pm/"
 LOGOUT_REDIRECT_URL = "/login/"
+
+
+#邮箱配置
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = "smtp.qq.com"
+EMAIL_PORT = 465
+EMAIL_USE_SSL = True
+EMAIL_USE_TLS = False
+
+EMAIL_HOST_USER = "2443464529@qq.com"
+
+EMAIL_HOST_PASSWORD = "yfhnjdhfzwyfecjc"
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+REPAIR_NOTIFY_EMAILS = [
+    "zhangjiannan@bjuci.com.cn",
+]
+
+
+
+
+# 1. Session过期时间（单位秒）
+SESSION_COOKIE_AGE = 60 * 120   # 30分钟
+
+# 2. 浏览器关闭即失效（可选）
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+# 3. 每次请求刷新 session 过期时间（滑动过期）
+SESSION_SAVE_EVERY_REQUEST = True

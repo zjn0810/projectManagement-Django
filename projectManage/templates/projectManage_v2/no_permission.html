@@ -1,0 +1,115 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="forbidden-bg">
+
+    <div class="glow-ring"></div>
+
+    <div class="forbidden-box">
+
+        <div class="code">403</div>
+
+        <div class="text-main">ACCESS DENIED</div>
+
+        <div class="text-sub">
+            当前访问已被系统安全策略拦截<br>
+            未授权用户无法进入该资源区域
+        </div>
+
+        <div class="tagline">
+            SECURITY LAYER ACTIVE · RBAC ENFORCED
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+.forbidden-bg {
+    position: relative;
+    height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    background: radial-gradient(circle at center,
+        rgba(0, 234, 255, 0.08),
+        transparent 60%
+    );
+}
+
+/* 柔性光环 */
+.glow-ring {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+
+    background: radial-gradient(circle,
+        rgba(0, 234, 255, 0.18),
+        transparent 60%
+    );
+
+    filter: blur(20px);
+    animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(0.95);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+}
+
+.forbidden-box {
+    position: relative;
+    text-align: center;
+    z-index: 2;
+    padding: 30px 40px;
+}
+
+/* 403 数字 */
+.code {
+    font-size: 72px;
+    font-weight: 700;
+    letter-spacing: 4px;
+
+    color: #00eaff;
+    text-shadow:
+        0 0 10px rgba(0,234,255,0.5),
+        0 0 30px rgba(0,234,255,0.2);
+}
+
+/* 主标题 */
+.text-main {
+    margin-top: 8px;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: rgb(133 38 189 / 0.5);
+}
+
+/* 描述 */
+.text-sub {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgb(20 4 78);
+}
+
+/* 底部系统提示 */
+.tagline {
+    margin-top: 18px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgb(211 118 214 / 0.45);
+}
+</style>
+
+{% endblock %}

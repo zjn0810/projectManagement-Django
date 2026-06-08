@@ -1,13 +1,15 @@
 {% extends "projectManage_v2/base.html" %}
-
+{% load static %}
 {% block content %}
+    <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
 <div class="page-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
     <div>
         <h1 style="margin:0; font-size:1.8rem;">{{ title }}</h1>
         <p style="margin:0.3rem 0 0 0; color:#666;">{{ project.name }}</p>
     </div>
-    <a class="button" href="{% url 'pm_repair_list' project.id %}" style="background:#f0f0f0; color:#333; border:1px solid #ccc; padding:0.5rem 1rem; border-radius:4px; text-decoration:none;">
-        返回维修列表
+    <a class="button" href="javascript:if(document.referrer){history.back()}else{window.location.href='{% url 'pm_repair_list' project.id %}'}">
+        返回上一页
     </a>
 </div>
 

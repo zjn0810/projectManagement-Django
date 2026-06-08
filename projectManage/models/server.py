@@ -71,7 +71,7 @@ class ServerAsset(BaseModel):
     memory_sns = models.TextField(
         null=True,
         blank=True,
-        verbose_name="内存SN列表（逗号分隔）",
+        verbose_name="内存SN",
     )
     sys_disk_model = models.CharField(
         max_length=256,
@@ -82,7 +82,7 @@ class ServerAsset(BaseModel):
     sys_disk_sns = models.TextField(
         null=True,
         blank=True,
-        verbose_name="系统盘SN列表（逗号分隔）",
+        verbose_name="系统盘SN列表",
     )
     data_disk_model = models.CharField(
         max_length=256,
@@ -93,7 +93,7 @@ class ServerAsset(BaseModel):
     data_disk_sns = models.TextField(
         null=True,
         blank=True,
-        verbose_name="数据盘SN列表（逗号分隔）",
+        verbose_name="数据盘SN",
     )
     gpu_model = models.CharField(
         max_length=128,
@@ -104,7 +104,7 @@ class ServerAsset(BaseModel):
     gpu_sns = models.TextField(
         null=True,
         blank=True,
-        verbose_name="GPU SN列表（逗号分隔）",
+        verbose_name="GPU SN",
     )
     gpu_count = models.PositiveIntegerField(
         null=True,
@@ -120,7 +120,7 @@ class ServerAsset(BaseModel):
     service_network_card_sns = models.TextField(
         null=True,
         blank=True,
-        verbose_name="业务网卡SN列表（逗号分隔）",
+        verbose_name="业务网卡SN",
     )
     storage_network_card_model = models.CharField(
         max_length=128,
@@ -131,7 +131,7 @@ class ServerAsset(BaseModel):
     storage_network_card_sns = models.TextField(
         null=True,
         blank=True,
-        verbose_name="存储网卡SN列表（逗号分隔）",
+        verbose_name="存储网卡SN",
     )
     compute_network_card_model = models.CharField(
         max_length=128,
@@ -142,7 +142,7 @@ class ServerAsset(BaseModel):
     compute_network_card_sns = models.TextField(
         null=True,
         blank=True,
-        verbose_name="计算网卡SN列表（逗号分隔）",
+        verbose_name="计算网卡SN",
     )
     remark = models.TextField(
         null=True,

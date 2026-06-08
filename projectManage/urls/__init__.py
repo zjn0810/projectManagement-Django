@@ -1,6 +1,9 @@
 from django.urls import path
-
-from projectManage.views import project_views, repair_views, server_views
+from django.contrib.auth import views as auth_views
+from projectManage.views import (project_views, repair_views,
+                                 server_views, statistics_views,
+                                 repair_search_by_date, repair_monthly_chart,
+                                 repair_quick_add, no_permission)
 
 urlpatterns = [
     path("", project_views.project_list, name="pm_project_list"),
@@ -32,4 +35,21 @@ urlpatterns = [
     ),
     path("projects/<int:project_pk>/repairs/<int:pk>/edit/", repair_views.repair_edit, name="pm_repair_edit"),
     path("projects/<int:project_pk>/repairs/<int:pk>/delete/", repair_views.repair_delete, name="pm_repair_delete"),
+
+    path("ops/", statistics_views.ops_dashboard_page, name="ops_dashboard"),
+    path("api/ops/dashboard/", statistics_views.ops_dashboard_api, name="ops_dashboard_api"),
+    path("server-repair-stats/", statistics_views.project_server_repair_stats, name="server_repair_stats"),
+    path("server_repair_timeline/", statistics_views.repair_timeline_view, name='server_repair_timeline'),
+    path("api/sn-suggest/", statistics_views.sn_suggest_view, name='sn_suggest'),
+    path("repair/repair_search_by_date/", repair_search_by_date.repair_stats, name="repair_search_by_date"),
+    path("repair/repair_monthly_chart/", repair_monthly_chart.monthly_fault_chart, name="repair_monthly_chart"),
+    path("repair/quick_add/", repair_quick_add.repair_quick_add, name="pm_repair_quick_add"),
+    path("repair/servers_ajax/", repair_quick_add.repair_servers_ajax, name="pm_repair_servers_ajax"),
+    path("no_permission/", no_permission.no_permission, name="no_permission"),
+    path('logout/', auth_views.LogoutView.as_view(next_page='/login/'), name='logout'),
+    path(
+        "servers/config/template/",
+        server_views.server_config_template,
+        name="pm_server_config_template",
+    )
 ]

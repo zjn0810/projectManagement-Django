@@ -6,24 +6,24 @@
     <title>项目交付管理平台</title>
     <link rel="stylesheet" href="{% static 'projectManage/css/project_manage.css' %}">
 </head>
+
 <body>
 
 <aside class="sidebar">
 
+    <!-- BRAND -->
     <a class="brand" href="{% url 'pm_project_list' %}">
         项目交付管理平台
     </a>
 
+    <!-- NAV -->
     <nav class="menu">
 
         <div class="menu-group">
 
-            <div class="menu-title">
-                项目信息管理
-            </div>
-
+            <!-- 项目 -->
+            <div class="menu-title">项目信息管理</div>
             <div class="submenu">
-
                 <a href="{% url 'pm_project_list' %}"
                    class="{% if request.resolver_match.url_name == 'pm_project_list' %}active{% endif %}">
                     项目列表
@@ -33,15 +33,101 @@
                    class="{% if request.resolver_match.url_name == 'pm_project_add' %}active{% endif %}">
                     新增项目
                 </a>
+            </div>
 
+            <!-- 维修 -->
+            <div class="menu-title">维修管理</div>
+            <div class="submenu">
+                <a href="{% url 'pm_repair_quick_add' %}"
+                   class="{% if request.resolver_match.url_name == 'pm_repair_quick_add' %}active{% endif %}">
+                    快速报障
+                </a>
+
+                <a href="{% url 'repair_search_by_date' %}"
+                   class="{% if request.resolver_match.url_name == 'repair_search_by_date' %}active{% endif %}">
+                    报障统计
+                </a>
+            </div>
+
+            <!-- 统计 -->
+            <div class="menu-title">数据统计</div>
+            <div class="submenu">
+                <a href="{% url 'ops_dashboard' %}"
+                   class="{% if request.resolver_match.url_name == 'ops_dashboard' %}active{% endif %}">
+                    项目故障率
+                </a>
+
+                <a href="{% url 'server_repair_stats' %}"
+                   class="{% if request.resolver_match.url_name == 'server_repair_stats' %}active{% endif %}">
+                    单机故障排名
+                </a>
+
+                <a href="{% url 'server_repair_timeline' %}"
+                   class="{% if request.resolver_match.url_name == 'server_repair_timeline' %}active{% endif %}">
+                    维修记录查询
+                </a>
+
+                <a href="{% url 'repair_monthly_chart' %}"
+                   class="{% if request.resolver_match.url_name == 'repair_monthly_chart' %}active{% endif %}">
+                    月度报修数据
+                </a>
+            </div>
+
+            <!-- 用户管理 -->
+            <div class="menu-title">用户管理</div>
+            <div class="submenu">
+                {% if user.username == "zhangjiannan" %}
+                <a href="{% url 'admin:index' %}">
+                    用户管理
+                </a>
+                {% else %}
+                <a href="{% url 'no_permission' %}">
+                    用户管理
+                </a>
+                {% endif %}
+                {% if user.username == "zhangjiannan" %}
+                <a href="{% url 'admin:auth_user_changelist' %}">
+                    权限管理
+                </a>
+                {% else %}
+                <a href="{% url 'no_permission' %}">
+                    权限管理
+                </a>
+                {% endif %}
             </div>
 
         </div>
 
     </nav>
 
+    <!-- FOOTER -->
+    {% if user.is_authenticated %}
+    <div class="sidebar-user-footer">
+
+        <span class="sidebar-username">
+            {{ user.get_username }}
+        </span>
+
+        <a href="#"
+           class="sidebar-logout-link"
+           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            退出
+        </a>
+
+
+        <form id="logout-form"
+              action="{% url 'logout' %}"
+              method="post"
+              style="display:none;">
+            {% csrf_token %}
+        </form>
+
+    </div>
+    {% endif %}
+
 </aside>
 
+<!-- MAIN CONTENT -->
 <main class="content">
     {% block content %}{% endblock %}
 </main>

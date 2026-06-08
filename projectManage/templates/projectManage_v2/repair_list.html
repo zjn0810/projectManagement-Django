@@ -1,83 +1,304 @@
 {% extends "projectManage_v2/base.html" %}
 
+{% load static %}
+
 {% block content %}
+
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+<link rel="stylesheet" href="{% static 'projectManage/css/ui-glass.css' %}">
+
+<style>
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+td.actions a {
+    display: inline-block;
+    white-space: nowrap;
+    margin-right: 6px;
+    text-decoration: none;
+}
+
+/* =========================
+   状态标签（颜色核心，必须保留）
+========================= */
+.status-label {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 60px;
+    font-size: 0.9em;
+}
+
+.status-pending { color: #a20000; background: linear-gradient(135deg, #ffd6d6, #ffbaba); }
+.status-processing { color: #a25b00; background: linear-gradient(135deg, #fff4d6, #ffe0b2); }
+.status-done { color: #0b6e1a; background: linear-gradient(135deg, #d6ffd6, #baffba); }
+
+td.fault-cell {
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+tbody tr:hover {
+    background-color: rgba(30, 136, 229, 0.1);
+}
+</style>
+
+<!-- =========================
+     页面头部
+========================= -->
 <div class="page-head">
     <div>
         <h1>维修记录</h1>
         <p>{{ project.name }}</p>
     </div>
+
     <div class="button-row">
-        <a class="button" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
-        <a class="button primary" href="{% url 'pm_repair_add' project.id %}">新建维修</a>
+
+        <!-- 🔍 搜索框（必须 id） -->
+        <div class="glass-search">
+            <input id="globalFilter" type="text" placeholder="搜索 SN / 供应商 / 故障现象...">
+        </div>
+
+        <!-- 📦 按钮（必须 id） -->
+        <a id="exportExcelBtn" class="glass-btn">导出当前页</a>
+        <a class="glass-btn" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
+        <a class="glass-btn primary" href="{% url 'pm_repair_add' project.id %}">新建维修</a>
+
     </div>
 </div>
 
+<!-- =========================
+     表格
+========================= -->
 <section class="panel">
-    <table>
-    <colgroup>
-        <col style="width: 120px;">
-        <col style="width: 120px;">
-        <col style="width: 160px;">
-        <col style="width: 260px;">  <!-- 故障现象 -->
-        <col style="width: 120px;">
-        <col style="width: 100px;">
-        <col style="width: 140px;">
-        <col style="width: 160px;">
-        <col style="width: 120px;">
-        <col style="width: 80px;">
-        <col style="width: 80px;">
-        <col style="width: 120px;">
-    </colgroup>
-        <thead>
-        <tr>
-            <th>SN</th>
-            <th>供应商</th>
-            <th>报修时间</th>
-            <th>故障现象</th>
-            <th>维修状态</th>
-            <th>返厂</th>
-            <th>返厂状态</th>
-            <th>返回时间</th>
-            <th>维修主体</th>
-            <th>截图</th>
-            <th>日志</th>
-            <th>操作</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% for record in records %}
-        <tr>
-            <td>{{ record.server.sn }}</td>
-            <td>{{ record.server.supplier|default:"-" }}</td>
-            <td>{{ record.report_time|date:"Y-m-d" }}</td>
-            <td>{{ record.fault_description|default:"-"|truncatechars:40 }}</td>
-            <td>{{ record.get_is_completed_display }}</td>
-            <td>{{ record.get_is_return_factory_display }}</td>
-            <td>{% if record.return_status %}已返厂{% else %}未返厂{% endif %}</td>
-            <td>{{ record.return_time|date:"Y-m-d"|default:"-" }}</td>
-            <td>{{ record.repair_entity|default:"-" }}</td>
-            <td>
-                {% if record.fault_screenshot %}
-                <a href="{{ record.fault_screenshot.url }}" target="_blank">查看</a>
-                {% else %}-{% endif %}
-            </td>
-            <td>
-                {% if record.fault_log_file %}
-                <a href="{{ record.fault_log_file.url }}" target="_blank">下载</a>
-                {% else %}-{% endif %}
-            </td>
-            <td class="actions">
-                <a href="{% url 'pm_repair_detail' project.id record.id %}">详情</a>
-                <a href="{% url 'pm_repair_edit' project.id record.id %}">编辑</a>
-                <a class="danger" href="{% url 'pm_repair_delete' project.id record.id %}">删除</a>
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="10" class="empty">暂无维修记录。</td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table id="repairTable">
+
+            <colgroup>
+                <col style="width: 16%;">
+                <col style="width: 8%;">
+                <col style="width: 12%;">
+                <col style="width: 25%;">
+                <col style="width: 8%;">
+                <col style="width: 6%;">
+                <col style="width: 8%;">
+                <col style="width: 12%;">
+                <col style="width: 10%;">
+                <col style="width: 6%;">
+                <col style="width: 6%;">
+                <col style="width: 8%;">
+            </colgroup>
+
+            <thead>
+                <tr>
+                    <th>SN</th>
+                    <th>供应商</th>
+                    <th>报修时间</th>
+                    <th>故障现象</th>
+                    <th>维修状态</th>
+                    <th>返厂</th>
+                    <th>返厂状态</th>
+                    <th>维修完成时间</th>
+                    <th>维修主体</th>
+                    <th>截图</th>
+                    <th>日志</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.server.sn }}</td>
+                    <td>{{ record.server.supplier|default:"-" }}</td>
+                    <td>{{ record.report_time|date:"Y-m-d" }}</td>
+                    <td class="fault-cell">{{ record.fault_description }}</td>
+
+                    <!-- =========================
+                         状态（CSS控制颜色）
+                    ========================= -->
+                    <td>
+                        <span class="status-label
+                            {% if record.get_is_completed_display == '待处理' %}status-pending
+                            {% elif record.get_is_completed_display == '维修中' %}status-processing
+                            {% elif record.get_is_completed_display == '已完成' %}status-done{% endif %}">
+                            {{ record.get_is_completed_display }}
+                        </span>
+                    </td>
+
+                    <td>{{ record.get_is_return_factory_display }}</td>
+                    <td>{% if record.return_status %}已返厂{% else %}未返厂{% endif %}</td>
+
+                    <td>{{ record.repair_finish_time|date:"Y-m-d"|default:"-" }}</td>
+                    <td>{{ record.repair_entity|default:"-" }}</td>
+
+                    <td>{% if record.fault_screenshot %}<a href="{{ record.fault_screenshot.url }}">查看</a>{% else %}-{% endif %}</td>
+                    <td>{% if record.fault_log_file %}<a href="{{ record.fault_log_file.url }}">下载</a>{% else %}-{% endif %}</td>
+
+                    <td class="actions">
+                        <a href="{% url 'pm_repair_detail' project.id record.id %}">详情</a>
+                        <a href="{% url 'pm_repair_edit' project.id record.id %}">编辑</a>
+                        <a class="danger" href="{% url 'pm_repair_delete' project.id record.id %}">删除</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
 </section>
+
+<!-- =========================
+     Excel库
+========================= -->
+<script src="{% static 'projectManage/js/xlsx.bundle.js' %}"></script>
+
+<!-- =========================
+     JS（最终稳定版）
+========================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const input = document.getElementById("globalFilter");
+    const exportBtn = document.getElementById("exportExcelBtn");
+    const table = document.getElementById("repairTable");
+
+    if (!table) return;
+
+    function getRows() {
+        return Array.from(table.querySelectorAll("tbody tr"));
+    }
+
+    // =========================
+    // 🔍 搜索功能
+    // =========================
+    function filterTable(keyword) {
+
+        const key = keyword.trim().toLowerCase();
+
+        getRows().forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = !key || text.includes(key) ? "" : "none";
+        });
+    }
+
+    if (input) {
+        input.addEventListener("input", function () {
+            filterTable(this.value);
+        });
+    }
+
+    // =========================
+    // 📦 Excel导出（含状态颜色 + 列宽）
+    // =========================
+    if (exportBtn) {
+
+        exportBtn.addEventListener("click", function () {
+
+            const rows = getRows();
+            const data = [];
+
+            const headers = Array.from(table.querySelectorAll("thead th"))
+                .map(th => th.textContent.trim());
+
+            headers.pop();
+            data.push(headers);
+
+            rows.forEach(row => {
+
+                if (row.style.display === "none") return;
+
+                const cells = Array.from(row.querySelectorAll("td"));
+                const rowData = [];
+
+                cells.forEach((cell, idx) => {
+
+                    if (idx === cells.length - 1) return;
+
+                    let value = cell.textContent.trim();
+                    const status = cell.querySelector(".status-label");
+
+                    if (status) {
+
+                        const text = status.textContent.trim();
+
+                        let style = {};
+
+                        if (text.includes("待处理")) {
+                            style = {
+                                fill: { fgColor: { rgb: "FFF2F2" } },
+                                font: { color: { rgb: "9C0006" }, bold: true }
+                            };
+                        }
+                        else if (text.includes("维修中")) {
+                            style = {
+                                fill: { fgColor: { rgb: "FFF4E5" } },
+                                font: { color: { rgb: "9C6500" }, bold: true }
+                            };
+                        }
+                        else if (text.includes("已完成")) {
+                            style = {
+                                fill: { fgColor: { rgb: "E7F7E7" } },
+                                font: { color: { rgb: "006100" }, bold: true }
+                            };
+                        }
+
+                        rowData.push({ v: value, s: style });
+
+                    } else {
+                        rowData.push(value);
+                    }
+                });
+
+                data.push(rowData);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+
+            // =========================
+            // 📏 列宽（已修复）
+            // =========================
+            ws['!cols'] = [
+                { wch: 16 }, // SN
+                { wch: 10 }, // 供应商
+                { wch: 14 }, // 报修时间
+                { wch: 35 }, // 故障现象
+                { wch: 12 }, // 维修状态
+                { wch: 8 },  // 返厂
+                { wch: 12 }, // 返厂状态
+                { wch: 16 }, // 完成时间
+                { wch: 14 }, // 维修主体
+                { wch: 10 }, // 截图
+                { wch: 10 }  // 日志
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "维修记录");
+
+            XLSX.writeFile(wb, "维修记录.xlsx");
+        });
+    }
+
+});
+</script>
+
 {% endblock %}

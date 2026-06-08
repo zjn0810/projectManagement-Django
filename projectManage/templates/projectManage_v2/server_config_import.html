@@ -1,35 +1,364 @@
 {% extends "projectManage_v2/base.html" %}
+{% load static %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
 <div class="page-head">
     <div>
         <h1>导入服务器配置</h1>
-        <p>{{ project.name }} · 支持 CSV、XLS、XLSX。至少需要 SN 或 服务器SN 列。</p>
+        <p>
+            {{ project.name }} · 支持 CSV、XLS、XLSX。
+            至少需要「服务器SN」列，且列名必须完全一致。
+        </p>
     </div>
-    <a class="button" href="{% url 'pm_project_detail' project.id %}">返回控制台</a>
+
+    <a class="button" href="{% url 'pm_project_detail' project.id %}">
+        返回控制台
+    </a>
 </div>
 
-<section class="panel narrow">
-    {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
-    {% if result %}
-    <div class="notice success">
-        导入完成：新增 {{ result.created }}，更新 {{ result.updated }}，跳过 {{ result.skipped }}。
+<section class="panel import-layout">
+
+    <!-- =========================
+         状态提示
+    ========================= -->
+    {% if error %}
+    <div class="notice error">
+        {{ error }}
     </div>
     {% endif %}
 
-    <div class="field-help">
-        可识别列：服务器SN、供应商、设备状态、BMC_IP、机柜、机位、机柜、服务器型号、CPU型号、内存型号、系统盘型号、系统盘SN（逗号分隔）、数据盘型号、数据盘SN（逗号分隔）、GPU型号、GPU数量、GPU_SN、业务网卡型号、业务网卡SN、存储网卡型号、存储网卡SN、计算网卡型号、计算网卡SN、备注。
+    {% if result %}
+    <div class="notice success">
+        导入完成：
+        新增 <strong>{{ result.created }}</strong>，
+        更新 <strong>{{ result.updated }}</strong>，
+        未变化 <strong>{{ result.unchanged }}</strong>，
+        跳过 <strong>{{ result.skipped }}</strong>。
+    </div>
+    {% endif %}
+
+    <!-- =========================
+         主体布局
+    ========================= -->
+    <div class="import-grid">
+        <!-- ================= 左侧说明（完整保留） ================= -->
+        <div class="card">
+            <div class="card-title">
+                导入说明
+            </div>
+
+            <div class="field-help">
+
+                <span style="color:#d93025;font-weight:600;">
+                    必须包含列头：服务器SN
+                </span>
+                <br>
+
+                可识别列头：
+                服务器SN、服务器型号、供应商、
+                机柜、机位、BMC_IP、
+                GPU型号、GPU数量、GPU_SN、
+                CPU型号、内存型号、内存SN、
+                系统盘型号、系统盘SN、
+                数据盘型号、数据盘SN、
+                业务网卡型号、业务网卡SN、
+                存储网卡型号、存储网卡SN、
+                计算网卡型号、计算网卡SN、
+                备注。
+                <br><br>
+
+                <span style="color:#009dff;font-weight:600;">
+                    说明：
+                </span>
+                <br>
+
+                <span style="color:#009dff;">
+                    1、原始数据表列头必须与上述名称完全一致，否则无法识别。
+                </span>
+                <br>
+
+                <span style="color:#009dff;">
+                    2、可重复导入进行数据更新，「服务器SN」作为唯一索引。
+                </span>
+                <br>
+
+                <span style="color:#009dff;">
+                    3、所有 SN 类字段（GPU_SN、系统盘SN、数据盘SN 等），
+                    导入时会自动将中文逗号、英文逗号、中文分号、英文分号、
+                    换行符、Tab 等分隔符统一转换为空格。
+                </span>
+                <br>
+
+                <span style="color:#009dff;">
+                    4、导入结果说明：
+                    <br>
+                    ・新增：数据库中新建的服务器。
+                    <br>
+                    ・更新：已有服务器且配置发生变化。
+                    <br>
+                    ・未变化：已有服务器且配置完全一致。
+                    <br>
+                    ・跳过：服务器SN为空或无效的数据行。
+                </span>
+
+                <div class="template-download">
+                    <a class="button template-btn"
+                       href="{% url 'pm_server_config_template' %}">
+                        下载 Excel 模板
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= 右侧操作 ================= -->
+        <div class="right-col">
+
+            <!-- 上传 -->
+            <div class="card">
+                <div class="card-title">上传文件</div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <input type="file" name="file" accept=".csv,.xls,.xlsx" required>
+
+                    <div class="btn-group">
+                        <button class="btn preview" type="submit" name="action" value="preview">
+                            变更预览
+                        </button>
+
+                        <button class="btn danger" type="submit" name="action" value="import">
+                            确认导入
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 预览 -->
+            {% if preview %}
+            <div class="card">
+                <div class="card-title">变更预览（未入库）</div>
+
+                <div class="sub-info">
+                    共检测 {{ preview.updated }} 条变更，
+                    {{ preview.unchanged }} 条未变化
+                </div>
+
+                {% if preview.diffs %}
+                    {% for group in preview.diffs %}
+                    <div class="diff-card">
+
+                        <div class="diff-sn">
+                            SN：{{ group.sn }}
+                        </div>
+
+                        <table class="diff-table">
+                            <thead>
+                                <tr>
+                                    <th>字段</th>
+                                    <th>旧值</th>
+                                    <th>新值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in group.fields %}
+                                <tr>
+                                    <td>{{ f.field }}</td>
+                                    <td>{{ f.old }}</td>
+                                    <td>{{ f.new }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty">
+                        当前数据与数据库一致，无任何字段变更
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
     </div>
 
-    <form method="post" enctype="multipart/form-data" class="form-grid">
-        {% csrf_token %}
-        <label>
-            配置文件
-            <input type="file" name="file" accept=".csv,.xls,.xlsx" required>
-        </label>
-        <div class="form-actions">
-            <button class="button primary" type="submit">开始导入</button>
+    <!-- ================= 已入库 diff ================= -->
+    {% if result and result.diffs %}
+    <div class="card" style="margin-top:16px;">
+        <div class="card-title">本次变更详情（已入库）</div>
+
+        {% for group in result.diffs %}
+        <div class="diff-card">
+
+            <div class="diff-sn">
+                SN：{{ group.sn }}
+            </div>
+
+            <table class="diff-table">
+                <thead>
+                    <tr>
+                        <th>字段</th>
+                        <th>旧值</th>
+                        <th>新值</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in group.fields %}
+                    <tr>
+                        <td>{{ f.field }}</td>
+                        <td>{{ f.old }}</td>
+                        <td>{{ f.new }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
         </div>
-    </form>
+        {% endfor %}
+    </div>
+    {% endif %}
+
 </section>
+
+<style>
+
+.import-layout{
+    max-width:1400px;
+    margin:0 auto;
+    padding:16px;
+}
+
+/* 两列 */
+.import-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+
+/* 卡片 */
+.card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:12px;
+}
+
+.card-title{
+    padding:10px 14px;
+    font-weight:600;
+    background:#fafafa;
+    border-bottom:1px solid #eee;
+}
+
+.field-help{
+    padding:12px 14px;
+    line-height:1.6;
+    font-size:13px;
+}
+
+/* 按钮 */
+.btn-group{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:12px;
+}
+
+.btn{
+    padding:8px 12px;
+    border-radius:6px;
+    border:1px solid transparent;
+    cursor:pointer;
+}
+
+.btn.preview{
+    background:#eef6ff;
+    color:#1d4ed8;
+    border-color:#cfe3ff;
+}
+
+.btn.danger{
+    background:#dc2626;
+    color:#fff;
+    border-color:#b91c1c;
+}
+
+/* diff */
+.diff-card{
+    padding:12px 14px;
+    border-top:1px solid #f0f0f0;
+}
+
+.diff-sn{
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+.diff-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+}
+
+.diff-table th,
+.diff-table td{
+    border:1px solid #eee;
+    padding:6px;
+    text-align:left;
+}
+
+/* empty */
+.empty{
+    padding:12px;
+    color:#166534;
+    background:#ecfdf5;
+    border:1px solid #bbf7d0;
+}
+
+/* 响应式 */
+@media (max-width:1100px){
+    .import-grid{
+        grid-template-columns:1fr;
+    }
+}
+/* 导入说明 */
+.field-help{
+    padding:14px 16px;
+    font-size:13px;
+    line-height:1.8;
+}
+
+/* 模板下载按钮 */
+.template-download{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px dashed #e5e7eb;
+
+    display:flex;
+    justify-content:flex-end;
+}
+
+.template-btn{
+    background:#eef6ff;
+    color:#2563eb !important;
+    border:1px solid #bfdbfe !important;
+    border-radius:6px;
+    padding:8px 16px;
+    text-decoration:none;
+    transition:all .2s;
+}
+
+.template-btn:hover{
+    background:#dbeafe;
+    border-color:#93c5fd !important;
+    transform:translateY(-1px);
+}
+</style>
+
 {% endblock %}

@@ -1,10 +1,12 @@
 {% extends "projectManage_v2/base.html" %}
 
+{% load static %}
 {% block content %}
+    <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
 <div class="page-head">
     <div>
         <h1>{{ title }}</h1>
-        <p>项目保存后，服务器与维修功能会自动按该项目复用。</p>
+        <p></p>
     </div>
     <a class="button" href="{% url 'pm_project_list' %}">返回</a>
 </div>
@@ -18,4 +20,44 @@
         </div>
     </form>
 </section>
+<style>
+    .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 16px 28px;
+
+    border-radius: 999px;
+
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    box-shadow:
+        0 6px 18px rgba(0,0,0,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow:
+        0 10px 26px rgba(0,0,0,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.btn-back:active {
+    transform: translateY(0);
+}
+    </style>
 {% endblock %}

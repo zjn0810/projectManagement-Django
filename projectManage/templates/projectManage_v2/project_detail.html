@@ -1,32 +1,115 @@
 {% extends "projectManage_v2/base.html" %}
-
+{% load static %}
 {% block content %}
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
 <div class="page-head">
     <div>
         <h1>{{ project.name }}</h1>
         <p>{{ project.location|default:"未填写地点" }} · {{ project.owner|default:"未填写负责人" }}</p>
     </div>
     <div class="button-row">
-        <a class="button" href="{% url 'pm_server_import' project.id %}">导入服务器</a>
-        <a class="button" href="{% url 'pm_server_config_import' project.id %}">导入配置</a>
-        <a class="button" href="{% url 'pm_server_add' project.id %}">新增服务器</a>
-        <a class="button primary" href="{% url 'pm_repair_add' project.id %}">新建维修</a>
-    </div>
+
+    {% if request.user.is_superuser or project.created_by == request.user %}
+
+        <a class="button"
+           href="{% url 'pm_server_import' project.id %}">
+            导入服务器
+        </a>
+
+        <a class="button"
+           href="{% url 'pm_server_config_import' project.id %}">
+            导入配置
+        </a>
+
+        <a class="button"
+           href="{% url 'pm_server_add' project.id %}">
+            新增服务器
+        </a>
+
+    {% else %}
+
+        <span class="button disabled"
+              title="仅项目创建者或超级管理员可操作">
+            导入服务器
+        </span>
+
+        <span class="button disabled"
+              title="仅项目创建者或超级管理员可操作">
+            导入配置
+        </span>
+
+        <span class="button disabled"
+              title="仅项目创建者或超级管理员可操作">
+            新增服务器
+        </span>
+
+    {% endif %}
+
+    <a class="button primary"
+       href="{% url 'pm_repair_add' project.id %}">
+        新建维修
+    </a>
+
+    <a class="button primary"
+       href="{% url 'pm_repair_list' project.id %}">
+        查看维修记录
+    </a>
+
+</div>
 </div>
 
+<!-- =========================
+     STATS（完全不动）
+========================= -->
 <section class="stats">
-    <button class="stat" data-type="all"><span>设备总数</span><strong>{{ stats.total_count }}</strong></button>
-    <button class="stat" data-type="normal"><span>正常设备</span><strong>{{ stats.normal_count }}</strong></button>
-    <button class="stat" data-type="abnormal"><span>待处理</span><strong>{{ stats.pending_count }}</strong></button>
-    <button class="stat" data-type="repairing"><span>维修中</span><strong>{{ stats.repairing_count }}</strong></button>
-    <button class="stat" data-type="completed"><span>已完成维修</span><strong>{{ stats.completed_count }}</strong></button>
+
+    <button class="stat" data-type="all">
+        <span>设备总数</span>
+        <strong>{{ stats.total_count }}</strong>
+    </button>
+
+    <button class="stat" data-type="normal">
+        <span>正常设备</span>
+        <strong>{{ stats.normal_count }}</strong>
+    </button>
+
+    <button class="stat stat-pending" data-type="pending">
+        <span>待处理</span>
+        <strong>{{ stats.pending_count }}</strong>
+    </button>
+
+    <button class="stat stat-repairing" data-type="repairing">
+        <span>维修中</span>
+        <strong>{{ stats.repairing_count }}</strong>
+    </button>
+
+    <button class="stat stat-completed" data-type="completed">
+        <span>维修完成</span>
+        <strong>{{ stats.completed_count }}</strong>
+    </button>
+
 </section>
 
 <section class="panel">
     <div class="section-head">
-        <h2>服务器列表</h2>
-        <a href="{% url 'pm_repair_list' project.id %}">查看维修记录</a>
+
+        <div class="section-left">
+            <h2>服务器列表</h2>
+
+            <input
+                type="text"
+                id="serverSearch"
+                placeholder="搜索 SN / 供应商 / 型号 / BMC IP ..."
+                autocomplete="off">
+        </div>
+
+        <a href="{% url 'pm_repair_list' project.id %}">
+            查看维修记录
+        </a>
+
     </div>
+
     <table>
         <thead>
         <tr>
@@ -35,14 +118,15 @@
             <th>服务器型号</th>
             <th>机柜</th>
             <th>机位</th>
-            <th>bmc ip</th>
+            <th>BMC IP</th>
             <th>内存型号</th>
-            <th>cpu型号</th>
+            <th>CPU型号</th>
             <th>GPU型号</th>
             <th>状态</th>
             <th>操作</th>
         </tr>
         </thead>
+
         <tbody>
         {% for server in servers %}
         <tr>
@@ -58,7 +142,23 @@
                 {{ server.gpu_model|default:"-" }}
                 {% if server.gpu_count %} x {{ server.gpu_count }}{% endif %}
             </td>
-            <td>{{ server.get_status_display }}</td>
+
+            <!-- =========================
+                 状态列：绿点 / 红点
+            ========================= -->
+            <td>
+                <span class="status-wrap
+                    {% if server.status == 'abnormal' or server.status == 'fault' or server.status == 'error' %}
+                        is-danger
+                    {% else %}
+                        is-normal
+                    {% endif %}
+                ">
+                    <span class="dot"></span>
+{#                    <span class="text">{{ server.get_status_display }}</span>#}
+                </span>
+            </td>
+
             <td class="actions">
                 <a href="{% url 'pm_server_detail' project.id server.id %}">详情</a>
                 <a href="{% url 'pm_server_edit' project.id server.id %}">编辑</a>
@@ -67,43 +167,293 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="7" class="empty">这个项目还没有服务器。</td>
+            <td colspan="11" class="empty">这个项目还没有服务器。</td>
         </tr>
         {% endfor %}
         </tbody>
     </table>
 </section>
 
-<dialog id="sn-dialog">
-    <div class="dialog-head">
-        <strong>SN列表</strong>
-        <button onclick="document.getElementById('sn-dialog').close()">关闭</button>
-    </div>
-    <div id="sn-content" class="sn-list"></div>
-</dialog>
+<style>
+/* =========================
+   AUTO GRID STATS (核心)
+========================= */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+}
 
+/* =========================
+   glass card base
+========================= */
+.stat {
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    cursor: default;
+    transition: all 0.2s ease;
+}
+
+/* hover */
+.stat:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* text */
+.stat span {
+    font-size: 13px;
+    opacity: 0.75;
+    display: block;
+}
+.stat strong {
+    font-size: 26px;
+    font-weight: 600;
+    display: block;
+    margin-top: 6px;
+}
+
+/* =========================
+   semantic colors (soft)
+========================= */
+.stat-pending { background: rgba(255, 245, 245, 0.78); color: #c92a2a; }
+.stat-repairing { background: rgba(255, 249, 219, 0.78); color: #a15c00; }
+.stat-completed { background: rgba(235, 251, 238, 0.78); color: #2b8a3e; }
+
+.status-danger { color: #ef4444; font-weight: 500; }
+.button.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    user-select: none;
+    background: rgba(148,163,184,0.12);
+    color: #94a3b8;
+    border: 1px solid rgba(148,163,184,0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================
+   server status dot
+========================= */
+.status-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+.status-wrap.is-normal .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 6px rgba(34,197,94,0.6);
+}
+/* =========================
+   红点：心跳效果
+========================= */
+.status-wrap.is-danger .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    position: relative;
+
+    /* 初始光晕 */
+    box-shadow: 0 0 6px rgba(239,68,68,0.7);
+
+    animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+/* 心跳动画 */
+@keyframes heartbeat {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 4px rgba(239,68,68,0.5);
+    }
+    30% {
+        transform: scale(1.25);
+        box-shadow: 0 0 10px rgba(239,68,68,0.75);
+    }
+    60% {
+        transform: scale(1);
+        box-shadow: 0 0 6px rgba(239,68,68,0.6);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 4px rgba(239,68,68,0.5);
+    }
+}
+.status-wrap .text { color: inherit; }
+/* =========================
+   状态列居中优化
+========================= */
+table td:nth-child(10) {
+    /* 第10列是“状态”列 */
+    vertical-align: middle;
+    text-align: center;
+}
+
+/* 强制状态容器居中 */
+.status-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+}
+
+/* dot 本身保持不变，但避免偏移 */
+.status-wrap .dot {
+    display: inline-block;
+}
+/* =========================
+   section head
+========================= */
+
+.section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+}
+
+.section-left{
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+
+.section-left h2{
+    margin:0;
+    white-space:nowrap;
+}
+
+/* =========================
+   glass search
+========================= */
+
+#serverSearch{
+
+    width:280px;
+    height:38px;
+
+    padding:0 18px;
+
+    border-radius:999px;
+
+    border:1px solid rgba(255,255,255,.45);
+
+    background:rgba(255,255,255,.55);
+
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.8),
+        0 8px 20px rgba(0,0,0,.06);
+
+    outline:none;
+
+    transition:.25s;
+}
+
+#serverSearch:focus{
+
+    background:rgba(255,255,255,.78);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.9),
+        0 0 0 3px rgba(30,136,229,.12),
+        0 12px 26px rgba(0,0,0,.08);
+}
+
+#serverSearch::placeholder{
+    color:#94a3b8;
+}
+
+/* =========================
+   状态点（保持原样）
+========================= */
+
+table td:nth-child(10){
+    text-align:center;
+    vertical-align:middle;
+}
+
+.status-wrap{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.status-wrap .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    display:block;
+}
+
+.status-wrap.is-normal .dot{
+    background:#22c55e;
+    box-shadow:0 0 8px rgba(34,197,94,.6);
+}
+
+.status-wrap.is-danger .dot{
+    background:#ef4444;
+    box-shadow:0 0 8px rgba(239,68,68,.65);
+    animation:heartbeat 1.2s ease-in-out infinite;
+}
+
+@keyframes heartbeat{
+    0%{
+        transform:scale(1);
+        box-shadow:0 0 5px rgba(239,68,68,.5);
+    }
+    30%{
+        transform:scale(1.28);
+        box-shadow:0 0 12px rgba(239,68,68,.8);
+    }
+    60%{
+        transform:scale(1);
+    }
+    100%{
+        transform:scale(1);
+        box-shadow:0 0 5px rgba(239,68,68,.5);
+    }
+}
+</style>
 <script>
-document.querySelectorAll(".stat").forEach((button) => {
-    button.addEventListener("click", () => {
-        fetch("{% url 'pm_sn_list' project.id %}?type=" + button.dataset.type)
-            .then((res) => res.json())
-            .then((data) => {
-                const content = document.getElementById("sn-content");
-                content.innerHTML = "";
+document.addEventListener("DOMContentLoaded", function () {
 
-                if (!data.data.length) {
-                    content.innerHTML = "<div class='empty'>无数据</div>";
-                } else {
-                    data.data.forEach((sn) => {
-                        const item = document.createElement("div");
-                        item.textContent = sn;
-                        content.appendChild(item);
-                    });
-                }
+    const input = document.getElementById("serverSearch");
 
-                document.getElementById("sn-dialog").showModal();
-            });
+    if (!input) return;
+
+    input.addEventListener("keyup", function () {
+
+        const keyword = this.value.toLowerCase();
+
+        document.querySelectorAll("table tbody tr").forEach(row => {
+
+            const text = row.innerText.toLowerCase();
+
+            row.style.display =
+                text.indexOf(keyword) > -1 ? "" : "none";
+
+        });
+
     });
+
 });
 </script>
 {% endblock %}

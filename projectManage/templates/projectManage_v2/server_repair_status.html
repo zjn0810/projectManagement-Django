@@ -1,0 +1,133 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+{% block content %}
+        <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+<style>
+    .chart-container {
+        margin-top: 20px;
+    }
+</style>
+<div class="page-head">
+    <div>
+        <h1>单机故障排名</h1>
+        <p></p>
+    </div>
+</div>
+<form method="get" id="projectForm">
+    <label for="projectSelect">选择项目：</label>
+    <select name="project_id" onchange="this.form.submit()">
+        {% for p in projects %}
+            <option value="{{ p.id }}"
+                {% if p.id|stringformat:"s" == selected_project_id|stringformat:"s" %}
+                    selected
+                {% endif %}
+            >
+                {{ p.name }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+
+{% if server_stats %}
+
+<div class="chart-container">
+
+    <div id="chart" style="width: 100%; height: 450px;"></div>
+
+</div>
+
+    <script src="{% static 'projectManage/js/echarts.repair.status.js' %}"></script>
+
+<script>
+    const data = {{ server_stats|safe }};
+
+    const snList = data.map(item => item.sn);
+    const countList = data.map(item => item.repair_count);
+
+    const chart = echarts.init(document.getElementById('chart'));
+
+    const topColors = ['#ff4d4f', '#ffa940', '#ffc53d'];
+
+    const seriesData = countList.map((count, idx) => {
+        const isTop3 = idx < 3;
+
+        return {
+            value: count,
+            itemStyle: {
+                color: isTop3
+                    ? topColors[idx]
+                    : new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#69c0ff' },
+                        { offset: 1, color: '#1890ff' }
+                    ])
+            },
+            label: {
+                show: false, // ❌ 默认不显示
+                position: 'top',
+                color: '#333',
+                fontWeight: 'bold'
+            },
+            emphasis: {
+                label: {
+                    show: true, // ✅ hover 才显示
+                    fontSize: 14,
+                    color: '#000'
+                },
+                itemStyle: {
+                    shadowBlur: 12,
+                    shadowColor: 'rgba(0,0,0,0.25)'
+                }
+            }
+        };
+    });
+
+    const option = {
+        title: {
+            text: '单服务器维修次数排行（降序）',
+            left: 'center',
+            top: 10
+        },
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow'
+            }
+        },
+        grid: {
+            left: '10%',
+            right: '5%',
+            bottom: '15%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: snList,
+            axisLabel: {
+                rotate: 45,
+                interval: 0,
+                fontSize: 12
+            },
+            boundaryGap: true
+        },
+        yAxis: {
+            type: 'value',
+            name: '维修次数'
+        },
+        series: [
+            {
+                type: 'bar',
+                data: seriesData,
+                barWidth: '40%'
+            }
+        ]
+    };
+
+    chart.setOption(option);
+</script>
+
+{% elif selected_project_id %}
+<p>该项目暂无服务器数据。</p>
+{% endif %}
+
+{% endblock %}

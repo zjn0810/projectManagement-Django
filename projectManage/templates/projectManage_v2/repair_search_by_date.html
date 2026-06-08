@@ -1,0 +1,299 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<style>
+/* ======================
+   状态标签
+====================== */
+.status-label {
+    display:inline-block;
+    padding:2px 10px;
+    border-radius:12px;
+    font-weight:600;
+    text-align:center;
+    font-size:0.85em;
+    box-shadow:0 1px 2px rgba(0,0,0,0.08);
+    transition: transform 0.2s, filter 0.2s;
+}
+.status-pending { color:#a20000; background: linear-gradient(135deg,#ffd6d6,#ffbaba); }
+.status-processing { color:#a25b00; background: linear-gradient(135deg,#fff4d6,#ffe0b2); }
+.status-done { color:#0b6e1a; background: linear-gradient(135deg,#d6ffd6,#baffba); }
+.status-label:hover { transform: scale(1.05); filter: brightness(1.1); cursor: default; }
+
+/* ======================
+   筛选表单
+====================== */
+.filter-form {
+    display:flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    margin-bottom: 15px;
+    margin-left: -28px; /* 抵消 content 的 padding-left */
+}
+.filter-group {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-shrink:0;
+}
+.filter-group label {
+    width:70px;
+    white-space: nowrap;
+    font-size: 14px;
+    text-align:right;
+}
+.filter-group select,
+.filter-group input {
+    width:180px;
+    padding:5px 8px;
+    font-size:13px;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+/* ======================
+   开始/结束日期自适应宽度
+====================== */
+input[type="date"] {
+    width: 100px;      /* 默认宽度 */
+    min-width: 120px;
+    max-width: 220px;
+    padding: 5px 8px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    input[type="date"] {
+        width: 28vw;      /* 占屏幕宽度比例 */
+        min-width: 100px;
+        max-width: 140px;
+        font-size: 12px;
+    }
+}
+.filter-buttons {
+    display:flex;
+    gap:6px;
+    align-items:center;
+    flex-shrink:0;
+}
+.filter-buttons button {
+    padding:6px 14px;
+    font-size:13px;
+    border:none;
+    border-radius:4px;
+    cursor:pointer;
+    background:#1e88e5;
+    color:#fff;
+    transition: all 0.2s;
+}
+.filter-buttons button:hover { background:#1565c0; }
+
+/* ======================
+   表格样式
+====================== */
+.panel {
+    overflow-x:auto;  /* 横向滚动 */
+}
+table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 1200px; /* 保证宽屏不挤 */
+    border-collapse: collapse;
+    font-size:13px;
+    background:#fff;
+    border-radius:6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+th, td {
+    padding:8px 10px;
+    text-align:left;
+    border-bottom:1px solid #eee;
+    vertical-align:middle;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+th {
+    background:#f7f7f7;
+    font-weight:600;
+    position: sticky;
+    top: 0;
+    z-index:1;
+}
+tbody tr:nth-child(even){ background:#fafafa; }
+tbody tr:hover{ background:#f0f8ff; }
+td.fault-cell {
+    max-width:300px;
+    line-height:1.3;
+    cursor:help;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+    .filter-group label { width:60px; font-size:13px; }
+    .filter-group select,
+    .filter-group input { width:140px; font-size:12px; }
+    table { font-size:12px; }
+}
+</style>
+
+<div class="page-head">
+    <h1>报修记录查询</h1>
+    <p>总记录数: {{ records|length }}</p>
+</div>
+
+<form method="get" class="filter-form">
+    <div class="filter-group">
+        <label>项目:</label>
+        <select name="project_id">
+            <option value="">全部项目</option>
+            {% for project in projects %}
+            <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>{{ project.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label>开始日期:</label>
+        <input type="date" name="start_time" value="{{ start_time|slice:":10" }}">
+    </div>
+
+    <div class="filter-group">
+        <label>结束日期:</label>
+        <input type="date" name="end_time" value="{{ end_time|slice:":10" }}">
+    </div>
+
+    <div class="filter-group">
+        <label>维修状态:</label>
+        <select name="completion_status">
+            <option value="">全部</option>
+            <option value="done" {% if completion_status == "done" %}selected{% endif %}>维修完成</option>
+            <option value="not_done" {% if completion_status == "not_done" %}selected{% endif %}>未维修完成</option>
+        </select>
+    </div>
+
+    <div class="filter-buttons">
+        <button type="submit">筛选</button>
+        <button type="button" id="exportExcelBtn">导出 Excel</button>
+    </div>
+</form>
+
+<section class="panel">
+    <table id="repairTable">
+        <colgroup>
+            <col style="width:11%;">   <!-- SN -->
+            <col style="width:6%;">    <!-- 供应商 -->
+            <col style="width:13%;">    <!-- 项目 -->
+            <col style="width:8%;">    <!-- 报修时间 -->
+            <col style="width:15%;">   <!-- 故障现象 -->
+            <col style="width:7%;">    <!-- 维修状态 -->
+            <col style="width:6%;">    <!-- 返厂 -->
+            <col style="width:7%;">    <!-- 返厂状态 -->
+            <col style="width:8%;">    <!-- 维修完成时间 -->
+            <col style="width:8%;">    <!-- 维修主体 -->
+            <col style="width:5%;">    <!-- 截图 -->
+            <col style="width:6%;">    <!-- 日志 -->
+        </colgroup>
+        <thead>
+            <tr>
+                <th>SN</th><th>供应商</th><th>项目</th><th>报修时间</th>
+                <th>故障现象</th><th>维修状态</th><th>返厂</th><th>返厂状态</th>
+                <th>维修完成时间</th><th>维修主体</th><th>截图</th><th>日志</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.server.sn }}</td>
+                <td>{{ record.server.supplier|default:"-" }}</td>
+                <td>{{ record.server.project.name|default:"-" }}</td>
+                <td>{{ record.report_time|date:"Y-m-d" }}</td>
+                <td class="fault-cell" title="{{ record.fault_description }}">{{ record.fault_description|default:"-" }}</td>
+                <td>
+                    <span class="status-label
+                        {% if record.get_is_completed_display == '待处理' %}status-pending
+                        {% elif record.get_is_completed_display == '维修中' %}status-processing
+                        {% elif record.get_is_completed_display == '已完成' %}status-done
+                        {% endif %}
+                    ">{{ record.get_is_completed_display }}</span>
+                </td>
+                <td>{{ record.get_is_return_factory_display }}</td>
+                <td>{% if record.return_status %}已返厂{% else %}未返厂{% endif %}</td>
+                <td>{{ record.repair_finish_time|date:"Y-m-d"|default:"-" }}</td>
+                <td>{{ record.repair_entity|default:"-" }}</td>
+                <td>{% if record.fault_screenshot %}<a href="{{ record.fault_screenshot.url }}" target="_blank">查看</a>{% else %}-{% endif %}</td>
+                <td>{% if record.fault_log_file %}<a href="{{ record.fault_log_file.url }}" target="_blank">下载</a>{% else %}-{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="12" style="text-align:center;">暂无报修记录</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<script src="{% static 'projectManage/js/xlsx.bundle.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const btn = document.getElementById("exportExcelBtn");
+    btn?.addEventListener("click", function() {
+        const table = document.getElementById("repairTable");
+        const rows = Array.from(table.querySelectorAll("tr")).filter(tr => tr.style.display !== "none");
+        const data = [];
+
+        rows.forEach(row => {
+            const cells = row.querySelectorAll("th, td");
+            const rowData = [];
+
+            cells.forEach(cell => {
+                let value = cell.classList.contains("fault-cell") ? cell.getAttribute("title") || cell.innerText.trim() : cell.innerText.trim();
+                const link = cell.querySelector("a");
+                if(link && link.href && (value === "查看" || value === "下载")) value = link.href;
+
+                // 状态列样式保持不变
+                let style = {};
+                const statusSpan = cell.querySelector(".status-label");
+                if(statusSpan){
+                    const text = statusSpan.innerText.trim();
+                    if(text.includes("待处理")) style = { fill:{ fgColor:{rgb:"FFCCCC"}}, font:{ color:{rgb:"9C0006"}, bold:true }};
+                    else if(text.includes("维修中")) style = { fill:{ fgColor:{rgb:"FFF2CC"}}, font:{ color:{rgb:"9C6500"}, bold:true }};
+                    else if(text.includes("已完成")) style = { fill:{ fgColor:{rgb:"C6EFCE"}}, font:{ color:{rgb:"006100"}, bold:true }};
+                }
+
+                rowData.push({v:value, s:style});
+            });
+            data.push(rowData);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(data);
+
+        // 指定每列宽度
+        ws['!cols'] = [
+            {wch: 15.84}, // SN
+            {wch: 13.15}, // 供应商
+            {wch: 20.33}, // 项目
+            {wch: 10.33}, // 报修时间
+            {wch: 30},    // 故障现象
+            {wch: 10},    // 维修状态
+            {wch: 8},     // 返厂
+            {wch: 8},     // 返厂状态
+            {wch: 10.33},    // 维修完成时间
+            {wch: 12},    // 维修主体
+            {wch: 8},     // 截图
+            {wch: 8}      // 日志
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "报修记录");
+        XLSX.writeFile(wb, "报修记录.xlsx");
+    });
+});
+</script>
+{% endblock %}

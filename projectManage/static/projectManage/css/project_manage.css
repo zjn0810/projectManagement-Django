@@ -22,10 +22,10 @@ a {
 .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
-    width: 220px;
+    width: 200px;
     padding: 20px 12px;
-    background: #001529;
-    color: #fff;
+    background: #0c032c;
+    color: #ffffff;
     overflow-y: auto;
 }
 
@@ -33,8 +33,8 @@ a {
     display: block;
     margin-bottom: 16px;
     padding: 10px 12px;
-    color: #ffffff;
-    font-size: 18px;
+    color: rgb(255 255 255 / 0.96);
+    font-size: 15px;
     font-weight: 600;
     border-radius: 6px;
     transition: 0.2s;
@@ -86,7 +86,7 @@ a {
     font-size: 13px;
     font-weight: 400;
 
-    color: rgba(255,255,255,0.75);
+    color: rgb(255 255 255);
 
     transition: all 0.2s ease;
 }
@@ -124,7 +124,7 @@ a {
 
 .submenu a.active::before {
     height: 70%;
-    background: #1677ff;
+    background: #ff1639;
 }
 
 /* 父菜单联动高亮 */
@@ -138,7 +138,7 @@ a {
 ========================= */
 
 .content {
-    margin-left: 220px;
+    margin-left: 200px;
     padding: 28px;
     background: #f0f2f5;
     min-height: 100vh;
@@ -433,4 +433,61 @@ dialog {
     .stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+/* =========================
+   SIDEBAR LAYOUT FIX (ONLY FOOTER)
+========================= */
+
+/* 让 sidebar 变成纵向布局容器 */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* 关键：占满屏幕高度 */
+}
+
+/* 菜单区域自动撑开 */
+.menu {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* footer 固定底部（ChatGPT风格） */
+.sidebar-user-footer {
+    margin-top: auto; /* 核心：推到底部 */
+
+    padding: 12px 10px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    font-size: 13px;
+
+    /* 不影响你原来的 sidebar 颜色体系 */
+    color: rgba(255,255,255,0.65);
+}
+
+/* 用户名 */
+.sidebar-user-footer .sidebar-username {
+    font-weight: 500;
+    color: rgba(255,255,255,0.85);
+
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 退出链接 */
+.sidebar-user-footer .sidebar-logout-link {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.sidebar-user-footer .sidebar-logout-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
 }

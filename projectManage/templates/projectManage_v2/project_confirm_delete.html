@@ -3,7 +3,7 @@
 {% block content %}
 <section class="panel narrow">
     <h1>删除项目</h1>
-    <p>确定删除项目 “{{ project.name }}” 吗？这里会软删除项目，不影响旧 dashboard 数据。</p>
+    <p>确定删除项目 “{{ project.name }}” 吗？</p>
     <form method="post" class="form-actions">
         {% csrf_token %}
         <a class="button" href="{% url 'pm_project_detail' project.id %}">取消</a>

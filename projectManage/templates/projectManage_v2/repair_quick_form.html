@@ -1,0 +1,106 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <div>
+        <h1 style="margin:0; font-size:1.8rem;">{{ title }}</h1>
+    </div>
+
+    {% if selected_project %}
+    <a class="button" href="{% url 'pm_repair_list' selected_project.id %}"
+       style="background:#f0f0f0; color:#333; border:1px solid #ccc; padding:0.5rem 1rem; border-radius:4px; text-decoration:none;">
+        返回维修列表
+    </a>
+    {% endif %}
+</div>
+
+<section class="panel narrow" style="background:#fff; padding:2rem; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+    {% if error %}
+    <div class="notice error" style="background:#ffe6e6; color:#c00; padding:0.8rem 1rem; border-radius:4px; margin-bottom:1rem;">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="quickAddForm" class="form-grid" style="display:grid; grid-template-columns:1fr; gap:1rem;">
+        {% csrf_token %}
+
+        <!-- 项目选择 -->
+        <label style="display:flex; flex-direction:column; font-weight:500; color:#333;">
+            项目
+            <select name="project_id" id="projectSelect" required
+                    style="margin-top:0.4rem; padding:0.5rem; border:1px solid #ccc; border-radius:4px; font-size:1rem;">
+                <option value="">--请选择项目--</option>
+                {% for project in projects %}
+                <option value="{{ project.id }}" {% if selected_project and selected_project.id == project.id %}selected{% endif %}>
+                    {{ project.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <!-- 服务器选择 -->
+        <label style="display:flex; flex-direction:column; font-weight:500; color:#333;">
+            服务器
+            <select name="server_id" id="serverSelect" required
+                    style="margin-top:0.4rem; padding:0.5rem; border:1px solid #ccc; border-radius:4px; font-size:1rem;">
+                <option value="">--请选择服务器--</option>
+                {% if servers %}
+                    {% for server in servers %}
+                    <option value="{{ server.id }}" {% if selected_server and selected_server.id == server.id %}selected{% endif %}>
+                        {{ server.sn }}{% if server.supplier %} / {{ server.supplier }}{% endif %}
+                    </option>
+                    {% endfor %}
+                {% endif %}
+            </select>
+        </label>
+
+        <!-- 维修记录表单 -->
+        <div style="margin-top:0.5rem;">
+            {{ form.as_div }}
+        </div>
+
+        <!-- 提交按钮 -->
+        <div class="form-actions" style="margin-top:1.5rem;">
+            <button class="button primary" type="submit"
+                    style="background:#007bff; color:#fff; border:none; padding:0.6rem 1.2rem; border-radius:4px; cursor:pointer; font-size:1rem;">
+                保存
+            </button>
+        </div>
+    </form>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const projectSelect = document.getElementById("projectSelect");
+    const serverSelect = document.getElementById("serverSelect");
+
+    projectSelect.addEventListener("change", function() {
+        const projectId = this.value;
+        serverSelect.innerHTML = '<option value="">加载中...</option>';
+
+        if (!projectId) {
+            serverSelect.innerHTML = '<option value="">--请选择服务器--</option>';
+            return;
+        }
+
+        fetch("{% url 'pm_repair_servers_ajax' %}?project_id=" + projectId)
+            .then(response => response.json())
+            .then(data => {
+                serverSelect.innerHTML = '<option value="">--请选择服务器--</option>';
+                data.servers.forEach(server => {
+                    const option = document.createElement("option");
+                    option.value = server.id;
+                    option.text = server.sn + (server.supplier ? " / " + server.supplier : "");
+                    serverSelect.appendChild(option);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                serverSelect.innerHTML = '<option value="">加载失败，请刷新</option>';
+            });
+    });
+});
+</script>
+{% endblock %}

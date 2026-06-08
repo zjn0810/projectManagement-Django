@@ -9,7 +9,9 @@
     </div>
 
     <div class="button-row">
-        <a class="button" href="{% url 'pm_repair_list' project.id %}">返回列表</a>
+    <a class="button" href="javascript:if(document.referrer){history.back()}else{window.location.href='{% url 'pm_repair_list' project.id %}'}">
+        返回上一页
+    </a>
         <a class="button primary" href="{% url 'pm_repair_edit' project.id record.id %}">编辑</a>
     </div>
 </div>

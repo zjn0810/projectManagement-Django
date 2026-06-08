@@ -1,0 +1,245 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+
+{% block content %}
+
+    <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<style>
+/* 卡片样式 */
+.card {
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* 表格条纹 + 悬浮高亮 */
+#faultTable {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+#faultTable thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f8f9fa;
+    z-index: 1;
+    border-bottom: 2px solid #dee2e6;
+    text-align: center;
+}
+#faultTable tbody tr:nth-child(odd) {
+    background-color: #f9f9f9;
+}
+#faultTable tbody tr:hover {
+    background-color: #e3f2fd;
+    cursor: pointer;
+}
+#faultTable tbody tr.table-primary {
+    background-color: rgba(25,135,84,0.25) !important;
+}
+
+/* 单元格优化 */
+#faultTable td, #faultTable th {
+    vertical-align: middle;
+    text-align: center;
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+}
+
+/* 项目名称允许换行 */
+#faultTable td:first-child {
+    white-space: normal;
+    text-align: left;
+}
+
+/* 故障率 badge 样式 */
+.badge {
+    font-size: 0.85rem;
+    padding: 0.35em 0.5em;
+}
+
+/* 表格滚动支持 */
+.table-responsive {
+    overflow-x: auto;
+}
+</style>
+    <div class="page-head">
+    <div>
+        <h1>项目故障率统计</h1>
+        <p></p>
+    </div>
+    <a class="button primary" href="{% url 'pm_project_add' %}">新增项目</a>
+</div>
+<!-- Dashboard 布局 -->
+<div class="row g-4">
+
+    <!-- 左侧表格 -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h5 class="mb-0"></h5>
+            </div>
+            <div class="card-body p-2">
+                <div class="table-responsive">
+                <table id="faultTable" class="table table-hover table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>项目名称</th>
+                            <th>服务器总数</th>
+                            <th>故障服务器</th>
+                            <th>故障率</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in data %}
+                        <tr data-index="{{ forloop.counter0 }}">
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.total_servers }}</td>
+                            <td>{{ item.fault_servers }}</td>
+                            <td>
+                                <span class="badge {% if item.fault_rate >= 10 %}bg-danger{% elif item.fault_rate >= 5 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                    {{ item.fault_rate }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧柱状图 -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                <h5 class="mb-0"></h5>
+            </div>
+            <div class="card-body p-2">
+                <div id="faultRateChart" style="width: 100%; height: 450px;"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 引入 ECharts 和 DataTables -->
+    <link rel="stylesheet" href="{% static 'projectManage/css/jquery.dataTables.min.css' %}"><script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="{% static 'projectManage/js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'projectManage/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'projectManage/js/echarts.min.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    // 初始化表格
+    const table = $('#faultTable').DataTable({
+        pageLength: 10,
+        lengthChange: false,
+        ordering: true,
+        order: [[3, "desc"]],
+        dom: 't'
+    });
+
+    // 数据
+    const projectNames = [
+        {% for item in data %}
+            "{{ item.name }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const faultRates = [
+        {% for item in data %}
+            {{ item.fault_rate }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const totalServers = [
+        {% for item in data %}
+            {{ item.total_servers }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const faultServers = [
+        {% for item in data %}
+            {{ item.fault_servers }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    // 初始化 ECharts
+    const chartDom = document.getElementById('faultRateChart');
+    const myChart = echarts.init(chartDom);
+
+    const option = {
+        title: { text: '各项目故障率统计', left: 'center', top: 10 },
+        tooltip: {
+            trigger: 'axis',
+            formatter: function(params) {
+                const idx = params[0].dataIndex;
+                return `${projectNames[idx]}<br/>
+                        服务器总数: ${totalServers[idx]}<br/>
+                        故障服务器: ${faultServers[idx]}<br/>
+                        故障率: ${faultRates[idx]}%`;
+            }
+        },
+        xAxis: {
+            type: 'category',
+            data: projectNames,
+            axisLabel: { rotate: 30, interval: 0, fontSize: 12 },
+            axisTick: { alignWithLabel: true }
+        },
+        yAxis: { type: 'value', name: '故障率(%)', min: 0, max: 100 },
+        series: [{
+            type: 'bar',
+            data: faultRates.map((v,i) => ({
+                value: v,
+                dataIndex: i,
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0,0,0,1,[
+                        {offset:0,color:'#dc3545'},
+                        {offset:0.5,color:'#ffc107'},
+                        {offset:1,color:'#198754'}
+                    ])
+                }
+            })),
+            barWidth: '50%',
+            label: { show: true, position: 'top', formatter: '{c}%' },
+            animationDuration: 1000
+        }],
+        grid: { left:'10%', right:'10%', bottom:'15%', containLabel:true }
+    };
+
+    myChart.setOption(option);
+
+    // ----------- 交互逻辑 -----------
+
+    // 点击柱子，高亮表格行
+    myChart.on('click', function(params) {
+        const rowIndex = params.data.dataIndex;
+        $('#faultTable tbody tr').removeClass('table-primary');
+        $('#faultTable tbody tr[data-index="'+rowIndex+'"]').addClass('table-primary');
+        const offsetTop = $('#faultTable tbody tr[data-index="'+rowIndex+'"]').offset().top - 100;
+        $('html, body').animate({ scrollTop: offsetTop }, 300);
+    });
+
+    // 点击表格行，高亮柱子
+    $('#faultTable tbody').on('click', 'tr', function() {
+        const rowIndex = $(this).data('index');
+        $('#faultTable tbody tr').removeClass('table-primary');
+        $(this).addClass('table-primary');
+        myChart.dispatchAction({ type: 'downplay', seriesIndex:0, dataIndex: rowIndex });
+        myChart.dispatchAction({ type: 'highlight', seriesIndex:0, dataIndex: rowIndex });
+    });
+
+    // 自适应窗口
+    window.addEventListener('resize', () => myChart.resize());
+});
+</script>
+
+<style>
+/* Dashboard 样式优化 */
+.card { border-radius: 0.5rem; }
+.table-hover tbody tr:hover { background-color: #f1f7ff; cursor: pointer; }
+.table-primary { background-color: rgba(25,135,84,0.25) !important; }
+</style>
+
+{% endblock %}

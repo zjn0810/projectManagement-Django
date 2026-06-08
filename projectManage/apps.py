@@ -1,5 +1,9 @@
 from django.apps import AppConfig
 
 
-class ProjectmanageConfig(AppConfig):
-    name = "projectManage"
+class ProjectManageConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'projectManage'
+
+    def ready(self):
+        import projectManage.signals

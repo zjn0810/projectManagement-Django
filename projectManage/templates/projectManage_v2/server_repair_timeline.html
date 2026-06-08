@@ -1,0 +1,158 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<div class="page-header">
+
+    <div class="page-head left">
+        <h1>维修记录查询</h1>
+        {% if sn %}
+        <p><span class="sn-tag">SN: {{ sn }}</span></p>
+        {% endif %}
+    </div>
+
+    <form method="get" class="search">
+        <div class="search-box">
+            <input type="text"
+                   id="snInput"
+                   name="sn"
+                   placeholder="搜索 SN"
+                   value="{{ sn|default_if_none:'' }}"
+                   autocomplete="off">
+            <button type="submit">查询</button>
+            <div id="suggestBox" class="suggest"></div>
+        </div>
+    </form>
+
+</div>
+
+{# ===================== 核心：无搜索不展示 ===================== #}
+{% if sn %}
+    {% if records %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>SN</th>
+                <th>供应商</th>
+                <th>项目</th>
+                <th>报修时间</th>
+                <th>故障现象</th>
+                <th>维修状态</th>
+                <th>返厂</th>
+                <th>返厂状态</th>
+                <th>维修完成时间</th>
+                <th>维修主体</th>
+                <th>截图</th>
+                <th>日志</th>
+                <th>详情</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for r in records %}
+            <tr class="row">
+                <td class="mono">{{ r.server.sn }}</td>
+                <td>{{ r.server.supplier|default:"-" }}</td>
+                <td>{{ r.server.project.name|default:"-" }}</td>
+                <td>{{ r.report_time|date:"Y-m-d H:i" }}</td>
+                <td class="desc">{{ r.fault_description|default:"-" }}</td>
+                <td>
+                    {% if r.is_completed == "done" %}
+                        <span class="status done">已完成</span>
+                    {% elif r.is_completed == "doing" %}
+                        <span class="status doing">维修中</span>
+                    {% else %}
+                        <span class="status pending">待处理</span>
+                    {% endif %}
+                </td>
+                <td>{{ r.get_is_return_factory_display }}</td>
+                <td>{% if r.return_status %}已返厂{% else %}未返厂{% endif %}</td>
+                <td>{{ r.repair_finish_time|default:"-"|date:"Y-m-d H:i" }}</td>
+                <td>{{ r.repair_entity|default:"-" }}</td>
+                <td>{% if r.fault_screenshot %}<a href="{{ r.fault_screenshot.url }}" target="_blank">查看</a>{% else %}-{% endif %}</td>
+                <td>{% if r.fault_log_file %}<a href="{{ r.fault_log_file.url }}" target="_blank">下载</a>{% else %}-{% endif %}</td>
+                <td><a class="detail-link" href="{% url 'pm_repair_detail' r.server.project.id r.id %}">查看详情 →</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty">未找到匹配数据</div>
+    {% endif %}
+{% else %}
+    <div class="empty">请输入 SN 开始搜索</div>
+{% endif %}
+
+<style>
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.search-box { position:relative; display:flex; }
+.search-box input {
+    width:260px; height:38px; padding:0 14px; border-radius:999px;
+    border:1px solid rgba(255,255,255,0.5); background:rgba(255,255,255,0.55);
+    backdrop-filter:blur(14px);
+}
+.search-box button { margin-left:8px; border-radius:999px; border:none; background:#2563eb; color:#fff; padding:0 14px; height:38px; }
+.suggest { position:absolute; top:calc(100% + 6px); left:0; right:0; background:rgba(255,255,255,0.95); border-radius:12px; display:none; z-index:9999; box-shadow:0 12px 30px rgba(0,0,0,0.12); }
+.suggest-item { padding:8px 10px; cursor:pointer; }
+.suggest-item:hover { background:#f3f4f6; }
+
+.status { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+.status.done { color:#16a34a; background:#ecfdf5; }
+.status.doing { color:#d97706; background:#fffbeb; }
+.status.pending { color:#dc2626; background:#fef2f2; }
+
+.table-wrap { overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; }
+.table { width:100%; border-collapse:collapse; min-width:1200px; }
+.table th { text-align:left; font-size:12px; color:#6b7280; padding:10px; border-bottom:1px solid #e5e7eb; }
+.table td { padding:10px; font-size:13px; border-bottom:1px solid #f1f5f9; }
+.row:hover { background:#f9fafb; }
+.empty { padding:20px; color:#6b7280; }
+.mono { font-family: ui-monospace, monospace; }
+.desc { max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.detail-link { font-size:12px; color:#2563eb; text-decoration:none; font-weight:500; }
+.detail-link:hover { text-decoration:underline; color:#1d4ed8; }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("snInput");
+    const box = document.getElementById("suggestBox");
+    const form = input.form;
+    const URL = "{% url 'sn_suggest' %}";
+    let timer;
+
+    function hide() { box.style.display = "none"; box.innerHTML = ""; }
+
+    function render(list) {
+        if (!list.length) return hide();
+        box.innerHTML = list.map(i => `<div class="suggest-item">${i.sn}</div>`).join("");
+        box.style.display = "block";
+        box.querySelectorAll(".suggest-item").forEach(el => {
+            el.onclick = () => { input.value = el.innerText; hide(); form.submit(); };
+        });
+    }
+
+    input.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const q = input.value.trim();
+            if (!q) return hide();
+            fetch(`${URL}?q=${encodeURIComponent(q)}`)
+                .then(r => r.json())
+                .then(d => render(d.results || []))
+                .catch(hide);
+        }, 200);
+    });
+
+    document.addEventListener("click", e => {
+        if (!input.contains(e.target) && !box.contains(e.target)) hide();
+    });
+    form.addEventListener("submit", hide);
+});
+</script>
+
+{% endblock %}
