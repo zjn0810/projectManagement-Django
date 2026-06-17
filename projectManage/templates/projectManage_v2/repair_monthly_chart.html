@@ -2,202 +2,711 @@
 {% load static %}
 
 {% block content %}
-        <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<div class="page-wrapper">
+
+    <div class="page-head">
+        <h1>🔧 月度故障统计</h1>
+        <div class="refresh-time">最后更新: <span id="updateTime">--</span></div>
+    </div>
+
+    <!-- 筛选区域 - 超紧凑 -->
+    <div class="filter-card">
+        <div class="filter-label">
+            <span>📁</span>
+            <span>项目</span>
+        </div>
+        <form method="get" class="filter-form" id="projectForm">
+            <select name="project_id" class="project-select" onchange="this.form.submit()">
+                <option value="">全部项目</option>
+                {% for project in projects %}
+                <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>
+                    {{ project.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+        {% if selected_project_id %}
+            <div class="selected-badge">
+                ✅ 当前项目
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 统计卡片 - 超紧凑 -->
+    <div class="stats-row" id="statsRow">
+        <div class="stat-card">
+            <div class="stat-title">📊 周期</div>
+            <div class="stat-value" id="statPeriod">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">🔧 总故障</div>
+            <div class="stat-value" id="statTotal">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">📈 月均</div>
+            <div class="stat-value" id="statAvg">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">⚠️ 峰值</div>
+            <div class="stat-value" id="statPeak">--</div>
+        </div>
+    </div>
+
+    <!-- 图表区域 - 大图居中 -->
+    <div class="chart-wrapper">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <span>📊</span>
+                    <span>月度故障趋势</span>
+                </div>
+                <div class="chart-toolbar">
+                    <button id="downloadChartBtn" class="toolbar-btn">📸 下载</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="faultChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
 
 <style>
+/* ========== 全局样式 ========== */
+* {
+    box-sizing: border-box;
+}
 
-/* ======================
-   筛选表单
-====================== */
-.filter-form {
-    display:flex;
+.page-wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 8px 16px;
+}
+
+/* 页面头部 */
+.page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
     flex-wrap: wrap;
-    justify-content:center;
-    align-items:center;
-    gap:20px;
-    margin-bottom: 30px;
 }
 
-.filter-group {
-    display:flex;
-    align-items:center;
-    gap:8px;
-    flex-shrink:0;
+.page-head h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, #1e4668, #2c7da0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0;
 }
 
-.filter-group label {
-    font-size:14px;
-    font-weight:600;
-    white-space: nowrap;
-    color:#333;
+.refresh-time {
+    font-size: 11px;
+    color: #8899bb;
 }
 
-.filter-group select {
-    width:200px;
-    padding:6px 10px;
-    font-size:14px;
-    border: none;
-    border-radius:6px;
-    background: rgba(255,255,255,0.6);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    transition: all 0.2s;
-}
-.filter-group select:hover, .filter-group select:focus {
-    background: rgba(255,255,255,0.8);
-    outline:none;
+/* ========== 筛选卡片 ========== */
+.filter-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 6px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    border: 1px solid #eef2f8;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-/* ======================
-   图表容器 - 浅色玻璃风
-====================== */
-.chart-container {
+.filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e4668;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.filter-form {
+    flex: 1;
+    min-width: 150px;
+}
+
+.project-select {
     width: 100%;
-    max-width: 1000px;
-    margin: 0 auto 50px auto;
-    background: rgba(255,255,255,0.7);
-    backdrop-filter: blur(12px);
-    padding: 25px;
-    border-radius:12px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-    color: #333;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #d1d9e8;
+    background: #fff;
+    font-size: 12px;
+    color: #2c3e50;
+    cursor: pointer;
 }
 
-/* 标题文字在容器内部 */
-.chart-container h2 {
-    text-align:center;
-    font-weight:700;
-    margin-bottom:20px;
-    color: #333;
+.selected-badge {
+    background: #e8f4f8;
+    padding: 3px 10px;
+    border-radius: 14px;
+    font-size: 10px;
+    color: #2c7da0;
+    font-weight: 500;
 }
 
-/* 鼠标悬停提示 */
+/* ========== 统计卡片 ========== */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    border: 1px solid #eef2f8;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.stat-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: #7a8aa8;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e3a5f;
+    line-height: 1.2;
+}
+
+.stat-unit {
+    font-size: 11px;
+    font-weight: 400;
+    color: #9aaebf;
+    margin-left: 2px;
+}
+
+/* ========== 图表区域 - 大图居中 ========== */
+.chart-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.chart-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 12px 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border: 1px solid #eef2f8;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e4668;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chart-toolbar {
+    display: flex;
+    gap: 8px;
+}
+
+.toolbar-btn {
+    background: #f0f4f9;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #4a627a;
+    font-weight: 500;
+}
+
+.toolbar-btn:hover {
+    background: #e2e8f0;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 500px;
+}
+
 canvas {
+    max-width: 100%;
+    height: 100% !important;
     cursor: crosshair;
+}
+
+/* ========== 响应式：大屏图表更大 ========== */
+@media (min-width: 1600px) {
+    .chart-card {
+        max-width: 1400px;
+    }
+    .chart-container {
+        height: 560px;
+    }
+    .stat-value {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .page-wrapper {
+        padding: 6px 12px;
+    }
+    .chart-container {
+        height: 460px;
+    }
+    .stat-value {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 992px) {
+    .stats-row {
+        gap: 8px;
+    }
+    .stat-card {
+        padding: 6px 8px;
+    }
+    .stat-value {
+        font-size: 18px;
+    }
+    .stat-title {
+        font-size: 10px;
+    }
+    .chart-container {
+        height: 400px;
+    }
+    .chart-card {
+        padding: 10px 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-wrapper {
+        padding: 5px 10px;
+    }
+    .page-head h1 {
+        font-size: 1.2rem;
+    }
+    .filter-card {
+        padding: 5px 12px;
+    }
+    .filter-label {
+        font-size: 11px;
+    }
+    .project-select {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+    .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .stat-card {
+        padding: 6px 10px;
+    }
+    .stat-value {
+        font-size: 18px;
+    }
+    .chart-card {
+        padding: 10px 12px;
+    }
+    .chart-container {
+        height: 340px;
+    }
+    .chart-title {
+        font-size: 12px;
+    }
+    .toolbar-btn {
+        padding: 3px 10px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-head h1 {
+        font-size: 1.1rem;
+    }
+    .stat-value {
+        font-size: 16px;
+    }
+    .stat-title {
+        font-size: 9px;
+    }
+    .chart-container {
+        height: 280px;
+    }
+}
+
+/* 空状态样式 */
+.empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #eef2f8;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.empty-text {
+    font-size: 14px;
+    color: #7a8aa8;
 }
 </style>
 
-<div class="page-head">
-    <h1>月度故障统计</h1>
-</div>
-
-<form method="get" class="filter-form" id="projectForm">
-    <div class="filter-group">
-        <label>项目:</label>
-        <select name="project_id" onchange="document.getElementById('projectForm').submit()">
-            <option value="">全部项目</option>
-            {% for project in projects %}
-            <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>{{ project.name }}</option>
-            {% endfor %}
-        </select>
-    </div>
-</form>
-
-<div class="chart-container">
-    <canvas id="faultChart"></canvas>
-</div>
-
 <script src="{% static 'projectManage/js/chart.js' %}"></script>
+
 <script>
-const ctx = document.getElementById('faultChart').getContext('2d');
+// 获取数据
+const months = {{ months|safe }};
+const counts = {{ counts|safe }};
+const cumulative = {{ cumulative|safe }};
 
-// 渐变颜色
-const gradientBar = ctx.createLinearGradient(0, 0, 0, 400);
-gradientBar.addColorStop(0, 'rgba(30, 136, 229,0.8)');
-gradientBar.addColorStop(1, 'rgba(30, 136, 229,0.3)');
+// 更新统计卡片
+function updateStats() {
+    if (!months || !months.length || !counts || !counts.length) return;
 
-const gradientLine = ctx.createLinearGradient(0, 0, 0, 400);
-gradientLine.addColorStop(0, 'rgba(255,99,132,0.6)');
-gradientLine.addColorStop(1, 'rgba(255,99,132,0.2)');
+    const totalFaults = counts.reduce((a, b) => a + b, 0);
+    const avgFaults = (totalFaults / counts.length).toFixed(1);
+    const maxFault = Math.max(...counts);
+    const maxIndex = counts.indexOf(maxFault);
+    const peakMonth = months[maxIndex] || '--';
 
-const faultChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: {{ months|safe }},
-        datasets: [
-        {
-            type: 'bar',
-            label: '月度故障数',
-            data: {{ counts|safe }},
-            backgroundColor: gradientBar,
-            borderColor: '#1e88e5',
-            borderWidth: 1,
-            borderRadius: 6,
-            yAxisID: 'y'
-        },
-        {
-            type: 'line',
-            label: '累计故障数',
-            data: {{ cumulative|safe }},
-            borderColor: '#ff6384',
-            backgroundColor: gradientLine,
-            fill: true,
-            tension: 0.4,
-            borderWidth: 3,
-            pointRadius: 5,
-            pointBackgroundColor: '#ff6384',
-            yAxisID: 'y1'
-        }
-]
-    },
-    options: {
-        responsive: true,
-        interaction: { mode: 'index', intersect: false },
-        animation: {
-            duration: 1200,
-            easing: 'easeOutQuart',
-        },
-        transitions: {
-            show: {
-                animations: {
-                    y: { from: 0 },
-                    x: { from: 0 }
+    document.getElementById('statPeriod').innerHTML = `${months.length}<span class="stat-unit">月</span>`;
+    document.getElementById('statTotal').innerHTML = `${totalFaults}<span class="stat-unit">次</span>`;
+    document.getElementById('statAvg').innerHTML = `${avgFaults}<span class="stat-unit">次/月</span>`;
+    document.getElementById('statPeak').innerHTML = `${peakMonth}<span class="stat-unit"> ${maxFault}次</span>`;
+
+    document.getElementById('updateTime').innerText = new Date().toLocaleTimeString();
+}
+
+// 初始化图表
+// 初始化图表
+let faultChart = null;
+
+function initChart() {
+    const canvas = document.getElementById('faultChart');
+    const ctx = canvas.getContext('2d');
+
+    // 设置 canvas 背景为白色
+    canvas.style.backgroundColor = '#ffffff';
+
+    // 动态渐变
+    const gradientBar = ctx.createLinearGradient(0, 0, 0, 450);
+    gradientBar.addColorStop(0, 'rgba(44, 125, 160, 0.85)');
+    gradientBar.addColorStop(0.5, 'rgba(44, 125, 160, 0.5)');
+    gradientBar.addColorStop(1, 'rgba(44, 125, 160, 0.2)');
+
+    const gradientLine = ctx.createLinearGradient(0, 0, 0, 450);
+    gradientLine.addColorStop(0, 'rgba(231, 111, 81, 0.5)');
+    gradientLine.addColorStop(1, 'rgba(231, 111, 81, 0.05)');
+
+    // 计算Y轴最大值
+    const maxCount = Math.max(...counts, 1);
+    const maxCumulative = Math.max(...cumulative, 1);
+    const yMax = Math.ceil(Math.max(maxCount, maxCumulative / 2.5) * 1.15);
+    const y1Max = Math.ceil(maxCumulative * 1.1);
+
+    // ========== 响应式字体和点大小 ==========
+    const isSmallScreen = window.innerWidth <= 768;
+    const isMobile = window.innerWidth <= 480;
+
+    // 字体大小
+    const legendFontSize = isMobile ? 9 : (isSmallScreen ? 10 : 12);
+    const axisFontSize = isMobile ? 8 : (isSmallScreen ? 9 : 11);
+    const titleFontSize = isMobile ? 9 : (isSmallScreen ? 10 : 12);
+    const tooltipTitleFontSize = isMobile ? 10 : (isSmallScreen ? 11 : 12);
+    const tooltipBodyFontSize = isMobile ? 9 : (isSmallScreen ? 10 : 11);
+
+    // 点的大小
+    const pointRadius = isMobile ? 2 : (isSmallScreen ? 3 : 5);
+    const pointHoverRadius = isMobile ? 3 : (isSmallScreen ? 4 : 7);
+    const borderWidth = isMobile ? 1.5 : (isSmallScreen ? 2 : 3);
+
+    // 柱状图宽度
+    const barPercentage = isMobile ? 0.5 : (isSmallScreen ? 0.6 : 0.65);
+    const categoryPercentage = isMobile ? 0.7 : (isSmallScreen ? 0.7 : 0.75);
+
+    faultChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: '月度故障数',
+                    data: counts,
+                    backgroundColor: gradientBar,
+                    borderColor: '#2c7da0',
+                    borderWidth: isMobile ? 0.5 : 1,
+                    borderRadius: isMobile ? 4 : 8,
+                    barPercentage: barPercentage,
+                    categoryPercentage: categoryPercentage,
+                    yAxisID: 'y'
+                },
+                {
+                    type: 'line',
+                    label: '累计故障数',
+                    data: cumulative,
+                    borderColor: '#e76f51',
+                    backgroundColor: gradientLine,
+                    fill: true,
+                    tension: 0.3,
+                    borderWidth: borderWidth,
+                    pointRadius: pointRadius,
+                    pointHoverRadius: pointHoverRadius,
+                    pointBackgroundColor: '#e76f51',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: isMobile ? 1 : 2,
+                    yAxisID: 'y1'
                 }
-            },
-            hide: {
-                animations: {
-                    y: { to: 0 },
-                    x: { to: 0 }
-                }
-            }
+            ]
         },
-
-        plugins: {
-            legend: {
-                position: 'top',
-                labels: { color: '#333', font: { size:14, weight:'600' } }
-            },
-            tooltip: {
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            interaction: {
                 mode: 'index',
-                intersect: false,
-                backgroundColor: 'rgba(0,0,0,0.8)',
-                titleColor: '#fff',
-                bodyColor: '#fff',
-                titleFont: { size:14, weight:'600' },
-                bodyFont: { size:13 }
-            }
-        },
-        scales: {
-            x: {
-                ticks: { color:'#333', font:{weight:'600'} },
-                grid: { color:'rgba(0,0,0,0.05)' }
+                intersect: false
             },
-            y: {
-                type:'linear',
-                position:'left',
-                ticks: { color:'#333', font:{weight:'600'} },
-                grid: { color:'rgba(0,0,0,0.08)' },
-                title: { display:true, text:'月度故障数', color:'#333', font:{size:14, weight:'600'} }
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'center',
+                    labels: {
+                        color: '#2c3e50',
+                        font: { size: legendFontSize, weight: '600' },
+                        usePointStyle: true,
+                        boxWidth: isMobile ? 8 : 12,
+                        padding: isMobile ? 6 : 12
+                    }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    backgroundColor: 'rgba(0,0,0,0.85)',
+                    titleColor: '#fff',
+                    bodyColor: '#e0e0e0',
+                    titleFont: { size: tooltipTitleFontSize, weight: '600' },
+                    bodyFont: { size: tooltipBodyFontSize },
+                    padding: isMobile ? 6 : 10,
+                    cornerRadius: isMobile ? 6 : 8,
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.dataset.label}: ${context.raw} 次`;
+                        }
+                    }
+                }
             },
-            y1: {
-                type:'linear',
-                position:'right',
-                ticks: { color:'#333', font:{weight:'600'} },
-                grid: { drawOnChartArea:false },
-                title: { display:true, text:'累计故障数', color:'#333', font:{size:14, weight:'600'} }
+            scales: {
+                x: {
+                    ticks: {
+                        color: '#2c3e50',
+                        font: { size: axisFontSize, weight: '500' },
+                        maxRotation: isMobile ? 35 : 30,
+                        minRotation: isMobile ? 30 : 25
+                    },
+                    grid: {
+                        color: 'rgba(0,0,0,0.04)',
+                        drawOnChartArea: true
+                    },
+                    title: {
+                        display: false
+                    }
+                },
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    min: 0,
+                    max: yMax,
+                    ticks: {
+                        color: '#2c7da0',
+                        font: { size: axisFontSize, weight: '600' },
+                        stepSize: Math.ceil(yMax / 5),
+                        callback: function(value) {
+                            return value;
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(0,0,0,0.06)',
+                        drawOnChartArea: true
+                    },
+                    title: {
+                        display: true,
+                        text: '月度故障数 (次)',
+                        color: '#2c7da0',
+                        font: { size: titleFontSize, weight: '600' }
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    min: 0,
+                    max: y1Max,
+                    ticks: {
+                        color: '#e76f51',
+                        font: { size: axisFontSize, weight: '600' },
+                        stepSize: Math.ceil(y1Max / 5),
+                        callback: function(value) {
+                            return value;
+                        }
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    },
+                    title: {
+                        display: true,
+                        text: '累计故障数 (次)',
+                        color: '#e76f51',
+                        font: { size: titleFontSize, weight: '600' }
+                    }
+                }
+            },
+            layout: {
+                padding: {
+                    top: isMobile ? 5 : 10,
+                    bottom: isMobile ? 5 : 10,
+                    left: isMobile ? 5 : 10,
+                    right: isMobile ? 5 : 10
+                }
             }
+        }
+    });
+}
+// 下载图表 - 修复透明背景问题
+function downloadChart() {
+    if (!faultChart) {
+        alert("图表尚未加载完成");
+        return;
+    }
+    try {
+        const originalCanvas = faultChart.canvas;
+
+        // 创建一个临时 canvas 用于导出（带白色背景）
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = originalCanvas.width;
+        tempCanvas.height = originalCanvas.height;
+        const tempCtx = tempCanvas.getContext('2d');
+
+        // 1. 先填充白色背景
+        tempCtx.fillStyle = '#ffffff';
+        tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+
+        // 2. 将原图表内容绘制到临时 canvas 上
+        tempCtx.drawImage(originalCanvas, 0, 0);
+
+        // 3. 导出图片
+        const url = tempCanvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        const projectSelect = document.querySelector('.project-select');
+        let projectName = '全部项目';
+        if (projectSelect && projectSelect.selectedIndex > 0) {
+            projectName = projectSelect.options[projectSelect.selectedIndex].text;
+        }
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        link.download = `${projectName}_月度故障统计_${timestamp}.png`;
+        link.href = url;
+        link.click();
+
+        const btn = document.getElementById('downloadChartBtn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '✅ 已下载！';
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+        }, 1500);
+    } catch (error) {
+        console.error("下载失败:", error);
+        alert("下载失败，请重试");
+    }
+}
+
+// 页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    updateStats();
+
+    if (months && months.length > 0 && counts && counts.length > 0) {
+        initChart();
+    } else {
+        const chartContainer = document.querySelector('.chart-container');
+        if (chartContainer) {
+            chartContainer.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <div class="empty-text">暂无故障统计数据</div>
+                </div>
+            `;
         }
     }
+
+    const downloadBtn = document.getElementById('downloadChartBtn');
+    if (downloadBtn) {
+        downloadBtn.addEventListener('click', downloadChart);
+    }
+
+    // 窗口自适应 - 重新初始化以应用新的响应式配置
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (months && months.length > 0 && counts && counts.length > 0) {
+                // 重新初始化图表以应用新的响应式配置
+                if (faultChart) {
+                    faultChart.destroy();
+                }
+                initChart();
+            }
+        }, 200);
+    });
 });
+
+// 空数据默认值
+if (!months || !months.length) {
+    if (document.getElementById('statPeriod')) {
+        document.getElementById('statPeriod').innerHTML = '0<span class="stat-unit">月</span>';
+        document.getElementById('statTotal').innerHTML = '0<span class="stat-unit">次</span>';
+        document.getElementById('statAvg').innerHTML = '0<span class="stat-unit">次/月</span>';
+        document.getElementById('statPeak').innerHTML = '--';
+    }
+}
 </script>
+
 {% endblock %}

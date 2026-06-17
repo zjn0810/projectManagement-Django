@@ -3,8 +3,21 @@
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+<link rel="stylesheet" href="{% static 'projectManage/css/ui-glass.css' %}">
 
 <style>
+/* ===================================================
+   🌟 核心 1：多端自适应等比缩放外壳与全局微调
+====================================================== */
+.page-zoom-wrapper {
+    zoom: 0.95;
+}
+
+@media (max-width: 1450px) {
+    .page-zoom-wrapper {
+        zoom: 0.88;
+    }
+}
 
 /* =========================
    外层
@@ -24,7 +37,7 @@ section.panel {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 16px;
-    padding: 16px;
+    padding: 16px 0;
 }
 
 /* =========================
@@ -40,14 +53,15 @@ section.panel {
 
     padding: 16px;
 
-    box-shadow: 0 10px 28px rgba(0,0,0,0.10);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.04);
 
-    transition: all 0.25s ease;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 40px rgba(0,0,0,0.16);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+    background: rgba(255, 255, 255, 0.75);
 }
 
 /* =========================
@@ -62,9 +76,9 @@ section.panel {
 }
 
 .title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
-    color: #111;
+    color: #1e293b;
     text-decoration: none;
 
     flex: 1;
@@ -73,6 +87,10 @@ section.panel {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: color 0.2s;
+}
+.title:hover {
+    color: #2563eb;
 }
 
 /* =========================
@@ -91,6 +109,7 @@ section.panel {
     border-radius: 6px;
     color: #fff;
     background: linear-gradient(135deg,#7c3aed,#a855f7);
+    font-weight: 500;
 }
 
 /* =========================
@@ -101,12 +120,24 @@ section.panel {
     height: 8px;
     border-radius: 50%;
     background: #cbd5e1;
+    position: relative;
 }
 
-.dot.running { background: #22c55e; }
-.dot.paused { background: #ef4444; }
-.dot.planning { background: #8b5cf6; }
-.dot.finished { background: #9ca3af; }
+.dot.running {
+    background: #22c55e;
+    box-shadow: 0 0 6px rgba(34,197,94,.6);
+}
+.dot.paused {
+    background: #ef4444;
+    box-shadow: 0 0 6px rgba(239,68,68,.6);
+}
+.dot.planning {
+    background: #8b5cf6;
+    box-shadow: 0 0 6px rgba(139,92,246,.6);
+}
+.dot.finished {
+    background: #9ca3af;
+}
 
 /* =========================
    info
@@ -114,21 +145,25 @@ section.panel {
 .info-grid {
     display: grid;
     row-gap: 7px;
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+    padding-bottom: 10px;
 }
 
 .item {
     display: grid;
-    grid-template-columns: 92px 1fr;
+    grid-template-columns: 80px 1fr;
     font-size: 12px;
     align-items: center;
 }
 
 .label {
-    color: #6b7280;
+    color: #64748b;
+    font-weight: 500;
 }
 
 .value {
-    color: #111;
+    color: #334155;
+    font-weight: 500;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -141,51 +176,89 @@ section.panel {
     display: grid;
     row-gap: 7px;
     margin-top: 10px;
+    padding-bottom: 4px;
 }
 
 /* =========================
-   footer
+   footer & buttons
 ========================= */
 .card-footer {
     display: flex;
     justify-content: flex-end;
     gap: 6px;
-    margin-top: 12px;
+    margin-top: 14px;
 }
 
-.card-footer a {
+/* 🎯 控制台按钮 - 绿色渐变 */
+.glass-btn.console-action {
+    padding: 4px 10px;
     font-size: 12px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    text-decoration: none;
-    background: rgba(59,130,246,0.10);
-    color: #3b82f6;
+    height: 28px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-btn.console-action:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 12px rgba(16, 185, 129, 0.35);
 }
 
-.card-footer a.danger {
-    background: rgba(239,68,68,0.10);
-    color: #ef4444;
+/* 普通过渡按钮样式 */
+.glass-btn.card-opt {
+    padding: 4px 10px;
+    font-size: 12px;
+    height: 28px;
+    background: rgba(255,255,255,0.8);
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    font-weight: 500;
+}
+.glass-btn.card-opt:hover {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #fff !important;
 }
 
-/* =========================
-   disabled（统一编辑/删除）
-========================= */
+/* 危险删除按钮 */
+.glass-btn.card-opt.danger {
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.2);
+    background: rgba(220, 38, 38, 0.05);
+}
+.glass-btn.card-opt.danger:hover {
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+}
+
+/* 禁用状态 */
 .card-footer .disabled {
+    padding: 4px 10px;
     font-size: 12px;
-    padding: 3px 8px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
     border-radius: 6px;
-
-    background: rgba(148,163,184,0.15);
-    color: #94a3b8;
-
+    background: #f1f5f9 !important;
+    color: #94a3b8 !important;
+    border: 1px solid #e2e8f0 !important;
     opacity: 0.65;
     cursor: not-allowed;
-
     user-select: none;
 }
 
-.card-footer .disabled:hover {
+.glass-btn.disabled-top {
+    opacity: 0.45;
     cursor: not-allowed;
+    pointer-events: none;
+    background: #f1f5f9 !important;
+    color: #94a3b8 !important;
+    border-color: #e2e8f0 !important;
 }
 
 /* empty */
@@ -193,98 +266,92 @@ section.panel {
     text-align: center;
     padding: 50px;
     color: #94a3b8;
+    grid-column: 1 / -1;
+    font-size: 14px;
 }
-
 </style>
 
-<div class="page-head">
-    <div>
-        <h1>项目列表</h1>
-        <p>进入控制台编辑、查看项目信息</p>
-    </div>
-    <a class="button primary" href="{% url 'pm_project_add' %}">新增项目</a>
-</div>
+<div class="page-zoom-wrapper">
 
-<section class="panel">
-<div class="grid">
-
-{% for project in projects %}
-
-<div class="card">
-
-    <!-- title -->
-    <div class="title-row">
-
-        <a class="title" href="{% url 'pm_project_detail' project.id %}">
-            {{ project.name }}
-        </a>
-
-        <span class="gpu-wrap">
-            <span class="gpu-badge">
-                {{ project.gpu_model|default:"GPU" }}
-            </span>
-
-            <span class="dot
-                {% if project.status == 'running' %}running{% endif %}
-                {% if project.status == 'paused' %}paused{% endif %}
-                {% if project.status == 'planning' %}planning{% endif %}
-                {% if project.status == 'finished' %}finished{% endif %}
-            "></span>
-        </span>
-    </div>
-
-    <!-- info -->
-    <div class="info-grid">
-        <div class="item"><span class="label">服务器</span><span class="value">{{ project.server_model|default:"-" }}</span></div>
-        <div class="item"><span class="label">规模</span><span class="value">{{ project.project_size|default:"-" }}</span></div>
-        <div class="item"><span class="label">地点</span><span class="value">{{ project.location|default:"-" }}</span></div>
-        <div class="item"><span class="label">负责人</span><span class="value">{{ project.owner|default:"-" }}</span></div>
-        <div class="item"><span class="label">客户</span><span class="value">{{ project.customer_contact|default:"-" }}</span></div>
-    </div>
-
-    <!-- time -->
-    <div class="time-grid">
-        <div class="item">
-            <span class="label">入场</span>
-            <span class="value">
-                {% if project.entry_time %}{{ project.entry_time|date:"Y-m-d" }}{% else %}-{% endif %}
-            </span>
+    <div class="page-head">
+        <div>
+            <h1>项目列表</h1>
+            <p style="color: #64748b; margin-top: 4px;">进入控制台编辑、查看项目资产与维保数据</p>
         </div>
+        <a class="glass-btn primary" href="{% url 'pm_project_add' %}">➕ 新增项目</a>
+    </div>
 
-        <div class="item">
-            <span class="label">结束</span>
-            <span class="value">
-                {% if project.finish_time %}{{ project.finish_time|date:"Y-m-d" }}{% else %}-{% endif %}
-            </span>
+    <section class="panel">
+        <div class="grid">
+
+        {% for project in projects %}
+        <div class="card">
+
+            <div class="title-row">
+                <a class="title" href="{% url 'pm_project_detail' project.id %}">
+                    {{ project.name }}
+                </a>
+
+                <span class="gpu-wrap">
+                    <span class="gpu-badge">
+                        {{ project.gpu_model|default:"GPU" }}
+                    </span>
+
+                    <span class="dot
+                        {% if project.status == 'running' %}running{% endif %}
+                        {% if project.status == 'paused' %}paused{% endif %}
+                        {% if project.status == 'planning' %}planning{% endif %}
+                        {% if project.status == 'finished' %}finished{% endif %}
+                    "></span>
+                </span>
+            </div>
+
+            <div class="info-grid">
+                <div class="item"><span class="label">服务器</span><span class="value">{{ project.server_model|default:"-" }}</span></div>
+                <div class="item"><span class="label">规模</span><span class="value">{{ project.project_size|default:"-" }}</span></div>
+                <div class="item"><span class="label">地点</span><span class="value">{{ project.location|default:"-" }}</span></div>
+                <div class="item"><span class="label">负责人</span><span class="value">{{ project.owner|default:"-" }}</span></div>
+                <div class="item"><span class="label">客户</span><span class="value">{{ project.customer_contact|default:"-" }}</span></div>
+            </div>
+
+            <div class="time-grid">
+                <div class="item">
+                    <span class="label">入场时间</span>
+                    <span class="value">
+                        {% if project.entry_time %}{{ project.entry_time|date:"Y-m-d" }}{% else %}-{% endif %}
+                    </span>
+                </div>
+
+                <div class="item">
+                    <span class="label">结束时间</span>
+                    <span class="value">
+                        {% if project.finish_time %}{{ project.finish_time|date:"Y-m-d" }}{% else %}-{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a class="glass-btn console-action" href="{% url 'pm_project_detail' project.id %}">控制台</a>
+
+                {% if request.user.is_superuser or project.created_by == request.user %}
+                    <a class="glass-btn card-opt" href="{% url 'pm_project_edit' project.id %}">编辑</a>
+                    <a class="glass-btn card-opt danger" href="{% url 'pm_project_delete' project.id %}">删除</a>
+                {% else %}
+                    <span class="disabled" title="仅项目创建者或超级管理员可编辑">
+                        编辑
+                    </span>
+                    <span class="disabled" title="仅项目创建者或超级管理员可删除">
+                        删除
+                    </span>
+                {% endif %}
+            </div>
+
         </div>
-    </div>
+        {% empty %}
+        <div class="empty">💡 暂无任何业务项目，请先点击右上角进行创建。</div>
+        {% endfor %}
 
-    <!-- actions -->
-    <div class="card-footer">
-
-        <a href="{% url 'pm_project_detail' project.id %}">控制台</a>
-
-        {% if request.user.is_superuser or project.created_by == request.user %}
-            <a href="{% url 'pm_project_edit' project.id %}">编辑</a>
-            <a class="danger" href="{% url 'pm_project_delete' project.id %}">删除</a>
-        {% else %}
-            <span class="disabled" title="仅项目创建者或超级管理员可编辑">
-                编辑
-            </span>
-            <span class="disabled" title="仅项目创建者或超级管理员可删除">
-                删除
-            </span>
-        {% endif %}
-
-    </div>
-
+        </div>
+    </section>
 </div>
-
-{% empty %}
-<div class="empty">暂无项目</div>
-{% endfor %}
-
-</div>
-</section>
-
 {% endblock %}

@@ -51,5 +51,12 @@ urlpatterns = [
         "servers/config/template/",
         server_views.server_config_template,
         name="pm_server_config_template",
-    )
+    ),
+    path("project/<int:project_pk>/servers/export/", server_views.server_config_export, name="pm_server_config_export"),
+    path("assets/", server_views.asset_list, name="pm_asset_list"),
+# 跨设备同步API
+    path('api/save-checkbox-state/', server_views.save_checkbox_state, name='save_checkbox_state'),
+    path('api/load-checkbox-state/<str:project_id>/', server_views.load_checkbox_state, name='load_checkbox_state'),
+    path('api/server/<int:server_id>/update-sn/', server_views.update_server_sn, name='update_server_sn'),
+    path("sn-reverse-lookup/", server_views.sn_reverse_lookup, name="sn_reverse_lookup"),
 ]

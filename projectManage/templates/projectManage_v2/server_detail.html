@@ -25,17 +25,23 @@
         <dt>机位</dt><dd>{{ server.rack_position|default:"-" }}</dd>
         <dt>CPU型号</dt><dd>{{ server.cpu_model|default:"-" }}</dd>
         <dt>内存型号</dt><dd>{{ server.memory_model|default:"-" }}</dd>
+        <dt>内存数量</dt><dd>{{ server.memory_count|default:"-" }}</dd>
         <dt>内存SN</dt><dd>{{ server.memory_sns|default:"-" }}</dd>
         <dt>系统盘型号</dt><dd>{{ server.sys_disk_model|default:"-" }}</dd>
+        <dt>系统盘数量</dt><dd>{{ server.sys_disk_count|default:"-" }}</dd>
         <dt>系统盘SN</dt><dd>{{ server.sys_disk_sns|default:"-" }}</dd>
         <dt>数据盘型号</dt><dd>{{ server.data_disk_model|default:"-" }}</dd>
+        <dt>数据盘数量</dt><dd>{{ server.data_disk_count|default:"-" }}</dd>
         <dt>数据盘SN</dt><dd>{{ server.data_disk_sns|default:"-" }}</dd>
         <dt>系统版本</dt><dd>{{ server.os_version|default:"-" }}</dd>
         <dt>业务网卡型号</dt><dd>{{ server.service_network_card_model|linebreaksbr|default:"-" }}</dd>
+        <dt>业务网卡数量</dt><dd>{{ server.service_network_card_count|default:"-" }}</dd>
         <dt>业务网卡SN</dt><dd>{{ server.service_network_card_sns|linebreaksbr|default:"-" }}</dd>
         <dt>存储网卡型号</dt><dd>{{ server.storage_network_card_model|linebreaksbr|default:"-" }}</dd>
-        <dt>存储网卡SN</dt><dd>{{ server.storage__network_card_sns|linebreaksbr|default:"-" }}</dd>
+        <dt>存储网卡数量</dt><dd>{{ server.storage_network_card_count|default:"-" }}</dd>
+        <dt>存储网卡SN</dt><dd>{{ server.storage_network_card_sns|linebreaksbr|default:"-" }}</dd>
         <dt>计算网卡型号</dt><dd>{{ server.compute_network_card_model|linebreaksbr|default:"-" }}</dd>
+        <dt>计算网卡数量</dt><dd>{{ server.compute_network_card_count|default:"-" }}</dd>
         <dt>计算网卡SN</dt><dd>{{ server.compute_network_card_sns|linebreaksbr|default:"-" }}</dd>
         <dt>备注</dt><dd>{{ server.remark|linebreaksbr|default:"-" }}</dd>
     </dl>

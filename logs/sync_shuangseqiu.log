@@ -88,3 +88,21 @@ latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, 
 latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
 CommandError: line 3461: invalid literal for int() with base 10: '-'
 latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3462: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3463: invalid literal for int() with base 10: '-'
+CommandError: IncompleteRead(0 bytes read, 491881 more expected)
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3464: invalid literal for int() with base 10: '-'
+CommandError: line 3464: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3465: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0

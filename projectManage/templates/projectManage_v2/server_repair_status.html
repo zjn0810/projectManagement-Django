@@ -1,133 +1,665 @@
 {% extends "projectManage_v2/base.html" %}
 {% load static %}
+
 {% block content %}
-        <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
 <style>
-    .chart-container {
-        margin-top: 20px;
+    /* ========== 页面整体样式 - 更紧凑 ========== */
+    .page-head {
+        margin-bottom: 16px;
+    }
+
+    .page-head h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #1e4668, #2c7da0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        margin: 0;
+    }
+
+    /* ========== 筛选区域 - 紧凑 ========== */
+    .filter-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 10px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        border: 1px solid #eef2f8;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .filter-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1e4668;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .project-select {
+        padding: 7px 14px;
+        border-radius: 10px;
+        border: 1px solid #d1d9e8;
+        background: #fff;
+        font-size: 13px;
+        color: #2c3e50;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-width: 180px;
+    }
+
+    .project-select:hover {
+        border-color: #2c7da0;
+    }
+
+    .chart-badge {
+        background: #f0f4f9;
+        padding: 4px 12px;
+        border-radius: 16px;
+        font-size: 11px;
+        color: #5a6e8a;
+    }
+
+    /* ========== 统计卡片 - 5列网格 ========== */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 12px 14px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        border: 1px solid #eef2f8;
+        transition: all 0.2s ease;
+        text-align: center;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .stat-title {
+        font-size: 12px;
+        font-weight: 500;
+        color: #7a8aa8;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .stat-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: #1e3a5f;
+        line-height: 1.2;
+    }
+
+    .stat-unit {
+        font-size: 12px;
+        font-weight: 400;
+        color: #9aaebf;
+        margin-left: 3px;
+    }
+
+    .stat-desc {
+        font-size: 10px;
+        color: #9aaebf;
+        margin-top: 6px;
+    }
+
+    /* ========== 图表容器 ========== */
+    .chart-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 16px 20px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        border: 1px solid #eef2f8;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .chart-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e4668;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .chart-toolbar {
+        display: flex;
+        gap: 8px;
+    }
+
+    .toolbar-btn {
+        background: #f0f4f9;
+        border: none;
+        padding: 5px 12px;
+        border-radius: 16px;
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: #4a627a;
+        font-weight: 500;
+    }
+
+    .toolbar-btn:hover {
+        background: #e2e8f0;
+        transform: translateY(-1px);
+    }
+
+    /* ========== 空状态 ========== */
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        background: #fff;
+        border-radius: 18px;
+        border: 1px solid #eef2f8;
+    }
+
+    .empty-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+    }
+
+    .empty-text {
+        font-size: 14px;
+        color: #7a8aa8;
+    }
+
+    /* ========== 响应式布局 ========== */
+    @media (min-width: 1400px) {
+        .stats-row {
+            gap: 14px;
+        }
+        .stat-card {
+            padding: 14px 16px;
+        }
+        .stat-value {
+            font-size: 28px;
+        }
+        .chart-card {
+            padding: 18px 24px;
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .stat-value {
+            font-size: 24px;
+        }
+        .stat-card {
+            padding: 10px 12px;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .stats-row {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .stat-card {
+            padding: 10px 12px;
+        }
+        .stat-value {
+            font-size: 22px;
+        }
+        .chart-card {
+            padding: 14px 16px;
+        }
+        #chart {
+            height: 400px !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .filter-card {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 10px 14px;
+        }
+        .project-select {
+            width: 100%;
+        }
+        .stats-row {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .stat-card {
+            padding: 8px 10px;
+        }
+        .stat-value {
+            font-size: 20px;
+        }
+        .stat-title {
+            font-size: 11px;
+        }
+        .stat-desc {
+            display: none;
+        }
+        .chart-title {
+            font-size: 12px;
+        }
+        .toolbar-btn {
+            padding: 4px 10px;
+            font-size: 10px;
+        }
+        #chart {
+            height: 350px !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-head h1 {
+            font-size: 1.3rem;
+        }
+        .stats-row {
+            grid-template-columns: 1fr 1fr;
+        }
+        .stat-value {
+            font-size: 18px;
+        }
+        .stat-title {
+            font-size: 10px;
+        }
+        .chart-card {
+            padding: 10px 12px;
+        }
+        #chart {
+            height: 280px !important;
+        }
     }
 </style>
-<div class="page-head">
-    <div>
-        <h1>单机故障排名</h1>
-        <p></p>
+
+<div class="page-zoom-wrapper">
+    <div class="page-head">
+        <h1>🔧 单机故障排名</h1>
     </div>
-</div>
-<form method="get" id="projectForm">
-    <label for="projectSelect">选择项目：</label>
-    <select name="project_id" onchange="this.form.submit()">
-        {% for p in projects %}
-            <option value="{{ p.id }}"
-                {% if p.id|stringformat:"s" == selected_project_id|stringformat:"s" %}
-                    selected
-                {% endif %}
-            >
-                {{ p.name }}
-            </option>
-        {% endfor %}
-    </select>
-</form>
 
+    <div class="filter-card">
+        <div class="filter-label">
+            <span>📁</span>
+            <span>选择项目</span>
+        </div>
+        <form method="get" id="projectForm" style="flex: 1;">
+            <select name="project_id" class="project-select" onchange="this.form.submit()">
+                <option value="">-- 请选择项目 --</option>
+                {% for p in projects %}
+                    <option value="{{ p.id }}"
+                        {% if p.id|stringformat:"s" == selected_project_id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ p.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+        {% if selected_project_id %}
+            <div class="chart-badge">
+                📊 已加载
+            </div>
+        {% endif %}
+    </div>
 
-{% if server_stats %}
+    {% if server_stats %}
 
-<div class="chart-container">
+    <!-- 统计卡片区域 - 5列网格 -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-title">
+                <span>🖥️</span>
+                <span>服务器总数</span>
+            </div>
+            <div class="stat-value" id="totalServers">
+                --
+                <span class="stat-unit">台</span>
+            </div>
+            <div class="stat-desc">项目服务器总量</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">
+                <span>🔧</span>
+                <span>涉及维修服务器</span>
+            </div>
+            <div class="stat-value" id="repairedServers">
+                --
+                <span class="stat-unit">台</span>
+            </div>
+            <div class="stat-desc">有维修记录的服务器</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">
+                <span>🔧</span>
+                <span>总维修次数</span>
+            </div>
+            <div class="stat-value" id="totalRepairs">
+                --
+                <span class="stat-unit">次</span>
+            </div>
+            <div class="stat-desc">累计故障报修</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">
+                <span>🏆</span>
+                <span>最高维修</span>
+            </div>
+            <div class="stat-value" id="maxRepairs">
+                --
+                <span class="stat-unit">次</span>
+            </div>
+            <div class="stat-desc">单台最高维修次数</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">
+                <span>📈</span>
+                <span>平均维修</span>
+            </div>
+            <div class="stat-value" id="avgRepairs">
+                --
+                <span class="stat-unit">次</span>
+            </div>
+            <div class="stat-desc">单台平均维修次数</div>
+        </div>
+    </div>
 
-    <div id="chart" style="width: 100%; height: 450px;"></div>
-
-</div>
+    <!-- 图表区域 -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">
+                <span>📊</span>
+                <span>维修次数排行（降序）</span>
+            </div>
+            <div class="chart-toolbar">
+                <button id="downloadChartBtn" class="toolbar-btn" title="下载为图片">📸 下载</button>
+            </div>
+        </div>
+        <div id="chart" style="width: 100%; height: 450px;"></div>
+    </div>
 
     <script src="{% static 'projectManage/js/echarts.repair.status.js' %}"></script>
 
-<script>
-    const data = {{ server_stats|safe }};
+    <script>
+        // 数据准备
+        const serverData = {{ server_stats|safe }};
 
-    const snList = data.map(item => item.sn);
-    const countList = data.map(item => item.repair_count);
+        // 计算统计数据
+        const totalServersCount = serverData.length;  // 服务器总数
+        const repairedServersCount = serverData.filter(item => item.repair_count > 0).length;  // 维修过的服务器
+        const totalRepairs = serverData.reduce((sum, item) => sum + (item.repair_count || 0), 0);  // 总维修次数
+        const maxRepairs = Math.max(...serverData.map(item => item.repair_count || 0), 0);  // 最高维修次数
+        const avgRepairs = totalServersCount > 0 ? (totalRepairs / totalServersCount).toFixed(1) : 0;  // 平均维修次数
 
-    const chart = echarts.init(document.getElementById('chart'));
+        // 更新统计卡片
+        document.getElementById('totalServers').innerHTML = totalServersCount + '<span class="stat-unit">台</span>';
+        document.getElementById('repairedServers').innerHTML = repairedServersCount + '<span class="stat-unit">台</span>';
+        document.getElementById('totalRepairs').innerHTML = totalRepairs + '<span class="stat-unit">次</span>';
+        document.getElementById('maxRepairs').innerHTML = maxRepairs + '<span class="stat-unit">次</span>';
+        document.getElementById('avgRepairs').innerHTML = avgRepairs + '<span class="stat-unit">次</span>';
 
-    const topColors = ['#ff4d4f', '#ffa940', '#ffc53d'];
+        // 只显示有维修记录的服务器（故障服务器），按维修次数降序排列
+        const faultServerData = serverData.filter(item => item.repair_count > 0);
+        faultServerData.sort((a, b) => b.repair_count - a.repair_count);
 
-    const seriesData = countList.map((count, idx) => {
-        const isTop3 = idx < 3;
+        const snList = faultServerData.map(item => item.sn);
+        const countList = faultServerData.map(item => item.repair_count);
 
-        return {
-            value: count,
-            itemStyle: {
-                color: isTop3
-                    ? topColors[idx]
-                    : new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                        { offset: 0, color: '#69c0ff' },
-                        { offset: 1, color: '#1890ff' }
-                    ])
-            },
-            label: {
-                show: false, // ❌ 默认不显示
-                position: 'top',
-                color: '#333',
-                fontWeight: 'bold'
-            },
-            emphasis: {
-                label: {
-                    show: true, // ✅ hover 才显示
-                    fontSize: 14,
-                    color: '#000'
+        if (snList.length === 0) {
+            // 没有故障服务器时显示提示
+            const chartContainer = document.getElementById('chart');
+            chartContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9aaebf;font-size:14px;">✅ 暂无故障服务器，所有服务器运行正常</div>';
+        } else {
+            // 初始化图表
+            const chartDom = document.getElementById('chart');
+            const chart = echarts.init(chartDom);
+
+            // 颜色配置 - 前三名特殊色，其余渐变
+            const topColors = ['#e74c3c', '#e67e22', '#f4c542'];
+
+            const seriesData = countList.map((count, idx) => {
+                const isTop3 = idx < 3;
+                return {
+                    value: count,
+                    itemStyle: {
+                        color: isTop3
+                            ? topColors[idx]
+                            : new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: '#69c0ff' },
+                                { offset: 1, color: '#1890ff' }
+                            ]),
+                        borderRadius: [6, 6, 0, 0],
+                        shadowColor: isTop3 ? 'rgba(231,76,60,0.3)' : 'rgba(24,144,255,0.2)',
+                        shadowBlur: isTop3 ? 6 : 3
+                    },
+                    label: { show: false },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: 12,
+                            fontWeight: 'bold',
+                            backgroundColor: 'rgba(0,0,0,0.7)',
+                            color: '#fff',
+                            padding: [3, 8, 3, 8],
+                            borderRadius: 10
+                        },
+                        itemStyle: { shadowBlur: 12, shadowColor: 'rgba(0,0,0,0.3)' }
+                    }
+                };
+            });
+
+            // 计算Y轴最大值
+            const maxCount = Math.max(...countList, 1);
+            const yAxisMax = maxCount < 10 ? Math.ceil(maxCount * 1.2) : Math.ceil(maxCount * 1.1);
+
+            // 响应式配置
+            const isSmallScreen = window.innerWidth <= 768;
+            const axisLabelRotate = window.innerWidth <= 600 ? 35 : 45;
+            const fontSize = isSmallScreen ? 10 : 11;
+
+            const option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' },
+                    formatter: function(params) {
+                        if (!params || params.length === 0) return '';
+                        const data = params[0];
+                        const idx = data.dataIndex;
+                        const rank = idx + 1;
+                        const rankIcon = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+                        return `
+                            <div style="font-weight:600; margin-bottom:6px;">
+                                ${rankIcon} ${data.name}
+                            </div>
+                            <div style="display:flex; justify-content:space-between; gap:20px;">
+                                <span>🔧 维修次数</span>
+                                <span style="color:#e74c3c; font-weight:700;">${data.value} 次</span>
+                            </div>
+                        `;
+                    }
                 },
-                itemStyle: {
-                    shadowBlur: 12,
-                    shadowColor: 'rgba(0,0,0,0.25)'
+                grid: {
+                    left: isSmallScreen ? '12%' : '8%',
+                    right: '5%',
+                    top: 30,
+                    bottom: isSmallScreen ? 60 : 70,
+                    containLabel: true,
+                    backgroundColor: '#fafcfd'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: snList,
+                    axisLine: { lineStyle: { color: '#cbd5e1', width: 1.5 } },
+                    axisTick: { show: false },
+                    axisLabel: {
+                        rotate: axisLabelRotate,
+                        interval: 0,
+                        fontSize: fontSize,
+                        fontWeight: 500,
+                        fontFamily: 'monospace',
+                        color: '#2c3e50',
+                        margin: 10,
+                        formatter: function(value, index) {
+                            const rank = index + 1;
+                            if (rank === 1) return `🥇 ${value}`;
+                            if (rank === 2) return `🥈 ${value}`;
+                            if (rank === 3) return `🥉 ${value}`;
+                            if (isSmallScreen && value.length > 12) return value.slice(0, 10) + '..';
+                            return value;
+                        }
+                    },
+                    boundaryGap: true
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '维修次数',
+                    nameTextStyle: { fontSize: 11, fontWeight: 600, color: '#5a6e8a' },
+                    nameLocation: 'middle',
+                    nameGap: 40,
+                    min: 0,
+                    max: yAxisMax,
+                    splitLine: { lineStyle: { type: 'dashed', color: '#e2e8f0', width: 1, opacity: 0.6 } },
+                    axisLabel: { fontSize: 10, fontWeight: 500, margin: 8, formatter: '{value} 次' },
+                    axisLine: { show: false },
+                    axisTick: { show: false }
+                },
+                series: [{
+                    name: '维修次数',
+                    type: 'bar',
+                    data: seriesData,
+                    barWidth: isSmallScreen ? '40%' : '50%',
+                    barMaxWidth: isSmallScreen ? 40 : 48,
+                    itemStyle: { borderRadius: [6, 6, 0, 0] },
+                    emphasis: { focus: 'series' },
+                    animation: true,
+                    animationDuration: 600
+                }],
+                dataZoom: isSmallScreen ? [] : [
+                    { type: 'inside', start: 0, end: 100, zoomOnMouseWheel: true },
+                    {
+                        type: 'slider',
+                        bottom: 15,
+                        start: 0,
+                        end: 100,
+                        height: 18,
+                        handleSize: '50%',
+                        brushSelect: true,
+                        backgroundColor: '#f1f5f9',
+                        fillerColor: 'rgba(24, 144, 255, 0.15)'
+                    }
+                ]
+            };
+
+            chart.setOption(option);
+
+            // 添加警戒线
+            if (yAxisMax > 21) {
+                chart.setOption({
+                    series: [{
+                        name: '维修次数',
+                        markLine: {
+                            silent: false,
+                            symbol: 'none',
+                            lineStyle: { type: 'dashed', width: 1.5 },
+                            data: [
+                                { yAxis: 10, name: '关注线', lineStyle: { color: '#f4c542' } },
+                                { yAxis: 20, name: '严重线', lineStyle: { color: '#e74c3c', width: 2 } }
+                            ],
+                            label: {
+                                show: !isSmallScreen,
+                                position: 'end',
+                                formatter: '{b}',
+                                fontSize: 9,
+                                backgroundColor: 'rgba(255,255,255,0.85)',
+                                padding: [2, 5, 2, 5],
+                                borderRadius: 8
+                            }
+                        }
+                    }]
+                });
+            }
+
+            // 下载图表功能
+            function downloadChart() {
+                if (!chart) {
+                    alert("图表尚未加载完成");
+                    return;
+                }
+                try {
+                    const url = chart.getDataURL({
+                        type: 'png',
+                        pixelRatio: 2,
+                        backgroundColor: '#fff'
+                    });
+                    const link = document.createElement('a');
+                    const projectName = document.querySelector('.project-select option:checked')?.text || '未知项目';
+                    link.download = `${projectName}_单机故障排名_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.png`;
+                    link.href = url;
+                    link.click();
+
+                    const btn = document.getElementById('downloadChartBtn');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '✅ 已下载';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                    }, 1500);
+                } catch (error) {
+                    console.error("下载失败:", error);
+                    alert("下载失败，请重试");
                 }
             }
-        };
-    });
 
-    const option = {
-        title: {
-            text: '单服务器维修次数排行（降序）',
-            left: 'center',
-            top: 10
-        },
-        tooltip: {
-            trigger: 'axis',
-            axisPointer: {
-                type: 'shadow'
-            }
-        },
-        grid: {
-            left: '10%',
-            right: '5%',
-            bottom: '15%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            data: snList,
-            axisLabel: {
-                rotate: 45,
-                interval: 0,
-                fontSize: 12
-            },
-            boundaryGap: true
-        },
-        yAxis: {
-            type: 'value',
-            name: '维修次数'
-        },
-        series: [
-            {
-                type: 'bar',
-                data: seriesData,
-                barWidth: '40%'
-            }
-        ]
-    };
+            document.getElementById('downloadChartBtn').addEventListener('click', downloadChart);
 
-    chart.setOption(option);
-</script>
+            // 窗口自适应
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (chart && !chart.isDisposed()) {
+                        chart.resize();
+                    }
+                }, 150);
+            });
+        }
+    </script>
 
-{% elif selected_project_id %}
-<p>该项目暂无服务器数据。</p>
-{% endif %}
+    {% elif selected_project_id %}
+
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-text">该项目暂无服务器数据</div>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">👆</div>
+        <div class="empty-text">请在上方选择一个项目查看单机故障排名</div>
+    </div>
+
+    {% endif %}
+</div>
 
 {% endblock %}

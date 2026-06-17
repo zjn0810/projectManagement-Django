@@ -73,6 +73,15 @@ class ServerAsset(BaseModel):
         blank=True,
         verbose_name="内存SN",
     )
+    memory_sns_green = models.BooleanField(
+        default=False,
+        verbose_name="内存SN绿色标记",
+    )
+    memory_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="内存数量",
+    )
     sys_disk_model = models.CharField(
         max_length=256,
         null=True,
@@ -83,6 +92,15 @@ class ServerAsset(BaseModel):
         null=True,
         blank=True,
         verbose_name="系统盘SN列表",
+    )
+    sys_disk_sns_green = models.BooleanField(
+        default=False,
+        verbose_name="系统盘SN绿色标记",
+    )
+    sys_disk_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="系统盘数量",
     )
     data_disk_model = models.CharField(
         max_length=256,
@@ -95,6 +113,15 @@ class ServerAsset(BaseModel):
         blank=True,
         verbose_name="数据盘SN",
     )
+    data_disk_sns_green = models.BooleanField(
+        default=False,
+        verbose_name="数据盘SN绿色标记",
+    )
+    data_disk_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="数据盘数量",
+    )
     gpu_model = models.CharField(
         max_length=128,
         null=True,
@@ -105,6 +132,10 @@ class ServerAsset(BaseModel):
         null=True,
         blank=True,
         verbose_name="GPU SN",
+    )
+    gpu_sns_green = models.BooleanField(
+        default=False,
+        verbose_name="GPU SN绿色标记",
     )
     gpu_count = models.PositiveIntegerField(
         null=True,
@@ -122,6 +153,15 @@ class ServerAsset(BaseModel):
         blank=True,
         verbose_name="业务网卡SN",
     )
+    service_network_card_sns_green = models.BooleanField(
+        default=False,
+        verbose_name="业务网卡SN绿色标记",
+    )
+    service_network_card_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="业务网卡数量",
+    )
     storage_network_card_model = models.CharField(
         max_length=128,
         null=True,
@@ -133,6 +173,15 @@ class ServerAsset(BaseModel):
         blank=True,
         verbose_name="存储网卡SN",
     )
+    storage_network_card_sns_green = models.BooleanField(
+        default=False,
+        verbose_name="存储网卡SN绿色标记",
+    )
+    storage_network_card_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="存储网卡数量",
+    )
     compute_network_card_model = models.CharField(
         max_length=128,
         null=True,
@@ -143,6 +192,15 @@ class ServerAsset(BaseModel):
         null=True,
         blank=True,
         verbose_name="计算网卡SN",
+    )
+    compute_network_card_sns_green = models.BooleanField(
+        default=False,
+        verbose_name="计算网卡SN绿色标记",
+    )
+    compute_network_card_count = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="计算网卡数量",
     )
     remark = models.TextField(
         null=True,

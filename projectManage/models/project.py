@@ -1,3 +1,5 @@
+# projectManage/models.py
+
 from django.db import models
 from .base import BaseModel
 
@@ -70,6 +72,15 @@ class Project(BaseModel):
     owner = models.CharField(
         max_length=64,
         verbose_name="我司负责人",
+        null=True,
+        blank=True
+    )
+
+    # ========== 通知邮箱字段 ==========
+    notify_emails = models.CharField(
+        max_length=512,
+        verbose_name="通知邮箱",
+        help_text="多个邮箱用逗号分隔，例如：zhangsan@example.com,lisi@example.com",
         null=True,
         blank=True
     )

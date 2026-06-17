@@ -5,289 +5,1188 @@
 <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
 
 <style>
-/* ======================
-   状态标签
-====================== */
-.status-label {
-    display:inline-block;
-    padding:2px 10px;
-    border-radius:12px;
-    font-weight:600;
-    text-align:center;
-    font-size:0.85em;
-    box-shadow:0 1px 2px rgba(0,0,0,0.08);
-    transition: transform 0.2s, filter 0.2s;
+/* ===================================================
+   🌟 核心 1：多端自适应等比缩放外壳
+   =================================================== */
+.page-zoom-wrapper {
+    zoom: 0.9;
 }
-.status-pending { color:#a20000; background: linear-gradient(135deg,#ffd6d6,#ffbaba); }
-.status-processing { color:#a25b00; background: linear-gradient(135deg,#fff4d6,#ffe0b2); }
-.status-done { color:#0b6e1a; background: linear-gradient(135deg,#d6ffd6,#baffba); }
-.status-label:hover { transform: scale(1.05); filter: brightness(1.1); cursor: default; }
 
-/* ======================
-   筛选表单
-====================== */
+@media (max-width: 1450px) {
+    .page-zoom-wrapper {
+        zoom: 0.8; 
+    }
+    table {
+        font-size: 12px;
+    }
+    th, td {
+        padding: 5px 3px !important; 
+    }
+}
+
+/* ===================================================
+   🛠️ 核心 2：筛选表单 - 小屏幕响应式
+   =================================================== */
 .filter-form {
-    display:flex;
+    display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    padding: 0;
-    background: transparent;
     margin-bottom: 15px;
-    margin-left: -28px; /* 抵消 content 的 padding-left */
+    width: 100%;
 }
 .filter-group {
-    display:flex;
-    align-items:center;
-    gap:6px;
-    flex-shrink:0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 1;
 }
 .filter-group label {
-    width:70px;
-    white-space: nowrap;
-    font-size: 14px;
-    text-align:right;
-}
-.filter-group select,
-.filter-group input {
-    width:180px;
-    padding:5px 8px;
-    font-size:13px;
-    border:1px solid #ccc;
-    border-radius:4px;
-}
-/* ======================
-   开始/结束日期自适应宽度
-====================== */
-input[type="date"] {
-    width: 100px;      /* 默认宽度 */
-    min-width: 120px;
-    max-width: 220px;
-    padding: 5px 8px;
     font-size: 13px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    color: #4a5568;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.filter-group select {
+    height: 32px;
+    width: 140px;
+    padding: 0 8px;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #fff;
+    outline: none;
+}
+input[type="date"] {
+    height: 32px;
+    width: 125px;
+    padding: 0 6px;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+}
+.filter-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+.filter-buttons button {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.btn-query { background: #1e88e5; color: #fff; }
+.btn-query:hover { background: #1565c0; }
+.btn-export { background: #0f766e; color: #fff; }
+.btn-export:hover { background: #115e59; }
+
+@media (max-width: 900px) {
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-group {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .filter-group select,
+    .filter-group input[type="date"] {
+        width: 60%;
+        min-width: 120px;
+    }
+    .filter-buttons {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .filter-buttons button {
+        flex-shrink: 0;
+    }
+}
+
+/* ===================================================
+   🔍 核心 2.5：搜索框样式
+   =================================================== */
+.search-group {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.search-input {
+    height: 32px;
+    width: 200px;
+    max-width: 100%;
+    padding: 0 32px 0 12px;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background-color: #fff;
     box-sizing: border-box;
 }
 
+.search-input:focus {
+    border-color: #1e88e5;
+    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+}
+
+.search-input::placeholder {
+    color: #94a3b8;
+}
+
+.btn-clear-search {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 24px;
+    width: 24px;
+    padding: 0;
+    font-size: 14px;
+    color: #94a3b8;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s, background-color 0.2s;
+    line-height: 1;
+    z-index: 2;
+}
+
+.btn-clear-search:hover {
+    color: #475569;
+    background-color: #f1f5f9;
+}
+
+.btn-clear-search.hidden {
+    display: none;
+}
+
+/* 搜索无结果提示 */
+.search-no-result {
+    display: none;
+    text-align: center;
+    padding: 12px 0;
+    color: #94a3b8;
+    font-size: 13px;
+    background: #f8fafc;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.search-no-result.visible {
+    display: block;
+}
+
+/* 搜索结果统计 */
+.search-result-count {
+    display: none;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #475569;
+    text-align: right;
+    padding: 4px 0;
+}
+
+/* 高亮匹配文本 */
+.highlight-match {
+    background-color: #fef08a;
+    padding: 1px 3px;
+    border-radius: 2px;
+    font-weight: 600;
+}
+
+/* 小屏幕搜索框适配 */
+@media (max-width: 1100px) {
+    .filter-buttons {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .search-group {
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .search-input {
+        width: 100%;
+    }
+}
+
+@media (max-width: 900px) {
+    .filter-buttons {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .filter-buttons button {
+        flex: 0 0 auto;
+    }
+
+    .search-group {
+        width: 100%;
+        flex: 1 1 100%;
+        order: 10; /* 搜索框放在最后一行 */
+    }
+
+    .search-input {
+        width: 100%;
+    }
+}
+
 @media (max-width: 768px) {
-    input[type="date"] {
-        width: 28vw;      /* 占屏幕宽度比例 */
-        min-width: 100px;
-        max-width: 140px;
+    .search-input {
+        height: 28px;
+        font-size: 12px;
+    }
+
+    .btn-clear-search {
+        height: 20px;
+        width: 20px;
+        font-size: 12px;
+    }
+
+    .filter-buttons {
+        gap: 6px;
+    }
+
+    .filter-buttons button {
+        height: 28px;
+        padding: 0 12px;
         font-size: 12px;
     }
 }
-.filter-buttons {
-    display:flex;
-    gap:6px;
-    align-items:center;
-    flex-shrink:0;
-}
-.filter-buttons button {
-    padding:6px 14px;
-    font-size:13px;
-    border:none;
-    border-radius:4px;
-    cursor:pointer;
-    background:#1e88e5;
-    color:#fff;
-    transition: all 0.2s;
-}
-.filter-buttons button:hover { background:#1565c0; }
 
-/* ======================
-   表格样式
-====================== */
-.panel {
-    overflow-x:auto;  /* 横向滚动 */
+@media (max-width: 480px) {
+    .filter-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-buttons button {
+        width: 100%;
+    }
+
+    .search-group {
+        width: 100%;
+    }
 }
-table {
-    table-layout: fixed;
+
+/* ===================================================
+   🛠️ 核心 3：表格防碎样式 - 小屏幕优化
+   =================================================== */
+.table-responsive {
     width: 100%;
-    min-width: 1200px; /* 保证宽屏不挤 */
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
-    font-size:13px;
-    background:#fff;
-    border-radius:6px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    font-size: 13px;
+    background: #fff;
+    min-width: 1000px;
 }
+
 th, td {
-    padding:8px 10px;
-    text-align:left;
-    border-bottom:1px solid #eee;
-    vertical-align:middle;
-    overflow:hidden;
-    white-space:nowrap;
-    text-overflow:ellipsis;
+    border-bottom: 1px solid #ddd;
+    padding: 6px 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
 }
+
 th {
-    background:#f7f7f7;
-    font-weight:600;
+    background: #f7f7f7;
+    font-weight: 600;
     position: sticky;
     top: 0;
-    z-index:1;
-}
-tbody tr:nth-child(even){ background:#fafafa; }
-tbody tr:hover{ background:#f0f8ff; }
-td.fault-cell {
-    max-width:300px;
-    line-height:1.3;
-    cursor:help;
+    z-index: 10;
+    box-shadow: inset 0 -1px 0 #ddd;
 }
 
-/* 响应式优化 */
-@media (max-width: 768px) {
-    .filter-group label { width:60px; font-size:13px; }
-    .filter-group select,
-    .filter-group input { width:140px; font-size:12px; }
-    table { font-size:12px; }
+tbody tr:hover {
+    background-color: rgba(30, 136, 229, 0.08);
 }
+
+td.fault-cell {
+    max-width: 130px;
+    cursor: help;
+}
+
+.table-empty {
+    text-align: center !important;
+    padding: 32px !important;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* 小屏幕核心优化 */
+@media (max-width: 1200px) {
+    table {
+        min-width: 1100px;
+    }
+
+    /* SN列完整显示 */
+    td.col-sn,
+    th:first-child {
+        white-space: normal !important;
+        word-break: break-all;
+        min-width: 110px;
+        font-family: monospace;
+        font-size: 11px;
+        line-height: 1.3;
+    }
+
+    /* 项目列允许换行 */
+    td.col-project {
+        white-space: normal !important;
+        word-break: break-word;
+        min-width: 100px;
+    }
+
+    /* 故障现象列允许换行 */
+    td.fault-cell {
+        white-space: normal !important;
+        word-break: break-word;
+        max-width: 180px;
+    }
+
+    /* 供应商列收窄，允许换行 */
+    td:nth-child(2) {
+        min-width: 60px;
+        max-width: 80px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+}
+
+@media (max-width: 768px) {
+    .table-responsive {
+        margin: 0 -8px;
+        padding: 0 8px;
+        width: calc(100% + 16px);
+    }
+
+    th, td {
+        padding: 5px 6px;
+        font-size: 11px;
+    }
+
+    /* SN列不截断 */
+    td.col-sn {
+        font-size: 10px;
+        min-width: 100px;
+        word-break: break-all;
+        white-space: normal !important;
+        font-family: monospace;
+        font-weight: 600;
+    }
+
+    /* 供应商列收窄 */
+    td:nth-child(2) {
+        min-width: 55px;
+        max-width: 70px;
+        white-space: normal !important;
+        word-break: break-word;
+        font-size: 10px;
+    }
+
+    /* 时间列紧凑 */
+    td:nth-child(3), /* 项目 */
+    td:nth-child(4), /* 报修时间 */
+    td:nth-child(6), /* 维修状态 */
+    td:nth-child(7), /* 返厂 */
+    td:nth-child(8), /* 返厂状态 */
+    td:nth-child(9)  /* 维修完成时间 */ {
+        white-space: nowrap;
+        min-width: 65px;
+    }
+
+    /* 维修主体列 */
+    td:nth-child(10) {
+        min-width: 65px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+
+    /* ========== 操作列（详情、截图、日志）专门优化 ========== */
+    /* 详情列（第11列） */
+    td:nth-child(11),
+    th:nth-child(11) {
+        white-space: nowrap;
+        min-width: 50px;
+        width: 50px;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    /* 截图列（第12列） */
+    td:nth-child(12),
+    th:nth-child(12) {
+        white-space: nowrap;
+        min-width: 45px;
+        width: 45px;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    /* 日志列（第13列） */
+    td:nth-child(13),
+    th:nth-child(13) {
+        white-space: nowrap;
+        min-width: 45px;
+        width: 45px;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    .status-label {
+        display: inline-block;
+        padding: 2px 6px;
+        font-size: 10px;
+        min-width: 50px;
+        white-space: nowrap;
+    }
+
+    .table-link {
+        font-size: 11px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 550px) {
+    table {
+        min-width: 980px;
+    }
+
+    td.col-sn {
+        min-width: 90px;
+        font-size: 9px;
+    }
+
+    /* 操作列进一步收紧但保持可点 */
+    td:nth-child(11),
+    th:nth-child(11) {
+        min-width: 45px;
+        width: 45px;
+    }
+
+    td:nth-child(12),
+    th:nth-child(12),
+    td:nth-child(13),
+    th:nth-child(13) {
+        min-width: 40px;
+        width: 40px;
+    }
+
+    .table-link {
+        font-size: 10px;
+    }
+
+    .status-label {
+        font-size: 9px;
+        padding: 2px 4px;
+        min-width: 44px;
+    }
+}
+
+/* ===================================================
+   🌟 核心 4：右侧滑出抽屉 (Drawer) 样式
+   =================================================== */
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 9990;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.drawer-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.detail-drawer {
+    position: fixed;
+    top: 0;
+    right: -490px;
+    width: 480px;
+    height: 100vh;
+    background: #fff;
+    box-shadow: -4px 0 25px rgba(0,0,0,0.15);
+    z-index: 9991;
+    transition: right 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    flex-direction: column;
+}
+.detail-drawer.active {
+    right: 0;
+}
+
+@media (max-width: 500px) {
+    .detail-drawer {
+        width: 100%;
+        right: -100%;
+    }
+}
+
+.drawer-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+}
+.drawer-header h2 {
+    margin: 0;
+    font-size: 16px;
+    color: #1e293b;
+    font-weight: 600;
+}
+.drawer-close {
+    font-size: 22px;
+    cursor: pointer;
+    color: #94a3b8;
+    transition: color 0.2s;
+    line-height: 1;
+}
+.drawer-close:hover { color: #475569; }
+
+.drawer-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.info-row-flex {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.info-row-flex .info-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.info-group {
+    margin-bottom: 16px;
+}
+.info-label {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+.info-value {
+    font-size: 13px;
+    color: #1e293b;
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #f1f5f9;
+    min-height: 36px;
+    word-break: break-all;
+    white-space: normal;
+}
+
+/* 状态标签与基础链接 */
+.status-label {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 60px;
+    font-size: 0.9em;
+}
+.status-pending { color: #a20000; background: linear-gradient(135deg, #ffd6d6, #ffbaba); }
+.status-processing { color: #a25b00; background: linear-gradient(135deg, #fff4d6, #ffe0b2); }
+.status-done { color: #0b6e1a; background: linear-gradient(135deg, #d6ffd6, #baffba); }
+
+.table-link { color: #2563eb; text-decoration: none; font-weight: 500; cursor: pointer; }
+.table-link:hover { text-decoration: underline; }
+.table-link-down { color: #0d9488; text-decoration: none; font-weight: 500; }
+.table-link-down:hover { text-decoration: underline; }
 </style>
 
-<div class="page-head">
-    <h1>报修记录查询</h1>
-    <p>总记录数: {{ records|length }}</p>
+<div class="page-zoom-wrapper">
+
+    <div class="page-head">
+        <div>
+            <h1>报修记录查询</h1>
+            <p>总记录数: <b>{{ records|length }}</b></p>
+        </div>
+    </div>
+
+    <form method="get" class="filter-form">
+        <div class="filter-group">
+            <label>项目:</label>
+            <select name="project_id">
+                <option value="">全部项目</option>
+                {% for project in projects %}
+                <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>{{ project.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>开始日期:</label>
+            <input type="date" name="start_time" value="{{ start_time|slice:":10" }}">
+        </div>
+        <div class="filter-group">
+            <label>结束日期:</label>
+            <input type="date" name="end_time" value="{{ end_time|slice:":10" }}">
+        </div>
+        <div class="filter-group">
+            <label>维修状态:</label>
+            <select name="completion_status">
+                <option value="">全部</option>
+                <option value="done" {% if completion_status == "done" %}selected{% endif %}>维修完成</option>
+                <option value="not_done" {% if completion_status == "not_done" %}selected{% endif %}>未维修完成</option>
+            </select>
+        </div>
+        <div class="filter-buttons">
+            <button type="submit" class="btn-query">筛选</button>
+            <button type="button" id="exportExcelBtn" class="btn-export">导出 Excel</button>
+            <!-- 搜索框 -->
+            <div class="search-group">
+                <input type="text" id="searchInput" class="search-input" placeholder="全局搜索所有字段...">
+                <button type="button" id="clearSearchBtn" class="btn-clear-search hidden" title="清除搜索">✕</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- 搜索无结果提示 -->
+    <div class="search-no-result" id="searchNoResult">
+        🔍 未找到匹配 "<span id="searchKeywordDisplay"></span>" 的记录，请尝试其他关键词
+    </div>
+
+    <!-- 搜索结果统计 -->
+    <div class="search-result-count" id="searchResultCount">
+        找到 <strong id="searchMatchCount">0</strong> 条匹配记录
+    </div>
+
+    <section class="panel">
+        <div class="table-responsive">
+            <table id="repairTable">
+                <colgroup>
+                    <col style="width: 12%;">  <!-- SN -->
+                    <col style="width: 6%;">   <!-- 供应商 - 收窄 -->
+                    <col style="width: 11%;">  <!-- 项目 -->
+                    <col style="width: 9%;">   <!-- 报修时间 -->
+                    <col style="width: 14%;">  <!-- 故障现象 -->
+                    <col style="width: 8%;">   <!-- 维修状态 -->
+                    <col style="width: 6%;">   <!-- 返厂 -->
+                    <col style="width: 7%;">   <!-- 返厂状态 -->
+                    <col style="width: 9%;">   <!-- 维修完成时间 -->
+                    <col style="width: 8%;">   <!-- 维修主体 -->
+                    <col style="width: 4%;">   <!-- 详情 -->
+                    <col style="width: 3%;">   <!-- 截图 -->
+                    <col style="width: 3%;">   <!-- 日志 -->
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>SN</th><th>供应商</th><th>项目</th><th>报修时间</th>
+                        <th>故障现象</th><th>维修状态</th><th>返厂</th><th>返厂状态</th>
+                        <th>维修完成时间</th><th>维修主体</th><th style="text-align: center;">详情</th><th style="text-align: center;">截图</th><th style="text-align: center;">日志</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="col-sn" style="font-family: monospace; font-weight: 600; word-break: break-all; white-space: normal;">{{ record.server.sn }}</td>
+                        <td style="word-break: break-word; white-space: normal;">{{ record.server.supplier|default:"-" }}</td>
+                        <td class="col-project">{{ record.server.project.name|default:"-" }}</td>
+                        <td>{{ record.report_time|date:"Y-m-d" }}</td>
+                        <td class="fault-cell" title="{{ record.fault_description }}">{{ record.fault_description|default:"-" }}</td>
+                        <td>
+                            <span class="status-label
+                                {% if record.get_is_completed_display == '待处理' %}status-pending
+                                {% elif record.get_is_completed_display == '维修中' %}status-processing
+                                {% elif record.get_is_completed_display == '已完成' %}status-done
+                                {% endif %}
+                            ">{{ record.get_is_completed_display }}</span>
+                        </td>
+                        <td>{{ record.get_is_return_factory_display }}</td>
+                        <td>
+                            {% if record.is_return_factory == 'yes' or record.is_return_factory == True %}
+                                {% if record.return_status %}🚚 已寄出{% else %}📦 未寄出{% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ record.repair_finish_time|date:"Y-m-d"|default:"-" }}</td>
+                        <td>{{ record.repair_entity|default:"-" }}</td>
+                        <td style="text-align: center; white-space: nowrap;">
+                            <a class="table-link trigger-drawer"
+                               data-sn="{{ record.server.sn }}"
+                               data-supplier="{{ record.server.supplier|default:'-' }}"
+                               data-project="{{ record.server.project.name|default:'-' }}"
+                               data-time="{{ record.report_time|date:'Y-m-d' }}"
+                               data-fault="{{ record.fault_description|default:'-' }}"
+                               data-status="{{ record.get_is_completed_display }}"
+                               data-finish="{{ record.repair_finish_time|date:'Y-m-d'|default:'-' }}"
+                               data-entity="{{ record.repair_entity|default:'-' }}"
+                               data-isfactory="{{ record.get_is_return_factory_display|default:'-' }}"
+                               data-returnstatus="{% if record.is_return_factory == 'yes' or record.is_return_factory == True %}{% if record.return_status %}已寄出{% else %}未寄出{% endif %}{% else %}无需返厂{% endif %}"
+                               data-returnfactorytime="{{ record.return_factory_time|date:'Y-m-d'|default:'-' }}"
+                               data-returntime="{{ record.return_time|date:'Y-m-d H:i'|default:'-' }}"
+                               data-method="{{ record.repair_method|default:'-' }}"
+                               data-reason="{{ record.fault_reason|default:'-' }}"
+                               data-remark="{{ record.remark|default:'-' }}">详情</a>
+                        </td>
+                        <td style="text-align: center; white-space: nowrap;">{% if record.fault_screenshot %}<a class="table-link" href="{{ record.fault_screenshot.url }}" target="_blank">查看</a>{% else %}-{% endif %}</td>
+                        <td style="text-align: center; white-space: nowrap;">{% if record.fault_log_file %}<a class="table-link-down" href="{{ record.fault_log_file.url }}" target="_blank">下载</a>{% else %}-{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="13" class="table-empty">💡 暂无符合当前筛选条件的报修记录</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
 </div>
 
-<form method="get" class="filter-form">
-    <div class="filter-group">
-        <label>项目:</label>
-        <select name="project_id">
-            <option value="">全部项目</option>
-            {% for project in projects %}
-            <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>{{ project.name }}</option>
-            {% endfor %}
-        </select>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="detail-drawer" id="detailDrawer">
+    <div class="drawer-header">
+        <h2>维修工单详情明细</h2>
+        <span class="drawer-close" id="drawerClose">×</span>
     </div>
+    <div class="drawer-body">
+        <div class="info-group">
+            <div class="info-label">设备 SN 码</div>
+            <div class="info-value" id="dw-sn">-</div>
+        </div>
+        <div class="info-row-flex">
+            <div class="info-group">
+                <div class="info-label">所属项目</div>
+                <div class="info-value" id="dw-project">-</div>
+            </div>
+            <div class="info-group">
+                <div class="info-label">合作供应商</div>
+                <div class="info-value" id="dw-supplier">-</div>
+            </div>
+        </div>
 
-    <div class="filter-group">
-        <label>开始日期:</label>
-        <input type="date" name="start_time" value="{{ start_time|slice:":10" }}">
+        <hr style="border: 0; border-top: 1px dashed #e2e8f0; margin: 15px 0;">
+
+        <div class="info-row-flex">
+            <div class="info-group">
+                <div class="info-label">报修登记日期</div>
+                <div class="info-value" id="dw-time">-</div>
+            </div>
+            <div class="info-group">
+                <div class="info-label">当前维修状态</div>
+                <div class="info-value" id="dw-status">-</div>
+            </div>
+        </div>
+
+        <div class="info-row-flex">
+            <div class="info-group">
+                <div class="info-label">是否需要返厂</div>
+                <div class="info-value" id="dw-isfactory">-</div>
+            </div>
+            <div class="info-group">
+                <div class="info-label">返厂物流状态</div>
+                <div class="info-value" id="dw-returnstatus">-</div>
+            </div>
+        </div>
+        <div class="info-row-flex">
+            <div class="info-group">
+                <div class="info-label">返厂时间</div>
+                <div class="info-value" id="dw-returnfactorytime">-</div>
+            </div>
+            <div class="info-group">
+                <div class="info-label">返回机房时间</div>
+                <div class="info-value" id="dw-returntime">-</div>
+            </div>
+        </div>
+        <div class="info-row-flex">
+            <div class="info-group">
+                <div class="info-label">维修责任主体</div>
+                <div class="info-value" id="dw-entity">-</div>
+            </div>
+            <div class="info-group">
+                <div class="info-label">维修完成日期</div>
+                <div class="info-value" id="dw-finish">-</div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px dashed #e2e8f0; margin: 15px 0;">
+
+        <div class="info-group">
+            <div class="info-label">故障现象原始描述</div>
+            <div class="info-value" id="dw-fault" style="background: #fff5f5; border-color: #fee2e2; color: #991b1b;">-</div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">故障深层原因分析</div>
+            <div class="info-value" id="dw-reason" style="background: #f0fdf4; border-color: #dcfce7; color: #166534;">-</div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">采取的具体维修方法</div>
+            <div class="info-value" id="dw-method" style="background: #f0f9ff; border-color: #e0f2fe; color: #075985;">-</div>
+        </div>
+
+        <div class="info-group">
+            <div class="info-label">工程师备注信息</div>
+            <div class="info-value" id="dw-remark" style="background: #fefce8; border-color: #fef08a; color: #854d0e;">-</div>
+        </div>
     </div>
-
-    <div class="filter-group">
-        <label>结束日期:</label>
-        <input type="date" name="end_time" value="{{ end_time|slice:":10" }}">
-    </div>
-
-    <div class="filter-group">
-        <label>维修状态:</label>
-        <select name="completion_status">
-            <option value="">全部</option>
-            <option value="done" {% if completion_status == "done" %}selected{% endif %}>维修完成</option>
-            <option value="not_done" {% if completion_status == "not_done" %}selected{% endif %}>未维修完成</option>
-        </select>
-    </div>
-
-    <div class="filter-buttons">
-        <button type="submit">筛选</button>
-        <button type="button" id="exportExcelBtn">导出 Excel</button>
-    </div>
-</form>
-
-<section class="panel">
-    <table id="repairTable">
-        <colgroup>
-            <col style="width:11%;">   <!-- SN -->
-            <col style="width:6%;">    <!-- 供应商 -->
-            <col style="width:13%;">    <!-- 项目 -->
-            <col style="width:8%;">    <!-- 报修时间 -->
-            <col style="width:15%;">   <!-- 故障现象 -->
-            <col style="width:7%;">    <!-- 维修状态 -->
-            <col style="width:6%;">    <!-- 返厂 -->
-            <col style="width:7%;">    <!-- 返厂状态 -->
-            <col style="width:8%;">    <!-- 维修完成时间 -->
-            <col style="width:8%;">    <!-- 维修主体 -->
-            <col style="width:5%;">    <!-- 截图 -->
-            <col style="width:6%;">    <!-- 日志 -->
-        </colgroup>
-        <thead>
-            <tr>
-                <th>SN</th><th>供应商</th><th>项目</th><th>报修时间</th>
-                <th>故障现象</th><th>维修状态</th><th>返厂</th><th>返厂状态</th>
-                <th>维修完成时间</th><th>维修主体</th><th>截图</th><th>日志</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for record in records %}
-            <tr>
-                <td>{{ record.server.sn }}</td>
-                <td>{{ record.server.supplier|default:"-" }}</td>
-                <td>{{ record.server.project.name|default:"-" }}</td>
-                <td>{{ record.report_time|date:"Y-m-d" }}</td>
-                <td class="fault-cell" title="{{ record.fault_description }}">{{ record.fault_description|default:"-" }}</td>
-                <td>
-                    <span class="status-label
-                        {% if record.get_is_completed_display == '待处理' %}status-pending
-                        {% elif record.get_is_completed_display == '维修中' %}status-processing
-                        {% elif record.get_is_completed_display == '已完成' %}status-done
-                        {% endif %}
-                    ">{{ record.get_is_completed_display }}</span>
-                </td>
-                <td>{{ record.get_is_return_factory_display }}</td>
-                <td>{% if record.return_status %}已返厂{% else %}未返厂{% endif %}</td>
-                <td>{{ record.repair_finish_time|date:"Y-m-d"|default:"-" }}</td>
-                <td>{{ record.repair_entity|default:"-" }}</td>
-                <td>{% if record.fault_screenshot %}<a href="{{ record.fault_screenshot.url }}" target="_blank">查看</a>{% else %}-{% endif %}</td>
-                <td>{% if record.fault_log_file %}<a href="{{ record.fault_log_file.url }}" target="_blank">下载</a>{% else %}-{% endif %}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="12" style="text-align:center;">暂无报修记录</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</section>
+</div>
 
 <script src="{% static 'projectManage/js/xlsx.bundle.js' %}"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
+
+    // ========== 抽屉详情功能 ==========
+    const drawer = document.getElementById("detailDrawer");
+    const overlay = document.getElementById("drawerOverlay");
+    const closeBtn = document.getElementById("drawerClose");
+    const triggers = document.querySelectorAll(".trigger-drawer");
+
+    triggers.forEach(trigger => {
+        trigger.addEventListener("click", function(e) {
+            e.preventDefault();
+
+            document.getElementById("dw-sn").innerText = this.dataset.sn;
+            document.getElementById("dw-project").innerText = this.dataset.project;
+            document.getElementById("dw-supplier").innerText = this.dataset.supplier;
+            document.getElementById("dw-time").innerText = this.dataset.time;
+            document.getElementById("dw-status").innerText = this.dataset.status;
+            document.getElementById("dw-fault").innerText = this.dataset.fault;
+            document.getElementById("dw-entity").innerText = this.dataset.entity;
+            document.getElementById("dw-finish").innerText = this.dataset.finish;
+            document.getElementById("dw-isfactory").innerText = this.dataset.isfactory;
+
+            let rawStatus = this.dataset.returnstatus || "";
+            let statusWithIcon = "-";
+            if (rawStatus.includes("已返厂") || rawStatus.includes("已寄出")) {
+                statusWithIcon = "🚚 " + rawStatus;
+            } else if (rawStatus.includes("未返厂") || rawStatus.includes("未寄出")) {
+                statusWithIcon = "📦 " + rawStatus;
+            } else if (rawStatus !== "-") {
+                statusWithIcon = rawStatus;
+            }
+            document.getElementById("dw-returnstatus").innerText = statusWithIcon;
+            document.getElementById("dw-returnfactorytime").innerText = this.dataset.returnfactorytime || "-";
+            document.getElementById("dw-returntime").innerText = this.dataset.returntime || "-";
+            document.getElementById("dw-reason").innerText = this.dataset.reason;
+            document.getElementById("dw-method").innerText = this.dataset.method;
+            document.getElementById("dw-remark").innerText = this.dataset.remark;
+
+            drawer.classList.add("active");
+            overlay.classList.add("active");
+        });
+    });
+
+    function closeDrawer() {
+        drawer.classList.remove("active");
+        overlay.classList.remove("active");
+    }
+
+    closeBtn.addEventListener("click", closeDrawer);
+    overlay.addEventListener("click", closeDrawer);
+
+    // ========== 搜索功能 ==========
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const searchNoResult = document.getElementById("searchNoResult");
+    const searchKeywordDisplay = document.getElementById("searchKeywordDisplay");
+    const searchResultCount = document.getElementById("searchResultCount");
+    const searchMatchCount = document.getElementById("searchMatchCount");
+    const tableBody = document.querySelector("#repairTable tbody");
+    const tableRows = tableBody ? Array.from(tableBody.querySelectorAll("tr")) : [];
+
+    // 清除搜索按钮显示/隐藏
+    function toggleClearButton() {
+        if (searchInput.value.trim().length > 0) {
+            clearSearchBtn.classList.remove("hidden");
+        } else {
+            clearSearchBtn.classList.add("hidden");
+        }
+    }
+
+    // 高亮匹配文本 - 在所有子元素中递归查找和高亮
+    function highlightText(element, searchTerm) {
+        if (!searchTerm || !element) return;
+
+        const searchTermLower = searchTerm.toLowerCase();
+
+        // 先清除之前的高亮
+        const existingHighlights = element.querySelectorAll('.highlight-match');
+        existingHighlights.forEach(span => {
+            span.replaceWith(span.textContent);
+        });
+
+        if (searchTerm.trim() === '') return;
+
+        // 转义特殊字符
+        const escapedTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${escapedTerm})`, 'gi');
+
+        // 递归处理所有文本节点
+        function processNode(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const text = node.textContent;
+                if (text.toLowerCase().includes(searchTermLower)) {
+                    const span = document.createElement('span');
+                    span.innerHTML = text.replace(regex, '<span class="highlight-match">$1</span>');
+                    node.parentNode.replaceChild(span, node);
+                    return true;
+                }
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+                // 跳过已有的高亮元素、链接、按钮等
+                if (node.classList.contains('highlight-match') ||
+                    node.tagName === 'A' ||
+                    node.tagName === 'BUTTON' ||
+                    node.tagName === 'SCRIPT' ||
+                    node.tagName === 'STYLE') {
+                    return false;
+                }
+
+                // 递归处理子节点（需要将NodeList转为数组因为可能会动态修改）
+                const children = Array.from(node.childNodes);
+                children.forEach(child => processNode(child));
+            }
+            return false;
+        }
+
+        processNode(element);
+    }
+
+    // 检查行中任何单元格是否包含搜索词（包括title属性）
+    function rowContainsSearchTerm(row, searchTerm) {
+        const cells = row.querySelectorAll("td");
+        for (let i = 0; i < cells.length; i++) {
+            const cell = cells[i];
+            // 检查可见文本
+            const cellText = cell.innerText.trim().toLowerCase();
+            if (cellText.includes(searchTerm)) {
+                return true;
+            }
+            // 检查title属性（如故障现象的完整描述）
+            if (cell.classList.contains("fault-cell")) {
+                const title = cell.getAttribute("title") || "";
+                if (title.toLowerCase().includes(searchTerm)) {
+                    return true;
+                }
+            }
+            // 检查链接的href属性
+            const link = cell.querySelector("a");
+            if (link) {
+                const href = link.getAttribute("href") || "";
+                if (href.toLowerCase().includes(searchTerm)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 执行搜索
+    function performSearch() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        // 清除所有高亮
+        tableRows.forEach(row => {
+            const cells = row.querySelectorAll("td");
+            cells.forEach(cell => {
+                const existingHighlights = cell.querySelectorAll('.highlight-match');
+                existingHighlights.forEach(span => {
+                    span.replaceWith(span.textContent);
+                });
+            });
+        });
+
+        // 更新总记录数显示
+        const totalRecordsEl = document.querySelector(".page-head b");
+        if (totalRecordsEl) {
+            const totalCount = tableRows.filter(row => !row.querySelector(".table-empty")).length;
+            if (searchTerm === '') {
+                totalRecordsEl.textContent = totalCount;
+            }
+        }
+
+        if (searchTerm === '') {
+            // 显示所有行
+            tableRows.forEach(row => {
+                row.style.display = '';
+            });
+            searchNoResult.classList.remove("visible");
+            searchResultCount.style.display = "none";
+            toggleClearButton();
+            return;
+        }
+
+        // 搜索匹配 - 检查所有列
+        tableRows.forEach(row => {
+            // 跳过空状态行
+            if (row.querySelector(".table-empty")) {
+                row.style.display = 'none';
+                return;
+            }
+
+            if (rowContainsSearchTerm(row, searchTerm)) {
+                row.style.display = '';
+                visibleCount++;
+
+                // 高亮所有匹配的单元格
+                const cells = row.querySelectorAll("td");
+                cells.forEach(cell => {
+                    highlightText(cell, searchTerm);
+                });
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // 显示/隐藏搜索结果
+        if (visibleCount === 0) {
+            searchNoResult.classList.add("visible");
+            searchKeywordDisplay.textContent = searchTerm;
+            searchResultCount.style.display = "none";
+        } else {
+            searchNoResult.classList.remove("visible");
+            searchResultCount.style.display = "block";
+            searchMatchCount.textContent = visibleCount;
+        }
+
+        toggleClearButton();
+    }
+
+    // 清除搜索
+    function clearSearch() {
+        searchInput.value = '';
+        performSearch();
+        searchInput.focus();
+    }
+
+    // 事件监听 - 使用debounce优化性能
+    let searchTimeout;
+    searchInput.addEventListener("input", function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            performSearch();
+        }, 300); // 300ms防抖
+    });
+
+    searchInput.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+            clearSearch();
+        }
+    });
+
+    clearSearchBtn.addEventListener("click", clearSearch);
+
+    // 初始状态
+    toggleClearButton();
+
+    // ========== Excel导出功能 ==========
     const btn = document.getElementById("exportExcelBtn");
     btn?.addEventListener("click", function() {
         const table = document.getElementById("repairTable");
-        const rows = Array.from(table.querySelectorAll("tr")).filter(tr => tr.style.display !== "none");
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
         const data = [];
 
+        const headers = [];
+        table.querySelectorAll("thead th").forEach((th, idx) => {
+            if (idx === 10) return; // 跳过详情列
+            headers.push({ v: th.innerText.trim(), s: {} });
+        });
+        data.push(headers);
+
         rows.forEach(row => {
-            const cells = row.querySelectorAll("th, td");
+            if (row.style.display === "none") return;
+            const cells = row.querySelectorAll("td");
+
+            if (cells.length === 1 && cells[0].classList.contains("table-empty")) {
+                data.push([{ v: cells[0].innerText.trim(), s: {} }]);
+                return;
+            }
+
             const rowData = [];
+            cells.forEach((cell, idx) => {
+                if (idx === 10) return; // 跳过详情列
 
-            cells.forEach(cell => {
-                let value = cell.classList.contains("fault-cell") ? cell.getAttribute("title") || cell.innerText.trim() : cell.innerText.trim();
-                const link = cell.querySelector("a");
-                if(link && link.href && (value === "查看" || value === "下载")) value = link.href;
+                // 获取原始文本（去除高亮标签的影响）
+                let value = cell.innerText.trim();
 
-                // 状态列样式保持不变
-                let style = {};
-                const statusSpan = cell.querySelector(".status-label");
-                if(statusSpan){
-                    const text = statusSpan.innerText.trim();
-                    if(text.includes("待处理")) style = { fill:{ fgColor:{rgb:"FFCCCC"}}, font:{ color:{rgb:"9C0006"}, bold:true }};
-                    else if(text.includes("维修中")) style = { fill:{ fgColor:{rgb:"FFF2CC"}}, font:{ color:{rgb:"9C6500"}, bold:true }};
-                    else if(text.includes("已完成")) style = { fill:{ fgColor:{rgb:"C6EFCE"}}, font:{ color:{rgb:"006100"}, bold:true }};
+                if (cell.classList.contains("fault-cell")) {
+                    value = cell.getAttribute("title") || value;
                 }
 
-                rowData.push({v:value, s:style});
+                const link = cell.querySelector("a");
+                let cellObj = { v: value, s: {} };
+
+                if (link && (value === "查看" || value === "下载")) {
+                    const rawHref = link.getAttribute("href");
+                    if (rawHref) {
+                        cellObj.v = value;
+                        if (rawHref.startsWith('/')) {
+                            cellObj.l = { Target: window.location.origin + rawHref };
+                        } else {
+                            cellObj.l = { Target: rawHref };
+                        }
+                    }
+                }
+
+                const statusSpan = cell.querySelector(".status-label");
+                if (statusSpan) {
+                    const text = statusSpan.innerText.trim();
+                    if (text.includes("待处理")) cellObj.s = { fill:{ fgColor:{rgb:"FFCCCC"}}, font:{ color:{rgb:"9C0006"}, bold:true }};
+                    else if (text.includes("维修中")) cellObj.s = { fill:{ fgColor:{rgb:"FFF2CC"}}, font:{ color:{rgb:"9C6500"}, bold:true }};
+                    else if (text.includes("已完成")) cellObj.s = { fill:{ fgColor:{rgb:"C6EFCE"}}, font:{ color:{rgb:"006100"}, bold:true }};
+                }
+
+                rowData.push(cellObj);
             });
-            data.push(rowData);
+
+            if (rowData.length > 0) {
+                data.push(rowData);
+            }
         });
 
         const ws = XLSX.utils.aoa_to_sheet(data);
-
-        // 指定每列宽度
         ws['!cols'] = [
-            {wch: 15.84}, // SN
-            {wch: 13.15}, // 供应商
-            {wch: 20.33}, // 项目
-            {wch: 10.33}, // 报修时间
-            {wch: 30},    // 故障现象
-            {wch: 10},    // 维修状态
-            {wch: 8},     // 返厂
-            {wch: 8},     // 返厂状态
-            {wch: 10.33},    // 维修完成时间
-            {wch: 12},    // 维修主体
-            {wch: 8},     // 截图
-            {wch: 8}      // 日志
+            {wch: 18}, {wch: 10}, {wch: 22}, {wch: 12}, {wch: 45},
+            {wch: 12}, {wch: 10}, {wch: 10}, {wch: 14}, {wch: 14},
+            {wch: 8}, {wch: 8}, {wch: 8}
         ];
 
         const wb = XLSX.utils.book_new();

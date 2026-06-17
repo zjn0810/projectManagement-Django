@@ -43,322 +43,1084 @@
          主体布局
     ========================= -->
     <div class="import-grid">
-        <!-- ================= 左侧说明（完整保留） ================= -->
-        <div class="card">
-            <div class="card-title">
-                导入说明
+        <!-- ================= 左侧说明 ================= -->
+        <div class="card sidebar-card">
+            <div class="card-header">
+                <span class="header-icon">📋</span>
+                <span class="header-title">导入说明</span>
             </div>
 
-            <div class="field-help">
-
-                <span style="color:#d93025;font-weight:600;">
-                    必须包含列头：服务器SN
-                </span>
-                <br>
-
-                可识别列头：
-                服务器SN、服务器型号、供应商、
-                机柜、机位、BMC_IP、
-                GPU型号、GPU数量、GPU_SN、
-                CPU型号、内存型号、内存SN、
-                系统盘型号、系统盘SN、
-                数据盘型号、数据盘SN、
-                业务网卡型号、业务网卡SN、
-                存储网卡型号、存储网卡SN、
-                计算网卡型号、计算网卡SN、
-                备注。
-                <br><br>
-
-                <span style="color:#009dff;font-weight:600;">
-                    说明：
-                </span>
-                <br>
-
-                <span style="color:#009dff;">
-                    1、原始数据表列头必须与上述名称完全一致，否则无法识别。
-                </span>
-                <br>
-
-                <span style="color:#009dff;">
-                    2、可重复导入进行数据更新，「服务器SN」作为唯一索引。
-                </span>
-                <br>
-
-                <span style="color:#009dff;">
-                    3、所有 SN 类字段（GPU_SN、系统盘SN、数据盘SN 等），
-                    导入时会自动将中文逗号、英文逗号、中文分号、英文分号、
-                    换行符、Tab 等分隔符统一转换为空格。
-                </span>
-                <br>
-
-                <span style="color:#009dff;">
-                    4、导入结果说明：
-                    <br>
-                    ・新增：数据库中新建的服务器。
-                    <br>
-                    ・更新：已有服务器且配置发生变化。
-                    <br>
-                    ・未变化：已有服务器且配置完全一致。
-                    <br>
-                    ・跳过：服务器SN为空或无效的数据行。
-                </span>
-
-                <div class="template-download">
-                    <a class="button template-btn"
-                       href="{% url 'pm_server_config_template' %}">
-                        下载 Excel 模板
-                    </a>
+            <div class="card-body">
+                <div class="info-cards">
+                    <div class="info-chip required">
+                        <span class="chip-label">必须包含</span>
+                        <span class="chip-value">服务器SN</span>
+                    </div>
+                    <div class="info-chip">
+                        <span class="chip-label">支持格式</span>
+                        <span class="chip-value">CSV / XLS / XLSX</span>
+                    </div>
+                    <div class="info-chip">
+                        <span class="chip-label">唯一索引</span>
+                        <span class="chip-value">服务器SN</span>
+                    </div>
                 </div>
 
+                <div class="collapse-group">
+                    <!-- 在 "完整列头说明" 部分，将原来 21个字段 改为 27个字段，并添加数量字段 -->
+                <div class="collapse-item">
+    <div class="collapse-header">
+        <span class="collapse-icon">▶</span>
+        <span class="collapse-title">📝 完整列头说明</span>
+        <span class="collapse-badge">27个字段</span>  <!-- 改为27 -->
+    </div>
+    <div class="collapse-body">
+        <div class="columns-grid">
+            <span class="column-tag">服务器SN</span>
+            <span class="column-tag">服务器型号</span>
+            <span class="column-tag">供应商</span>
+            <span class="column-tag">机柜</span>
+            <span class="column-tag">机位</span>
+            <span class="column-tag">BMC_IP</span>
+            <span class="column-tag">GPU型号</span>
+            <span class="column-tag">GPU数量</span>
+            <span class="column-tag">GPU_SN</span>
+            <span class="column-tag">CPU型号</span>
+            <span class="column-tag">内存型号</span>
+            <span class="column-tag">内存数量</span>      <!-- 新增 -->
+            <span class="column-tag">内存SN</span>
+            <span class="column-tag">系统盘型号</span>
+            <span class="column-tag">系统盘数量</span>    <!-- 新增 -->
+            <span class="column-tag">系统盘SN</span>
+            <span class="column-tag">数据盘型号</span>
+            <span class="column-tag">数据盘数量</span>    <!-- 新增 -->
+            <span class="column-tag">数据盘SN</span>
+            <span class="column-tag">业务网卡型号</span>
+            <span class="column-tag">业务网卡数量</span>  <!-- 新增 -->
+            <span class="column-tag">业务网卡SN</span>
+            <span class="column-tag">存储网卡型号</span>
+            <span class="column-tag">存储网卡数量</span>  <!-- 新增 -->
+            <span class="column-tag">存储网卡SN</span>
+            <span class="column-tag">计算网卡型号</span>
+            <span class="column-tag">计算网卡数量</span>  <!-- 新增 -->
+            <span class="column-tag">计算网卡SN</span>
+            <span class="column-tag">备注</span>
+        </div>
+    </div>
+</div>
+
+                    <div class="collapse-item">
+                        <div class="collapse-header">
+                            <span class="collapse-icon">▶</span>
+                            <span class="collapse-title">📌 详细说明</span>
+                            <span class="collapse-badge">4条规则</span>
+                        </div>
+                        <div class="collapse-body">
+                            <ul class="rule-list">
+                                <li>列头必须与上述名称完全一致，否则无法识别</li>
+                                <li>可重复导入，「服务器SN」作为唯一索引进行数据更新</li>
+                                <li>SN类字段自动将分隔符（逗号、分号、换行等）转换为空格</li>
+                                <li>新增：新建服务器 | 更新：配置变化 | 未变化：配置一致 | 跳过：SN无效</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="template-area">
+                    <a class="template-link" href="{% url 'pm_server_config_template' %}">
+                        <span class="template-icon">📥</span>
+                        下载 Excel 模板
+                        <span class="template-arrow">→</span>
+                    </a>
+                </div>
             </div>
         </div>
 
         <!-- ================= 右侧操作 ================= -->
         <div class="right-col">
+            <!-- 上传卡片 -->
+            <div class="card upload-card">
+                <div class="card-header">
+                    <span class="header-icon">📁</span>
+                    <span class="header-title">上传文件</span>
+                </div>
 
-            <!-- 上传 -->
-            <div class="card">
-                <div class="card-title">上传文件</div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="importForm">
+                        {% csrf_token %}
 
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-text">点击或拖拽文件到此处上传</div>
+                            <div class="upload-hint">支持 CSV、XLS、XLSX 格式</div>
+                            <input type="file" name="file" accept=".csv,.xls,.xlsx" required id="fileInput" style="display: none;">
+                        </div>
 
-                    <input type="file" name="file" accept=".csv,.xls,.xlsx" required>
+                        <div id="fileStatus" class="file-status" style="display: none;"></div>
 
-                    <div class="btn-group">
-                        <button class="btn preview" type="submit" name="action" value="preview">
-                            变更预览
-                        </button>
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-preview" id="previewBtn" disabled>
+                                <span class="btn-icon">🔍</span>
+                                变更预览
+                            </button>
 
-                        <button class="btn danger" type="submit" name="action" value="import">
-                            确认导入
-                        </button>
-                    </div>
-                </form>
+                            <button type="submit" class="btn btn-import" name="action" value="import" id="importBtn" disabled>
+                                <span class="btn-icon">✅</span>
+                                确认导入
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
 
             <!-- 预览 -->
             {% if preview %}
-            <div class="card">
-                <div class="card-title">变更预览（未入库）</div>
+            <div class="card preview-card">
+                <div class="card-header">
+                    <span class="header-icon">📋</span>
+                    <span class="header-title">变更预览（未入库）</span>
+                    <span class="badge">{{ preview.diffs|length }} 台变更</span>
+                </div>
 
-                <div class="sub-info">
-                    共检测 {{ preview.updated }} 条变更，
-                    {{ preview.unchanged }} 条未变化
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">📊 总计</span>
+                        <span class="stat-value">{{ preview.total|default:0 }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🔄 变更</span>
+                        <span class="stat-value stat-changed">{{ preview.updated }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">✓ 未变化</span>
+                        <span class="stat-value stat-unchanged">{{ preview.unchanged }}</span>
+                    </div>
+                    {% if preview.skipped %}
+                    <div class="stat-item">
+                        <span class="stat-label">⚠️ 跳过</span>
+                        <span class="stat-value stat-skipped">{{ preview.skipped }}</span>
+                    </div>
+                    {% endif %}
                 </div>
 
                 {% if preview.diffs %}
-                    {% for group in preview.diffs %}
-                    <div class="diff-card">
-
-                        <div class="diff-sn">
-                            SN：{{ group.sn }}
-                        </div>
-
-                        <table class="diff-table">
-                            <thead>
-                                <tr>
-                                    <th>字段</th>
-                                    <th>旧值</th>
-                                    <th>新值</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for f in group.fields %}
-                                <tr>
-                                    <td>{{ f.field }}</td>
-                                    <td>{{ f.old }}</td>
-                                    <td>{{ f.new }}</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-
+                    <div class="diff-toolbar">
+                        <button type="button" class="toolbar-btn" onclick="expandAllDiffs()">
+                            <span>📂</span> 展开全部
+                        </button>
+                        <button type="button" class="toolbar-btn" onclick="collapseAllDiffs()">
+                            <span>📁</span> 收起全部
+                        </button>
                     </div>
-                    {% endfor %}
+
+                    <div class="diff-list">
+                        {% for group in preview.diffs %}
+                        <div class="diff-item" data-sn="{{ group.sn }}">
+                            <div class="diff-item-header" onclick="toggleDiffItem(this)">
+                                <div class="diff-sn">
+                                    <span class="sn-icon">🔧</span>
+                                    <span class="sn-value">{{ group.sn }}</span>
+                                    <span class="change-badge">{{ group.fields|length }} 个字段</span>
+                                </div>
+                                <span class="expand-icon">▼</span>
+                            </div>
+                            <div class="diff-item-body">
+                                <div class="diff-table-wrapper">
+                                    <table class="diff-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 28%">字段</th>
+                                                <th style="width: 36%">原值</th>
+                                                <th style="width: 36%">新值</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for f in group.fields %}
+                                            <tr>
+                                                <td class="field-name">{{ f.field }}</td>
+                                                <td class="old-value">{{ f.old|default:"<span class='empty-placeholder'>空</span>" }}</td>
+                                                <td class="new-value">{{ f.new|default:"<span class='empty-placeholder'>空</span>" }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
                 {% else %}
-                    <div class="empty">
-                        当前数据与数据库一致，无任何字段变更
+                    <div class="empty-state">
+                        <div class="empty-icon">✓</div>
+                        <div class="empty-text">当前数据与数据库一致，无任何字段变更</div>
                     </div>
                 {% endif %}
             </div>
             {% endif %}
-
         </div>
     </div>
 
     <!-- ================= 已入库 diff ================= -->
     {% if result and result.diffs %}
-    <div class="card" style="margin-top:16px;">
-        <div class="card-title">本次变更详情（已入库）</div>
-
-        {% for group in result.diffs %}
-        <div class="diff-card">
-
-            <div class="diff-sn">
-                SN：{{ group.sn }}
-            </div>
-
-            <table class="diff-table">
-                <thead>
-                    <tr>
-                        <th>字段</th>
-                        <th>旧值</th>
-                        <th>新值</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for f in group.fields %}
-                    <tr>
-                        <td>{{ f.field }}</td>
-                        <td>{{ f.old }}</td>
-                        <td>{{ f.new }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-
+    <div class="card result-card">
+        <div class="card-header">
+            <span class="header-icon">✅</span>
+            <span class="header-title">本次变更详情（已入库）</span>
+            <span class="badge success">{{ result.diffs|length }} 台已更新</span>
         </div>
-        {% endfor %}
+
+        <div class="diff-list">
+            {% for group in result.diffs %}
+            <div class="diff-item" data-sn="{{ group.sn }}">
+                <div class="diff-item-header" onclick="toggleDiffItem(this)">
+                    <div class="diff-sn">
+                        <span class="sn-icon">🔧</span>
+                        <span class="sn-value">{{ group.sn }}</span>
+                        <span class="change-badge">{{ group.fields|length }} 个字段</span>
+                    </div>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <div class="diff-item-body">
+                    <div class="diff-table-wrapper">
+                        <table class="diff-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 28%">字段</th>
+                                    <th style="width: 36%">原值</th>
+                                    <th style="width: 36%">新值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in group.fields %}
+                                <tr>
+                                    <td class="field-name">{{ f.field }}</td>
+                                    <td class="old-value">{{ f.old|default:"<span class='empty-placeholder'>空</span>" }}</td>
+                                    <td class="new-value">{{ f.new|default:"<span class='empty-placeholder'>空</span>" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
     </div>
     {% endif %}
 
 </section>
 
 <style>
-
-.import-layout{
-    max-width:1400px;
-    margin:0 auto;
-    padding:16px;
+/* 基础变量 - 完整定义所有颜色 */
+:root {
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --border-radius: 12px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
-/* 两列 */
-.import-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:16px;
+.import-layout {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
 }
 
-/* 卡片 */
-.card{
-    background:#fff;
-    border:1px solid #e5e7eb;
-    border-radius:10px;
-    overflow:hidden;
-    margin-bottom:12px;
+/* 两列布局 */
+.import-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
 }
 
-.card-title{
-    padding:10px 14px;
-    font-weight:600;
-    background:#fafafa;
-    border-bottom:1px solid #eee;
+/* 卡片通用样式 */
+.card {
+    background: #fff;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+    transition: box-shadow 0.2s;
 }
 
-.field-help{
-    padding:12px 14px;
-    line-height:1.6;
-    font-size:13px;
+.card:hover {
+    box-shadow: var(--shadow-md);
 }
 
-/* 按钮 */
-.btn-group{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    margin-top:12px;
+.card-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--gray-50) 0%, #fff 100%);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
 }
 
-.btn{
-    padding:8px 12px;
-    border-radius:6px;
-    border:1px solid transparent;
-    cursor:pointer;
+.header-icon {
+    font-size: 18px;
 }
 
-.btn.preview{
-    background:#eef6ff;
-    color:#1d4ed8;
-    border-color:#cfe3ff;
+.header-title {
+    font-size: 15px;
+    color: var(--gray-800);
+    flex: 1;
 }
 
-.btn.danger{
-    background:#dc2626;
-    color:#fff;
-    border-color:#b91c1c;
+.card-body {
+    padding: 20px;
 }
 
-/* diff */
-.diff-card{
-    padding:12px 14px;
-    border-top:1px solid #f0f0f0;
+/* 左侧边栏样式 */
+.sidebar-card .card-body {
+    padding: 16px;
 }
 
-.diff-sn{
-    font-weight:600;
-    margin-bottom:8px;
+.info-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
 }
 
-.diff-table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:12px;
+.info-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--gray-50);
+    border-radius: 8px;
+    font-size: 13px;
 }
 
-.diff-table th,
-.diff-table td{
-    border:1px solid #eee;
-    padding:6px;
-    text-align:left;
+.info-chip.required {
+    background: #fef2f2;
+    border-left: 3px solid var(--danger);
 }
 
-/* empty */
-.empty{
-    padding:12px;
-    color:#166534;
-    background:#ecfdf5;
-    border:1px solid #bbf7d0;
+.chip-label {
+    color: var(--gray-600);
+    font-weight: 500;
+}
+
+.chip-value {
+    color: var(--gray-800);
+    font-weight: 600;
+}
+
+.info-chip.required .chip-value {
+    color: var(--danger);
+}
+
+/* 折叠组件 */
+.collapse-group {
+    margin-bottom: 16px;
+}
+
+.collapse-item {
+    margin-bottom: 8px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.collapse-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--gray-50);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+}
+
+.collapse-header:hover {
+    background: var(--gray-100);
+}
+
+.collapse-icon {
+    font-size: 10px;
+    color: var(--gray-600);
+    transition: transform 0.2s;
+}
+
+.collapse-item.open .collapse-icon {
+    transform: rotate(90deg);
+}
+
+.collapse-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-700);
+    flex: 1;
+}
+
+.collapse-badge {
+    font-size: 11px;
+    background: var(--gray-200);
+    padding: 2px 8px;
+    border-radius: 12px;
+    color: var(--gray-600);
+}
+
+.collapse-body {
+    display: none;
+    padding: 12px;
+    background: #fff;
+    border-top: 1px solid var(--gray-200);
+}
+
+.collapse-item.open .collapse-body {
+    display: block;
+}
+
+.columns-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.column-tag {
+    background: #eff6ff;
+    color: var(--primary-dark);
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.rule-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 12px;
+    color: var(--gray-600);
+    line-height: 1.6;
+}
+
+.rule-list li {
+    margin-bottom: 6px;
+}
+
+.template-area {
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--gray-200);
+}
+
+.template-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white !important;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.template-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.template-arrow {
+    transition: transform 0.2s;
+}
+
+.template-link:hover .template-arrow {
+    transform: translateX(3px);
+}
+
+/* 上传区域 */
+.upload-area {
+    border: 2px dashed var(--gray-300);
+    border-radius: 12px;
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--gray-50);
+}
+
+.upload-area:hover {
+    border-color: var(--primary);
+    background: #eff6ff;
+}
+
+.upload-area.drag-over {
+    border-color: var(--primary);
+    background: #eff6ff;
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.upload-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+}
+
+.upload-hint {
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+.file-status {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #f0fdf4;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #166534;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.btn-preview {
+    background: #eff6ff;
+    color: var(--primary-dark);
+    border: 1px solid #bfdbfe;
+}
+
+.btn-preview:hover:not(:disabled) {
+    background: #dbeafe;
+    transform: translateY(-1px);
+}
+
+.btn-import {
+    background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+    color: white;
+}
+
+.btn-import:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* 统计栏 */
+.stats-bar {
+    display: flex;
+    gap: 20px;
+    padding: 14px 20px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.stat-label {
+    color: var(--gray-500);
+}
+
+.stat-value {
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--gray-800);
+}
+
+.stat-changed {
+    color: var(--danger);
+}
+
+.stat-unchanged {
+    color: var(--success);
+}
+
+.stat-skipped {
+    color: var(--warning);
+}
+
+.badge {
+    background: var(--primary);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.badge.success {
+    background: var(--success);
+}
+
+/* Diff 工具栏 */
+.diff-toolbar {
+    padding: 12px 20px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    gap: 10px;
+}
+
+.toolbar-btn {
+    background: white;
+    border: 1px solid var(--gray-300);
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.toolbar-btn:hover {
+    background: var(--gray-100);
+    border-color: var(--gray-400);
+}
+
+/* Diff 列表 */
+.diff-list {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.diff-item {
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.diff-item:last-child {
+    border-bottom: none;
+}
+
+.diff-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.diff-item-header:hover {
+    background: var(--gray-50);
+}
+
+.diff-sn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sn-icon {
+    font-size: 14px;
+}
+
+.sn-value {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--gray-800);
+    font-family: monospace;
+}
+
+.change-badge {
+    background: var(--gray-100);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    color: var(--gray-600);
+}
+
+.expand-icon {
+    font-size: 12px;
+    color: var(--gray-400);
+    transition: transform 0.2s;
+}
+
+.diff-item.open .expand-icon {
+    transform: rotate(180deg);
+}
+
+.diff-item-body {
+    display: none;
+    padding: 0 20px 16px 20px;
+}
+
+.diff-item.open .diff-item-body {
+    display: block;
+}
+
+.diff-table-wrapper {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--gray-200);
+}
+
+.diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.diff-table th {
+    background: var(--gray-50);
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--gray-600);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.diff-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    vertical-align: top;
+    word-break: break-word;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.diff-table tr:last-child td {
+    border-bottom: none;
+}
+
+.field-name {
+    font-weight: 600;
+    color: var(--gray-700);
+    background: #fefce8;
+    font-family: monospace;
+}
+
+.old-value {
+    background: #fef2f2;
+    color: #991b1b;
+    font-family: monospace;
+}
+
+.new-value {
+    background: #f0fdf4;
+    color: #166534;
+    font-family: monospace;
+}
+
+.empty-placeholder {
+    color: var(--gray-400);
+    font-style: italic;
+}
+
+/* 空状态 */
+.empty-state {
+    text-align: center;
+    padding: 48px 20px;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.empty-text {
+    font-size: 14px;
+    color: var(--gray-500);
+}
+
+/* 提示框 */
+.notice {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.notice.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+}
+
+.notice.success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #16a34a;
+}
+
+/* 滚动条美化 */
+.diff-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.diff-list::-webkit-scrollbar-track {
+    background: var(--gray-100);
+}
+
+.diff-list::-webkit-scrollbar-thumb {
+    background: var(--gray-300);
+    border-radius: 3px;
+}
+
+.diff-list::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-400);
 }
 
 /* 响应式 */
-@media (max-width:1100px){
-    .import-grid{
-        grid-template-columns:1fr;
+@media (max-width: 1200px) {
+    .import-grid {
+        grid-template-columns: 1fr;
     }
 }
-/* 导入说明 */
-.field-help{
-    padding:14px 16px;
-    font-size:13px;
-    line-height:1.8;
-}
 
-/* 模板下载按钮 */
-.template-download{
-    margin-top:18px;
-    padding-top:14px;
-    border-top:1px dashed #e5e7eb;
+@media (max-width: 768px) {
+    .import-layout {
+        padding: 12px;
+    }
 
-    display:flex;
-    justify-content:flex-end;
-}
+    .stats-bar {
+        gap: 12px;
+    }
 
-.template-btn{
-    background:#eef6ff;
-    color:#2563eb !important;
-    border:1px solid #bfdbfe !important;
-    border-radius:6px;
-    padding:8px 16px;
-    text-decoration:none;
-    transition:all .2s;
-}
+    .stat-value {
+        font-size: 16px;
+    }
 
-.template-btn:hover{
-    background:#dbeafe;
-    border-color:#93c5fd !important;
-    transform:translateY(-1px);
+    .action-buttons {
+        flex-direction: column;
+    }
 }
 </style>
 
+<script>
+// 存储上传的文件对象和文件名
+let uploadedFile = null;
+let uploadedFileName = '';
+
+// 获取 DOM 元素
+const fileInput = document.getElementById('fileInput');
+const previewBtn = document.getElementById('previewBtn');
+const importBtn = document.getElementById('importBtn');
+const fileStatus = document.getElementById('fileStatus');
+const importForm = document.getElementById('importForm');
+const uploadArea = document.getElementById('uploadArea');
+
+// 点击上传区域触发文件选择
+if (uploadArea) {
+    uploadArea.addEventListener('click', function() {
+        fileInput.click();
+    });
+
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('drag-over');
+    });
+
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('drag-over');
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('drag-over');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+}
+
+function handleFileSelect(file) {
+    uploadedFile = file;
+    uploadedFileName = file.name;
+    fileStatus.innerHTML = `✅ 已选择：${uploadedFileName} (${(uploadedFile.size / 1024).toFixed(2)} KB)`;
+    fileStatus.style.display = 'flex';
+    importBtn.disabled = false;
+    previewBtn.disabled = false;
+}
+
+fileInput.addEventListener('change', function(e) {
+    if (this.files && this.files[0]) {
+        handleFileSelect(this.files[0]);
+    } else {
+        uploadedFile = null;
+        uploadedFileName = '';
+        fileStatus.style.display = 'none';
+        importBtn.disabled = true;
+        previewBtn.disabled = true;
+    }
+});
+
+previewBtn.addEventListener('click', async function() {
+    if (!uploadedFile) {
+        alert('请先选择文件');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', uploadedFile);
+    formData.append('action', 'preview');
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+    previewBtn.disabled = true;
+    previewBtn.innerHTML = '<span class="btn-icon">⏳</span> 预览中...';
+
+    try {
+        const response = await fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        });
+
+        const html = await response.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+
+        const newNotice = doc.querySelector('.notice');
+        const oldNotice = document.querySelector('.notice');
+        if (newNotice) {
+            if (oldNotice) {
+                oldNotice.outerHTML = newNotice.outerHTML;
+            } else {
+                const layout = document.querySelector('.import-layout');
+                if (layout && layout.firstChild) {
+                    layout.insertBefore(newNotice, layout.firstChild);
+                }
+            }
+        } else if (oldNotice) {
+            oldNotice.remove();
+        }
+
+        const newPreviewCard = doc.querySelector('.right-col .preview-card');
+        const oldPreviewContainer = document.querySelector('.right-col');
+
+        if (newPreviewCard && oldPreviewContainer) {
+            const oldPreviewCard = oldPreviewContainer.querySelector('.preview-card');
+            if (oldPreviewCard) {
+                oldPreviewCard.remove();
+            }
+            oldPreviewContainer.appendChild(newPreviewCard);
+        }
+
+        if (uploadedFile) {
+            fileStatus.innerHTML = `✅ 已选择：${uploadedFileName} (${(uploadedFile.size / 1024).toFixed(2)} KB)`;
+            fileStatus.style.display = 'flex';
+            importBtn.disabled = false;
+        }
+
+    } catch (error) {
+        console.error('预览失败:', error);
+        alert('预览失败，请重试');
+    } finally {
+        previewBtn.disabled = false;
+        previewBtn.innerHTML = '<span class="btn-icon">🔍</span> 变更预览';
+    }
+});
+
+importForm.addEventListener('submit', function(e) {
+    if (!uploadedFile) {
+        e.preventDefault();
+        alert('请先选择文件');
+        return;
+    }
+
+    if (fileInput.files.length === 0) {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(uploadedFile);
+        fileInput.files = dataTransfer.files;
+    }
+});
+
+// 左侧折叠功能
+function initCollapseEvents() {
+    const collapseHeaders = document.querySelectorAll('.collapse-header');
+    collapseHeaders.forEach(header => {
+        header.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const item = this.closest('.collapse-item');
+            if (item) {
+                item.classList.toggle('open');
+            }
+        });
+    });
+}
+
+// Diff 折叠功能
+window.toggleDiffItem = function(header) {
+    const item = header.closest('.diff-item');
+    if (item) {
+        item.classList.toggle('open');
+    }
+};
+
+window.expandAllDiffs = function() {
+    document.querySelectorAll('.diff-item').forEach(item => {
+        item.classList.add('open');
+    });
+};
+
+window.collapseAllDiffs = function() {
+    document.querySelectorAll('.diff-item').forEach(item => {
+        item.classList.remove('open');
+    });
+};
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', function() {
+    initCollapseEvents();
+
+    setTimeout(function() {
+        document.querySelectorAll('.diff-item').forEach(item => {
+            item.classList.add('open');
+        });
+    }, 100);
+});
+</script>
 {% endblock %}

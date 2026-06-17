@@ -3,134 +3,571 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>项目交付管理平台</title>
     <link rel="stylesheet" href="{% static 'projectManage/css/project_manage.css' %}">
+    <style>
+        /* ===================================================
+           🎨 全局样式重置
+        =================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===================================================
+           🔥 终极隐藏滚动条 - 跨平台统一
+        =================================================== */
+        html, body {
+            overflow-x: hidden;
+            overflow-y: auto;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 0 !important;
+            height: 0 !important;
+            display: none !important;
+            background: transparent !important;
+            -webkit-appearance: none !important;
+        }
+
+        body {
+            display: flex;
+            background: #f0f2f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* ===================================================
+           📁 侧边栏 - 优化对齐
+        =================================================== */
+        .sidebar {
+            width: 240px;
+            background: #1e293b;
+            color: #e2e8f0;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex-shrink: 0;
+            z-index: 100;
+            box-shadow: 2px 0 12px rgba(0, 0, 0, 0.1);
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 0 !important;
+            height: 0 !important;
+            display: none !important;
+            background: transparent !important;
+            -webkit-appearance: none !important;
+        }
+
+        /* 品牌区域 - 修复悬停文字消失问题 */
+        /* 品牌区域 - 减少底部间距 */
+        .brand {
+            font-size: 16px;
+            font-weight: 700;
+            padding: 16px 20px 8px 20px;
+            display: block;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: opacity 0.2s ease;
+            cursor: pointer;
+        }
+
+        .brand:hover {
+            opacity: 0.85;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* 导航菜单 - 减少顶部间距 */
+        .menu {
+            flex: 1;
+            padding: 8px 0 20px 0;
+        }
+
+        .menu-group {
+            margin-bottom: 8px;
+        }
+
+        /* 父标题 - 与子菜单左对齐 */
+        .menu-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            padding: 10px 20px 6px 20px;
+            position: relative;
+            cursor: default;
+            text-transform: uppercase;
+            background: transparent;
+        }
+
+        /* 子菜单项 - 完美左对齐 */
+        .submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .submenu a {
+            padding: 8px 20px 8px 48px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+            display: block;
+            line-height: 1.4;
+        }
+
+        /* 左侧圆点指示器 */
+        .submenu a::before {
+            content: "";
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 4px;
+            background-color: #475569;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        /* 激活状态的左侧竖线 */
+        .submenu a.active::before {
+            background-color: #38bdf8;
+            width: 3px;
+            height: 20px;
+            border-radius: 2px;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .submenu a:hover {
+            color: #ffffff;
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .submenu a:hover::before {
+            background-color: #38bdf8;
+            width: 3px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .submenu a.active {
+            color: #ffffff;
+            background: rgba(56, 189, 248, 0.12);
+            font-weight: 600;
+        }
+
+        /* 用户底部区域 - 与菜单对齐 */
+        .sidebar-user-footer {
+            padding: 14px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #1e293b;
+            margin-top: auto;
+        }
+
+        .sidebar-username {
+            font-weight: 500;
+            color: #e2e8f0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            font-size: 13px;
+        }
+
+        /* 退出按钮 - 无背景色 */
+        .sidebar-logout-link {
+            color: #f87171;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 4px 0;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            font-weight: 500;
+            background: transparent !important;
+        }
+
+        .sidebar-logout-link:hover {
+            color: #fecaca;
+            transform: translateY(-1px);
+            background: transparent !important;
+        }
+
+        /* ===================================================
+           🖥️ 主内容区域 - 与侧边栏完美对齐
+        =================================================== */
+        .content {
+            flex: 1;
+            min-width: 0;
+            background: #f8fafc;
+            min-height: 100vh;
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            overflow-x: auto;
+            overflow-y: auto;
+            position: relative;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+            padding: 20px 24px;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 0 !important;
+            height: 0 !important;
+            display: none !important;
+            background: transparent !important;
+            -webkit-appearance: none !important;
+        }
+
+        /* 内容区域内部容器 - 确保所有内容正确对齐 */
+        .content > * {
+            max-width: 100%;
+        }
+
+        /* ===================================================
+           📱 响应式适配
+        =================================================== */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 220px;
+            }
+            .content {
+                margin-left: 220px;
+                width: calc(100% - 220px);
+                padding: 16px 20px;
+            }
+            .brand {
+                font-size: 14px;
+                padding: 14px 16px 10px 16px;
+            }
+            .menu-title {
+                font-size: 11px;
+                padding: 8px 16px 5px 16px;
+            }
+            .submenu a {
+                padding: 7px 16px 7px 42px;
+                font-size: 12px;
+            }
+            .submenu a::before,
+            .submenu a.active::before {
+                left: 18px;
+            }
+            .sidebar-user-footer {
+                padding: 12px 16px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 200px;
+            }
+            .content {
+                margin-left: 200px;
+                width: calc(100% - 200px);
+                padding: 14px 16px;
+            }
+            .brand {
+                font-size: 13px;
+                padding: 12px 14px 8px 14px;
+            }
+            .menu-title {
+                font-size: 10px;
+                padding: 7px 14px 4px 14px;
+            }
+            .submenu a {
+                padding: 6px 14px 6px 38px;
+                font-size: 11px;
+            }
+            .submenu a::before,
+            .submenu a.active::before {
+                left: 16px;
+            }
+            .sidebar-user-footer {
+                padding: 10px 14px;
+            }
+            .sidebar-username {
+                font-size: 11px;
+            }
+            .sidebar-logout-link {
+                font-size: 11px;
+            }
+        }
+
+        /* 移动端 */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+                box-shadow: none;
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+                box-shadow: 2px 0 20px rgba(0, 0, 0, 0.3);
+            }
+
+            .content {
+                margin-left: 0;
+                width: 100%;
+                padding: 60px 16px 20px 16px;
+            }
+
+            .mobile-menu-toggle {
+                display: flex !important;
+                position: fixed;
+                top: 16px;
+                left: 16px;
+                z-index: 102;
+                background: #1e293b;
+                color: white;
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: 22px;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+                transition: all 0.2s;
+            }
+
+            .mobile-menu-toggle:hover {
+                background: #334155;
+                transform: scale(1.02);
+            }
+
+            .brand {
+                font-size: 15px;
+                padding: 16px 20px 12px 20px;
+            }
+            .brand:hover {
+                opacity: 0.85;
+            }
+            .menu-title {
+                font-size: 12px;
+                padding: 10px 20px 6px 20px;
+            }
+            .submenu a {
+                padding: 9px 20px 9px 48px;
+                font-size: 13px;
+            }
+            .submenu a::before,
+            .submenu a.active::before {
+                left: 22px;
+            }
+            .sidebar-user-footer {
+                padding: 14px 20px;
+            }
+            .sidebar-username {
+                font-size: 13px;
+            }
+            .sidebar-logout-link {
+                font-size: 13px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-menu-toggle {
+                display: none !important;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
 </head>
 
 <body>
 
-<aside class="sidebar">
+<div class="mobile-menu-toggle" id="mobileMenuToggle">
+    ☰
+</div>
 
-    <!-- BRAND -->
+<aside class="sidebar" id="sidebar">
     <a class="brand" href="{% url 'pm_project_list' %}">
         项目交付管理平台
     </a>
 
-    <!-- NAV -->
     <nav class="menu">
-
         <div class="menu-group">
-
-            <!-- 项目 -->
             <div class="menu-title">项目信息管理</div>
             <div class="submenu">
                 <a href="{% url 'pm_project_list' %}"
                    class="{% if request.resolver_match.url_name == 'pm_project_list' %}active{% endif %}">
                     项目列表
                 </a>
-
                 <a href="{% url 'pm_project_add' %}"
                    class="{% if request.resolver_match.url_name == 'pm_project_add' %}active{% endif %}">
                     新增项目
                 </a>
             </div>
 
-            <!-- 维修 -->
-            <div class="menu-title">维修管理</div>
+            <div class="menu-title">服务器维修管理</div>
             <div class="submenu">
                 <a href="{% url 'pm_repair_quick_add' %}"
                    class="{% if request.resolver_match.url_name == 'pm_repair_quick_add' %}active{% endif %}">
-                    快速报障
+                    快速报修
                 </a>
-
                 <a href="{% url 'repair_search_by_date' %}"
                    class="{% if request.resolver_match.url_name == 'repair_search_by_date' %}active{% endif %}">
-                    报障统计
+                    报修统计
+                </a>
+                <a href="{% url 'server_repair_timeline' %}"
+                   class="{% if request.resolver_match.url_name == 'server_repair_timeline' %}active{% endif %}">
+                    单机维修查询
                 </a>
             </div>
-
-            <!-- 统计 -->
+            <div class="menu-title">资产管理</div>
+            <div class="submenu">
+                <a href="{% url 'pm_asset_list' %}"
+                   class="{% if request.resolver_match.url_name == 'pm_asset_list' %}active{% endif %}">
+                    服务器配置管理
+                </a>
+                <a href="{% url 'sn_reverse_lookup' %}"
+                   class="{% if request.resolver_match.url_name == 'sn_reverse_lookup' %}active{% endif %}">
+                    部件SN归属查询
+                </a>
+            </div>
             <div class="menu-title">数据统计</div>
             <div class="submenu">
                 <a href="{% url 'ops_dashboard' %}"
                    class="{% if request.resolver_match.url_name == 'ops_dashboard' %}active{% endif %}">
                     项目故障率
                 </a>
-
                 <a href="{% url 'server_repair_stats' %}"
                    class="{% if request.resolver_match.url_name == 'server_repair_stats' %}active{% endif %}">
                     单机故障排名
                 </a>
-
-                <a href="{% url 'server_repair_timeline' %}"
-                   class="{% if request.resolver_match.url_name == 'server_repair_timeline' %}active{% endif %}">
-                    维修记录查询
-                </a>
-
                 <a href="{% url 'repair_monthly_chart' %}"
                    class="{% if request.resolver_match.url_name == 'repair_monthly_chart' %}active{% endif %}">
                     月度报修数据
                 </a>
             </div>
-
-            <!-- 用户管理 -->
             <div class="menu-title">用户管理</div>
             <div class="submenu">
                 {% if user.username == "zhangjiannan" %}
-                <a href="{% url 'admin:index' %}">
-                    用户管理
-                </a>
+                    <a href="{% url 'admin:index' %}" target="_blank">用户管理</a>
+                    <a href="{% url 'admin:auth_user_changelist' %}" target="_blank">权限管理</a>
                 {% else %}
-                <a href="{% url 'no_permission' %}">
-                    用户管理
-                </a>
-                {% endif %}
-                {% if user.username == "zhangjiannan" %}
-                <a href="{% url 'admin:auth_user_changelist' %}">
-                    权限管理
-                </a>
-                {% else %}
-                <a href="{% url 'no_permission' %}">
-                    权限管理
-                </a>
+                    <a href="{% url 'no_permission' %}">用户管理</a>
+                    <a href="{% url 'no_permission' %}">权限管理</a>
                 {% endif %}
             </div>
-
         </div>
-
     </nav>
 
-    <!-- FOOTER -->
     {% if user.is_authenticated %}
     <div class="sidebar-user-footer">
-
-        <span class="sidebar-username">
-            {{ user.get_username }}
+        <span class="sidebar-username" title="{{ user.get_username }}">
+            👤 {{ user.get_username }}
         </span>
-
         <a href="#"
            class="sidebar-logout-link"
            onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
             退出
         </a>
-
-
         <form id="logout-form"
               action="{% url 'logout' %}"
               method="post"
               style="display:none;">
             {% csrf_token %}
         </form>
-
     </div>
     {% endif %}
-
 </aside>
 
-<!-- MAIN CONTENT -->
 <main class="content">
     {% block content %}{% endblock %}
 </main>
+
+<script>
+    (function() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('mobileMenuToggle');
+
+        function closeSidebar() {
+            if (sidebar && window.innerWidth <= 768) {
+                sidebar.classList.remove('mobile-open');
+            }
+        }
+
+        function checkMobile() {
+            if (!sidebar) return;
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('mobile-open');
+                if (toggleBtn) toggleBtn.style.display = 'flex';
+            } else {
+                sidebar.classList.remove('mobile-open');
+                if (toggleBtn) toggleBtn.style.display = 'none';
+            }
+        }
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (sidebar) {
+                    sidebar.classList.toggle('mobile-open');
+                }
+            });
+        }
+
+        const content = document.querySelector('.content');
+        if (content) {
+            content.addEventListener('click', closeSidebar);
+        }
+
+        window.addEventListener('resize', checkMobile);
+        checkMobile();
+    })();
+</script>
 
 </body>
 </html>

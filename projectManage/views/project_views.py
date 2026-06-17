@@ -8,6 +8,7 @@ from projectManage.models import Project
 # =========================
 # 列表：不做任何权限过滤
 # =========================
+@login_required
 def project_list(request):
     projects = Project.objects.filter(is_deleted=False).order_by("-id")
 

@@ -1,49 +1,639 @@
 {% extends "projectManage_v2/base.html" %}
 {% load static %}
-{% block content %}
-    <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
 
-<div class="page-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+{% block content %}
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<style>
+/* ===================================================
+   📦 核心 1: 模块化画布与网格
+   =================================================== */
+.form-panel {
+    background: #f8fafc;
+    padding: 1.5rem;
+    border-radius: 8px;
+    max-width: 100%;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 640px) {
+    .form-panel {
+        padding: 1rem;
+    }
+}
+
+.notice-error {
+    background: #fef2f2;
+    color: #991b1b;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 4px solid #f87171;
+    font-size: 13px;
+}
+
+.form-section-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+
+@media (max-width: 640px) {
+    .form-section-card {
+        padding: 0.8rem;
+    }
+}
+
+.section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 1rem 0;
+    padding-left: 8px;
+    border-left: 3px solid #1e88e5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem 1.2rem;
+}
+
+/* ===================================================
+   🛠️ 核心 2: 字段网格控制与像素级高度对齐
+   =================================================== */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+/* 强制独占一整行（3列全宽） */
+.form-group.full-width {
+    grid-column: span 3 !important;
+}
+
+/* 标签规格 */
+.form-group label {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+}
+.required-star { color: #dc2626; margin-left: 3px; }
+
+/* 统一所有单行常规框的高度与表现 */
+.form-group input:not([type="file"]):not([type="checkbox"]),
+.form-group select {
+    height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 8px !important;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background-color: #fff;
+    color: #1e293b;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+    transition: all 0.15s;
+    line-height: 30px;
+}
+
+/* 时间输入框移动端优化 - 解决显示不全问题 */
+input[type="datetime-local"] {
+    height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 8px !important;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+/* 移动端时间选择器优化 */
+@media (max-width: 768px) {
+    input[type="datetime-local"] {
+        font-size: 12px;
+        padding: 0 6px !important;
+    }
+}
+
+.form-group textarea {
+    height: 48px;
+    min-height: 48px;
+    padding: 6px 8px;
+    font-size: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    outline: none;
+    resize: vertical;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.form-group input:not([type="file"]):focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #1e88e5;
+    box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.1);
+}
+
+/* ===================================================
+   📎 核心 3: 物流伸缩舱完美平行对齐
+   =================================================== */
+.factory-checkbox-wrapper input[type="checkbox"] { display: none; }
+.custom-toggle-group { display: flex; gap: 6px; width: 100%; }
+
+.toggle-card {
+    flex: 1;
+    height: 32px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #64748b;
+    background: #fff;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+}
+.toggle-card.state-unshipped.active { background: #f1f5f9; border-color: #94a3b8; color: #334155; font-weight: 600; }
+.toggle-card.state-shipped.active { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; font-weight: 600; }
+
+/* 返厂物流特区面板 */
+.factory-dynamic-panel-card {
+    background: #f8fafc;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    max-height: 0;
+    margin-bottom: 0;
+    padding: 0 1rem;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.25s ease-out, padding 0.25s ease-out, margin 0.25s ease-out, opacity 0.2s;
+}
+.factory-dynamic-panel-card.expanded {
+    max-height: 200px;  /* 增加高度容纳小屏换行 */
+    margin-bottom: 1rem;
+    padding: 1rem;
+    opacity: 1;
+    border-color: #cbd5e1;
+}
+
+/* 内部二级时间伸缩 */
+.sub-time-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: all 0.2s ease-out;
+}
+.sub-time-group.expanded {
+    max-height: 80px;
+    opacity: 1;
+}
+
+/* 时间组内标签和输入框适配 */
+.sub-time-group label {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+}
+.sub-time-group input {
+    width: 100%;
+}
+
+/* 文件上传组件 */
+.form-group input[type="file"] { font-size: 12px; background: #fafafa; border: 1px dashed #cbd5e1; padding: 4px; border-radius: 4px; }
+.form-group input[type="file"]::file-selector-button { border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 3px; background-color: #fff; font-size: 12px; }
+
+.field-error-text { color: #dc2626; font-size: 11px; }
+
+/* ===================================================
+   ✨ 核心 4: 提交按钮区
+   =================================================== */
+.form-actions {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+}
+.btn-submit {
+    height: 36px; padding: 0 32px; font-size: 13px; font-weight: 600;
+    color: #fff; background: #1e88e5; border: none; border-radius: 4px; cursor: pointer;
+}
+.btn-submit:hover { background: #1565c0; }
+
+/* ===================================================
+   📱 响应式断点优化
+   =================================================== */
+@media (max-width: 1024px) {
+    .section-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .form-group.full-width {
+        grid-column: span 2 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .section-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+    .form-group.full-width {
+        grid-column: span 1 !important;
+    }
+
+    /* 返厂物流特区小屏优化 */
+    .factory-dynamic-panel-card.expanded {
+        max-height: 280px;
+    }
+
+    .section-grid .form-group {
+        margin-bottom: 0;
+    }
+
+    /* 返厂物流特区内网格在小屏改为单列 */
+    #factoryLogisticsPanel .section-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    /* 时间选择组在小屏下正常显示 */
+    .sub-time-group.expanded {
+        max-height: 100px;
+    }
+
+    .sub-time-group input {
+        height: 36px !important;  /* 移动端稍大，方便触摸 */
+        font-size: 14px;
+    }
+
+    /* 切换按钮组 */
+    .custom-toggle-group {
+        flex-direction: row;
+    }
+
+    .toggle-card {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .page-head .button {
+        align-self: flex-start;
+    }
+
+    /* 时间输入框完全显示 */
+    input[type="datetime-local"] {
+        font-size: 12px;
+        min-width: auto;
+    }
+
+    /* 确保返厂面板内容不溢出 */
+    .factory-dynamic-panel-card.expanded {
+        max-height: 320px;
+        padding: 0.8rem;
+    }
+
+    .sub-time-group.expanded {
+        max-height: 110px;
+    }
+
+    .sub-time-group label {
+        font-size: 11px;
+    }
+
+    .sub-time-group input {
+        height: 38px !important;
+        font-size: 13px;
+    }
+
+    .toggle-card {
+        font-size: 10px;
+        height: 36px;
+    }
+
+    .form-group label {
+        white-space: normal;
+        word-break: keep-all;
+    }
+}
+
+/* 附件布局优化 */
+.file-upload-container {
+    grid-column: span 3;
+    display: flex;
+    gap: 20px;
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px dashed #cbd5e1;
+}
+.file-upload-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+@media (max-width: 768px) {
+    .file-upload-container {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+/* 返回按钮样式 */
+.button {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #475569;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+.button:hover {
+    background: #cbd5e1;
+    color: #1e293b;
+}
+</style>
+
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:10px;">
     <div>
         <h1 style="margin:0; font-size:1.8rem;">{{ title }}</h1>
         <p style="margin:0.3rem 0 0 0; color:#666;">{{ project.name }}</p>
     </div>
     <a class="button" href="javascript:if(document.referrer){history.back()}else{window.location.href='{% url 'pm_repair_list' project.id %}'}">
-        返回上一页
+        ← 返回上一页
     </a>
 </div>
 
-<section class="panel narrow" style="background:#fff; padding:2rem; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+<form method="post" enctype="multipart/form-data" id="repairForm" class="form-panel">
+    {% csrf_token %}
+
     {% if error %}
-    <div class="notice error" style="background:#ffe6e6; color:#c00; padding:0.8rem 1rem; border-radius:4px; margin-bottom:1rem;">
-        {{ error }}
-    </div>
+    <div class="notice-error">⚠️ {{ error }}</div>
     {% endif %}
 
-    <form method="post" enctype="multipart/form-data" class="form-grid" style="display:grid; grid-template-columns:1fr; gap:1rem;">
-        {% csrf_token %}
-        <label style="display:flex; flex-direction:column; font-weight:500; color:#333;">
-            服务器
-            <select name="server_id" {% if record %}disabled{% endif %} required
-                    style="margin-top:0.4rem; padding:0.5rem; border:1px solid #ccc; border-radius:4px; font-size:1rem;">
-                {% for server in servers %}
-                <option value="{{ server.id }}" {% if selected_server.id == server.id %}selected{% endif %}>
-                    {{ server.sn }}{% if server.supplier %} / {{ server.supplier }}{% endif %}
-                </option>
-                {% endfor %}
-            </select>
-        </label>
+    <div class="form-section-card">
+        <h3 class="section-title">基本信息与当前状态</h3>
+        <div class="section-grid">
+            <div class="form-group">
+                <label>服务器资产 {% if not record %}<span class="required-star">*</span>{% endif %}</label>
+                <select name="server_id" {% if record %}disabled{% endif %} required>
+                    {% for server in servers %}
+                    <option value="{{ server.id }}" {% if selected_server.id == server.id %}selected{% endif %}>
+                        {{ server.sn }}{% if server.supplier %} / {{ server.supplier }}{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group"><label>{{ form.report_time.label }}<span class="required-star">*</span></label>{{ form.report_time }}</div>
+            <div class="form-group"><label>{{ form.is_completed.label }}<span class="required-star">*</span></label>{{ form.is_completed }}</div>
+            <div class="form-group"><label>{{ form.repair_finish_time.label }}</label>{{ form.repair_finish_time }}</div>
+            <div class="form-group"><label>{{ form.is_return_factory.label }}<span class="required-star">*</span></label>{{ form.is_return_factory }}</div>
+        </div>
+    </div>
 
-        <div style="margin-top:0.5rem;">
-            {{ form.as_div }}
+    <div class="factory-dynamic-panel-card" id="factoryLogisticsPanel">
+        <h3 class="section-title" style="border-left-color: #f59e0b;">返厂物流特区</h3>
+        <div class="section-grid">
+            <div class="form-group factory-checkbox-wrapper">
+                <label>当前返厂物流进度</label>
+                {{ form.return_status }}
+                <div class="custom-toggle-group">
+                    <div class="toggle-card state-unshipped" id="btn-unshipped">📦 未寄出</div>
+                    <div class="toggle-card state-shipped" id="btn-shipped">🚚 已寄出</div>
+                </div>
+            </div>
+            <div class="sub-time-group" id="boxFactoryTime">
+                <label>{{ form.return_factory_time.label }}</label>
+                {{ form.return_factory_time }}
+            </div>
+            <div class="sub-time-group" id="boxReturnTime">
+                <label>{{ form.return_time.label }}</label>
+                {{ form.return_time }}
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section-card">
+        <h3 class="section-title" style="border-left-color: #10b981;">故障现象与成因分析</h3>
+        <div class="section-grid">
+            <div class="form-group full-width"><label>{{ form.fault_description.label }}</label>{{ form.fault_description }}</div>
+            <div class="form-group full-width"><label>{{ form.fault_reason.label }}</label>{{ form.fault_reason }}</div>
+        </div>
+    </div>
+
+    <div class="form-section-card">
+        <h3 class="section-title" style="border-left-color: #8b5cf6;">业务闭环与附件归档</h3>
+        <div class="section-grid">
+            <div class="form-group full-width"><label>{{ form.repair_entity.label }}</label>{{ form.repair_entity }}</div>
+            <div class="form-group full-width"><label>{{ form.repair_method.label }}</label>{{ form.repair_method }}</div>
+            <div class="form-group full-width"><label>{{ form.remark.label }}</label>{{ form.remark }}</div>
+
+            <div class="form-group"><label>{{ form.fault_screenshot.label }}</label>{{ form.fault_screenshot }}</div>
+            <div class="form-group"><label>{{ form.fault_log_file.label }}</label>{{ form.fault_log_file }}</div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn-submit" type="submit">💾 保存当前维修工单</button>
+    </div>
+
+    <div id="uploadProgressWrapper"
+         style="
+            display:none;
+            margin-top:15px;
+            padding:12px;
+            background:#fff;
+            border:1px solid #e2e8f0;
+            border-radius:6px;">
+
+        <div style="
+            width:100%;
+            height:18px;
+            background:#e5e7eb;
+            border-radius:9px;
+            overflow:hidden;">
+
+            <div id="uploadProgressBar"
+                 style="
+                    width:0%;
+                    height:100%;
+                    background:#1e88e5;
+                    transition:width .2s ease;">
+            </div>
         </div>
 
-        <div class="form-actions" style="margin-top:1.5rem;">
-            <button class="button primary" type="submit"
-                    style="background:#007bff; color:#fff; border:none; padding:0.6rem 1.2rem; border-radius:4px; cursor:pointer; font-size:1rem;">
-                保存
-            </button>
+        <div id="uploadProgressText"
+             style="
+                margin-top:8px;
+                font-size:13px;
+                color:#475569;">
+            准备上传...
         </div>
-    </form>
-</section>
+    </div>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const isReturnSelect = document.querySelector('select[name="is_return_factory"]');
+    const logisticsPanel = document.getElementById("factoryLogisticsPanel");
+
+    const nativeCheckbox = document.querySelector('input[name="return_status"]');
+    const btnUnshipped = document.getElementById("btn-unshipped");
+    const btnShipped = document.getElementById("btn-shipped");
+    const boxFactoryTime = document.getElementById("boxFactoryTime");
+    const boxReturnTime = document.getElementById("boxReturnTime");
+
+    if (!isReturnSelect || !logisticsPanel) return;
+
+    function refreshFormLogisticsLayout() {
+        if (isReturnSelect.value === "yes") {
+            logisticsPanel.classList.add("expanded");
+        } else {
+            logisticsPanel.classList.remove("expanded");
+            logisticsPanel.querySelectorAll('input[type="datetime-local"]').forEach(input => input.value = "");
+            if (nativeCheckbox) nativeCheckbox.checked = false;
+        }
+
+        if (nativeCheckbox && nativeCheckbox.checked && isReturnSelect.value === "yes") {
+            btnShipped.classList.add("active");
+            btnUnshipped.classList.remove("active");
+            boxFactoryTime.classList.add("expanded");
+            boxReturnTime.classList.add("expanded");
+        } else {
+            btnUnshipped.classList.add("active");
+            btnShipped.classList.remove("active");
+            boxFactoryTime.classList.remove("expanded");
+            boxReturnTime.classList.remove("expanded");
+            const in1 = boxFactoryTime.querySelector('input');
+            const in2 = boxReturnTime.querySelector('input');
+            if (in1) in1.value = "";
+            if (in2) in2.value = "";
+        }
+    }
+
+    if (btnUnshipped && btnShipped && nativeCheckbox) {
+        btnUnshipped.addEventListener("click", function() {
+            nativeCheckbox.checked = false;
+            refreshFormLogisticsLayout();
+        });
+        btnShipped.addEventListener("click", function() {
+            nativeCheckbox.checked = true;
+            refreshFormLogisticsLayout();
+        });
+    }
+
+    isReturnSelect.addEventListener("change", refreshFormLogisticsLayout);
+    refreshFormLogisticsLayout();
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("repairForm");
+
+    if (!form) return;
+
+    const submitBtn = form.querySelector(".btn-submit");
+    const progressWrapper = document.getElementById("uploadProgressWrapper");
+    const progressBar = document.getElementById("uploadProgressBar");
+    const progressText = document.getElementById("uploadProgressText");
+
+    let submitting = false;
+
+    form.addEventListener("submit", function (e) {
+
+        if (submitting) {
+            e.preventDefault();
+            return;
+        }
+
+        const screenshotInput = document.querySelector('input[name="fault_screenshot"]');
+        const logInput = document.querySelector('input[name="fault_log_file"]');
+
+        const hasUploadFile = (screenshotInput && screenshotInput.files.length > 0) ||
+                              (logInput && logInput.files.length > 0);
+
+        if (!hasUploadFile) {
+            submitting = true;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = "正在保存...";
+            return;
+        }
+
+        e.preventDefault();
+
+        submitting = true;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = "正在上传附件...";
+        progressWrapper.style.display = "block";
+
+        const formData = new FormData(form);
+        const xhr = new XMLHttpRequest();
+
+        xhr.upload.addEventListener("progress", function (event) {
+            if (event.lengthComputable) {
+                const percent = Math.round(event.loaded / event.total * 100);
+                progressBar.style.width = percent + "%";
+                progressText.innerHTML = "附件上传中：<b>" + percent + "%</b>";
+            }
+        });
+
+        xhr.addEventListener("load", function () {
+            progressBar.style.width = "100%";
+            progressText.innerHTML = "上传完成，正在保存维修工单...";
+
+            if (xhr.status >= 200 && xhr.status < 400) {
+                setTimeout(function () {
+                    window.location.href = xhr.responseURL;
+                }, 500);
+            } else {
+                alert("保存失败，请重试");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = "💾 保存当前维修工单";
+                submitting = false;
+            }
+        });
+
+        xhr.addEventListener("error", function () {
+            alert("上传失败，请检查网络");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = "💾 保存当前维修工单";
+            progressWrapper.style.display = "none";
+            submitting = false;
+        });
+
+        xhr.open(form.method, window.location.href, true);
+        xhr.send(formData);
+    });
+});
+</script>
 {% endblock %}

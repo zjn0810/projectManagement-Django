@@ -1,90 +1,287 @@
 {% extends "projectManage_v2/base.html" %}
+{% load static %}
 
 {% block content %}
+<style>
+/* ===================================================
+   📦 核心 1: 抽屉内画布与流式卡片
+   =================================================== */
+.drawer-detail-panel {
+    background: #fafbfc; 
+    padding: 1rem; 
+    border-radius: 4px;
+    box-sizing: border-box;
+}
 
-<div class="page-head">
-    <div>
-        <h1>维修详情</h1>
-        <p>{{ project.name }} · {{ record.server.sn }}</p>
-    </div>
+.detail-section-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.01);
+}
 
-    <div class="button-row">
-    <a class="button" href="javascript:if(document.referrer){history.back()}else{window.location.href='{% url 'pm_repair_list' project.id %}'}">
-        返回上一页
+.section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.8rem 0;
+    padding-left: 8px;
+    border-left: 3px solid #1e88e5;
+}
+
+/* ===================================================
+   🛠️ 核心 2: 3列紧凑紧凑网格
+   =================================================== */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem 1.2rem;
+}
+
+.info-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.info-group.full-width {
+    grid-column: span 3;
+}
+
+.info-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.info-value {
+    font-size: 13px;
+    color: #1e293b;
+    font-weight: 500;
+    min-height: 18px;
+}
+
+/* 文本域精美底色展示 */
+.text-block {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+/* 状态标签 */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.badge-success { background: #dcfce7; color: #15803d; }
+.badge-warning { background: #fef3c7; color: #b45309; }
+.badge-info { background: #eff6ff; color: #1d4ed8; }
+.badge-secondary { background: #f1f5f9; color: #475569; }
+
+.file-link {
+    color: #1e88e5;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12px;
+}
+.file-link:hover { color: #1565c0; text-decoration: underline; }
+
+.drawer-action-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+    padding-right: 0.2rem;
+    gap: 8px;  /* 为返回按钮和编辑按钮之间增加间距 */
+}
+
+/* 为两种按钮添加统一的基础样式，同时让返回按钮更轻量化 */
+.drawer-action-bar .button {
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 12px;
+    height: 28px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.2s ease;
+}
+.drawer-action-bar .button-primary {
+    background: #1e88e5;
+    color: #fff;
+}
+.drawer-action-bar .button-primary:hover {
+    background: #1565c0;
+}
+.drawer-action-bar .button-secondary {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+.drawer-action-bar .button-secondary:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+</style>
+
+<div class="drawer-action-bar">
+    <!-- 返回上一页按钮 (按钮在前，符合从左到右的阅读顺序) -->
+    <a class="button button-secondary" href="javascript:void(0);" onclick="window.history.back(); return false;">
+        ← 返回上一页
     </a>
-        <a class="button primary" href="{% url 'pm_repair_edit' project.id record.id %}">编辑</a>
-    </div>
+    
+    <a class="button button-primary" href="{% url 'pm_repair_edit' project.id record.id %}">
+        ✏️ 去编辑工单
+    </a>
 </div>
 
-<section class="panel narrow">
+<div class="drawer-detail-panel">
 
-    <dl class="detail-grid">
+    <div class="detail-section-card">
+        <h3 class="section-title">基本信息与状态</h3>
+        <div class="info-grid">
+            <div class="info-group">
+                <span class="info-label">服务器 SN</span>
+                <span class="info-value" style="font-family: monospace; font-weight:600;">{{ record.server.sn }}</span>
+            </div>
+            <div class="info-group">
+                <span class="info-label">供应商</span>
+                <span class="info-value">{{ record.server.supplier|default:"-" }}</span>
+            </div>
+            <div class="info-group">
+                <span class="info-label">报修时间</span>
+                <span class="info-value">{{ record.report_time|date:"Y-m-d " }}</span>
+            </div>
+            <div class="info-group">
+                <span class="info-label">维修状态</span>
+                <span class="info-value">
+                    {% if record.is_completed == 'yes' or record.is_completed == True or record.is_completed == 'True' %}
+                        <span class="badge badge-success">🟢 已完成</span>
+                    {% else %}
+                        <span class="badge badge-warning">🟡 维修中</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-group">
+                <span class="info-label">返厂需求</span>
+                <span class="info-value">
+                    {% if record.is_return_factory == 'yes' or record.is_return_factory == True or record.is_return_factory == 'True' or record.return_factory_time %}
+                        <span class="badge badge-info">需返厂</span>
+                    {% else %}
+                        <span class="badge badge-secondary">不返厂 / 无</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
 
-        <dt>服务器 SN</dt>
-        <dd>{{ record.server.sn }}</dd>
+    {% if record.is_return_factory == 'yes' or record.is_return_factory == True or record.is_return_factory == 'True' or record.return_factory_time or record.return_time %}
+    <div class="detail-section-card" style="border-left: 3px solid #f59e0b; border-left-style: outset;">
+        <h3 class="section-title" style="border-left-color: #f59e0b;">返厂物流信息</h3>
+        <div class="info-grid">
+            <div class="info-group">
+                <span class="info-label">返厂执行状态</span>
+                <span class="info-value">
+                    {% if record.return_status or record.return_factory_time %}
+                        <span class="badge badge-info">🚚 已寄出发往厂家</span>
+                    {% else %}
+                        <span class="badge badge-secondary">📦 待寄出 / 未寄出</span>
+                    {% endif %}
+                </span>
+            </div>
+            
+            <div class="info-group">
+                <span class="info-label">返厂时间</span>
+                <span class="info-value" style="font-weight: 600; color: #b45309;">
+                    {% if record.return_factory_time %}
+                        {{ record.return_factory_time|date:"Y-m-d" }}
+                    {% else %}
+                        <span style="color:#94a3b8; font-weight:normal;">- (暂无发出时间记录)</span>
+                    {% endif %}
+                </span>
+            </div>
+            
+            <div class="info-group">
+                <span class="info-label">返回时间</span>
+                <span class="info-value" style="font-weight: 600; color: #16a34a;">
+                    {% if record.return_time %}
+                        {{ record.return_time|date:"Y-m-d" }}
+                    {% else %}
+                        <span style="color:#94a3b8; font-weight:normal;">- (厂家尚未返回)</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
-        <dt>供应商</dt>
-        <dd>{{ record.server.supplier|default:"-" }}</dd>
+    <div class="detail-section-card">
+        <h3 class="section-title" style="border-left-color: #10b981;">故障现象与成因分析</h3>
+        <div class="info-grid">
+            <div class="info-group full-width">
+                <span class="info-label">故障现象</span>
+                <div class="text-block">{{ record.fault_description|default:"暂无描述"|linebreaksbr }}</div>
+            </div>
+            <div class="info-group full-width">
+                <span class="info-label">故障原因</span>
+                <div class="text-block">{{ record.fault_reason|default:"暂无描述"|linebreaksbr }}</div>
+            </div>
+        </div>
+    </div>
 
-        <dt>报修时间</dt>
-        <dd>{{ record.report_time|date:"Y-m-d H:i" }}</dd>
+    <div class="detail-section-card">
+        <h3 class="section-title" style="border-left-color: #8b5cf6;">业务闭环与附件归档</h3>
+        <div class="info-grid">
+            <div class="info-group full-width">
+                <span class="info-label">维修主体</span>
+                <div class="text-block" style="background:transparent; border:none; padding:0 4px; color:#1e293b; font-weight:500;">
+                    {{ record.repair_entity|default:"-" }}
+                </div>
+            </div>
+            <div class="info-group full-width">
+                <span class="info-label">维修方法</span>
+                <div class="text-block">{{ record.repair_method|default:"暂无记录"|linebreaksbr }}</div>
+            </div>
+            <div class="info-group full-width">
+                <span class="info-label">备注说明</span>
+                <div class="text-block">{{ record.remark|default:"-"|linebreaksbr }}</div>
+            </div>
+            
+            <div class="info-group">
+                <span class="info-label">故障截图</span>
+                <span class="info-value">
+                    {% if record.fault_screenshot %}
+                        <a href="{{ record.fault_screenshot.url }}" target="_blank" class="file-link">🖼️ 查看文件</a>
+                    {% else %}
+                        <span style="color:#94a3b8;">-</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-group">
+                <span class="info-label">故障日志</span>
+                <span class="info-value">
+                    {% if record.fault_log_file %}
+                        <a href="{{ record.fault_log_file.url }}" target="_blank" class="file-link">📂 下载日志</a>
+                    {% else %}
+                        <span style="color:#94a3b8;">-</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
 
-        <dt>维修状态</dt>
-        <dd>{{ record.get_is_completed_display }}</dd>
-
-        <dt>返厂需求</dt>
-        <dd>{{ record.get_is_return_factory_display }}</dd>
-
-        <dt>返厂执行状态</dt>
-        <dd>
-            {% if record.return_status %}
-                已返厂
-            {% else %}
-                未返厂
-            {% endif %}
-        </dd>
-
-        <dt>返厂时间</dt>
-        <dd>{{ record.return_factory_time|date:"Y-m-d H:i"|default:"-" }}</dd>
-
-        <dt>返回时间</dt>
-        <dd>{{ record.return_time|date:"Y-m-d H:i"|default:"-" }}</dd>
-
-        <dt>维修主体</dt>
-        <dd>{{ record.repair_entity|default:"-" }}</dd>
-
-        <dt>维修方法</dt>
-        <dd>{{ record.repair_method|default:"-"|linebreaksbr }}</dd>
-
-        <dt>故障现象</dt>
-        <dd>{{ record.fault_description|default:"-"|linebreaksbr }}</dd>
-
-        <dt>故障原因</dt>
-        <dd>{{ record.fault_reason|default:"-"|linebreaksbr }}</dd>
-
-        <dt>备注</dt>
-        <dd>{{ record.remark|default:"-"|linebreaksbr }}</dd>
-
-        <dt>故障截图</dt>
-        <dd>
-            {% if record.fault_screenshot %}
-                <a href="{{ record.fault_screenshot.url }}" target="_blank">查看文件</a>
-            {% else %}
-                -
-            {% endif %}
-        </dd>
-
-        <dt>故障日志</dt>
-        <dd>
-            {% if record.fault_log_file %}
-                <a href="{{ record.fault_log_file.url }}" target="_blank">下载文件</a>
-            {% else %}
-                -
-            {% endif %}
-        </dd>
-
-    </dl>
-
-</section>
-
+</div>
 {% endblock %}
+

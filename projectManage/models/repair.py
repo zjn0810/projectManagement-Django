@@ -46,7 +46,7 @@ class RepairRecord(BaseModel):
         blank=True,
         verbose_name="返厂时间",
     )
-    return_time = models.DateTimeField(null=True, blank=True, verbose_name="返回时间")
+    return_time = models.DateTimeField(null=True, blank=True, verbose_name="返回机房时间")
     return_status = models.BooleanField(default=False, verbose_name="返厂状态")
     repair_method = models.TextField(null=True, blank=True, verbose_name="维修方法")
     repair_entity = models.CharField(
@@ -60,7 +60,7 @@ class RepairRecord(BaseModel):
         upload_to="repair_screenshot/",
         null=True,
         blank=True,
-        verbose_name="故障截图",
+        verbose_name="故障截图(多图自行拼接)",
     )
     fault_log_file = models.FileField(
         upload_to="repair_log/",

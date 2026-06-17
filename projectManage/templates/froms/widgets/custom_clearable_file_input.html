@@ -1,0 +1,14 @@
+<div class="file-widget-container">
+    {% if widget.value %}
+        <div style="margin-bottom: 5px; font-size: 0.85em;">
+            <a href="{{ widget.value.url }}" target="_blank">查看当前附件</a>
+            {% if not widget.required %}
+                <label style="margin-left: 10px; color: #dc2626; cursor: pointer;">
+                    <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}">
+                    清除
+                </label>
+            {% endif %}
+        </div>
+    {% endif %}
+    <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+</div>

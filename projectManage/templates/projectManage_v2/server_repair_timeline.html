@@ -2,120 +2,483 @@
 {% load static %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
 
-<div class="page-header">
+<style>
+/* ===================================================
+   🌟 多端自适应缩放外壳
+   =================================================== */
+.page-zoom-wrapper {
+    zoom: 0.95;
+}
 
-    <div class="page-head left">
-        <h1>维修记录查询</h1>
-        {% if sn %}
-        <p><span class="sn-tag">SN: {{ sn }}</span></p>
-        {% endif %}
+@media (max-width: 1450px) {
+    .page-zoom-wrapper {
+        zoom: 0.88;
+    }
+}
+
+/* ===================================================
+   🛠️ 头部响应式
+   =================================================== */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .page-head.left {
+        text-align: center;
+    }
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.search-box input {
+    width: 260px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.15);
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(14px);
+    outline: none;
+}
+
+@media (max-width: 500px) {
+    .search-box input {
+        width: 100%;
+    }
+    .search-box button {
+        margin-left: 0;
+        margin-top: 8px;
+        width: 100%;
+    }
+}
+
+.search-box button {
+    margin-left: 8px;
+    border-radius: 999px;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    padding: 0 14px;
+    height: 38px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.search-box button:hover {
+    background: #1d4ed8;
+}
+
+.suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: rgba(255,255,255,0.95);
+    border-radius: 12px;
+    display: none;
+    z-index: 9999;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+.suggest-item {
+    padding: 8px 10px;
+    cursor: pointer;
+}
+.suggest-item:hover {
+    background: #f3f4f6;
+}
+
+/* ===================================================
+   🛠️ 表格响应式优化
+   =================================================== */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+    min-width: 900px;
+}
+
+th, td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 8px 10px;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+
+th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #475569;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* SN列 - 完整显示 */
+.mono {
+    font-family: ui-monospace, monospace;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* 故障现象列 - 允许换行 */
+.cell-ellipsis-block {
+    max-width: 160px;
+    white-space: normal !important;
+    word-break: break-word;
+    cursor: help;
+}
+
+.status {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+.status.done {
+    color: #16a34a;
+    background: #ecfdf5;
+}
+.status.doing {
+    color: #d97706;
+    background: #fffbeb;
+}
+.status.pending {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.empty {
+    padding: 20px;
+    color: #6b7280;
+    text-align: center;
+    font-size: 14px;
+}
+
+.detail-link {
+    font-size: 12px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.detail-link:hover {
+    text-decoration: underline;
+    color: #1d4ed8;
+}
+
+.sn-tag {
+    background: #e5e7eb;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-block;
+}
+
+/* ===================================================
+   📱 小屏幕核心优化
+   =================================================== */
+@media (max-width: 1200px) {
+    table {
+        min-width: 1000px;
+    }
+    
+    /* SN列完整显示 */
+    td.mono {
+        white-space: normal !important;
+        word-break: break-all;
+        min-width: 110px;
+        font-size: 11px;
+        line-height: 1.3;
+    }
+    
+    /* 供应商列 */
+    td:nth-child(2) {
+        min-width: 70px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    
+    /* 项目列 */
+    td:nth-child(3) {
+        min-width: 90px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    
+    /* 故障现象列 */
+    td.cell-ellipsis-block {
+        max-width: 180px;
+    }
+}
+
+@media (max-width: 768px) {
+    .table-responsive {
+        margin: 0 -8px;
+        padding: 0 8px;
+        width: calc(100% + 16px);
+    }
+    
+    th, td {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+    
+    /* SN列 */
+    td.mono {
+        font-size: 10px;
+        min-width: 100px;
+        word-break: break-all;
+        white-space: normal !important;
+    }
+    
+    /* 供应商列收窄 */
+    td:nth-child(2) {
+        min-width: 60px;
+        max-width: 80px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    
+    /* 时间列紧凑 */
+    td:nth-child(4), /* 报修时间 */
+    td:nth-child(6), /* 维修状态 */
+    td:nth-child(7), /* 返厂 */
+    td:nth-child(8), /* 返厂状态 */
+    td:nth-child(9)  /* 维修完成时间 */ {
+        white-space: nowrap;
+        min-width: 70px;
+    }
+    
+    /* 维修主体列 */
+    td:nth-child(10) {
+        min-width: 65px;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    
+    /* ========== 操作列（截图、日志、详情）专门优化 ========== */
+    /* 截图列（第11列） */
+    td:nth-child(11),
+    th:nth-child(11) {
+        white-space: nowrap;
+        min-width: 45px;
+        width: 45px;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    
+    /* 日志列（第12列） */
+    td:nth-child(12),
+    th:nth-child(12) {
+        white-space: nowrap;
+        min-width: 45px;
+        width: 45px;
+        text-align: center;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    
+    /* 详情列（第13列） */
+    td:nth-child(13),
+    th:nth-child(13) {
+        white-space: nowrap;
+        min-width: 70px;
+        width: 70px;
+        text-align: left;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    
+    .detail-link {
+        font-size: 10px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    
+    .status {
+        font-size: 10px;
+        padding: 2px 6px;
+    }
+}
+
+@media (max-width: 550px) {
+    table {
+        min-width: 880px;
+    }
+    
+    td.mono {
+        min-width: 90px;
+        font-size: 9px;
+    }
+    
+    /* 操作列进一步收紧 */
+    td:nth-child(11),
+    th:nth-child(11),
+    td:nth-child(12),
+    th:nth-child(12) {
+        min-width: 40px;
+        width: 40px;
+    }
+    
+    td:nth-child(13),
+    th:nth-child(13) {
+        min-width: 60px;
+        width: 60px;
+    }
+    
+    .detail-link {
+        font-size: 9px;
+    }
+    
+    .status {
+        font-size: 9px;
+        padding: 2px 4px;
+    }
+}
+</style>
+
+<div class="page-zoom-wrapper">
+    
+    <div class="page-header">
+        <div class="page-head left">
+            <h1>单机维修查询</h1>
+            {% if sn %}
+            <p><span class="sn-tag">SN: {{ sn }}</span></p>
+            {% endif %}
+        </div>
+
+        <form method="get" class="search">
+            <div class="search-box">
+                <input type="text"
+                       id="snInput"
+                       name="sn"
+                       placeholder="搜索 SN"
+                       value="{{ sn|default_if_none:'' }}"
+                       autocomplete="off">
+                <button type="submit">查询</button>
+                <div id="suggestBox" class="suggest"></div>
+            </div>
+        </form>
     </div>
 
-    <form method="get" class="search">
-        <div class="search-box">
-            <input type="text"
-                   id="snInput"
-                   name="sn"
-                   placeholder="搜索 SN"
-                   value="{{ sn|default_if_none:'' }}"
-                   autocomplete="off">
-            <button type="submit">查询</button>
-            <div id="suggestBox" class="suggest"></div>
+    {# ===================== 核心：无搜索不展示 ===================== #}
+    {% if sn %}
+        {% if records %}
+        <div class="table-responsive"> 
+            
+            <table class="table adaptive-table" id="singleRepairTable">
+                
+                <colgroup>
+                    <col style="width: 13%;">  <!-- SN - 加宽 -->
+                    <col style="width: 6%;">   <!-- 供应商 - 收窄 -->
+                    <col style="width: 10%;">  <!-- 项目 -->
+                    <col style="width: 9%;">   <!-- 报修时间 -->
+                    <col style="width: 15%;">  <!-- 故障现象 - 加宽 -->
+                    <col style="width: 8%;">   <!-- 维修状态 -->
+                    <col style="width: 6%;">   <!-- 返厂 -->
+                    <col style="width: 7%;">   <!-- 返厂状态 -->
+                    <col style="width: 9%;">   <!-- 维修完成时间 -->
+                    <col style="width: 7%;">   <!-- 维修主体 -->
+                    <col style="width: 4%;">   <!-- 截图 -->
+                    <col style="width: 4%;">   <!-- 日志 -->
+                    <col style="width: 8%;">   <!-- 详情 - 加宽确保不折行 -->
+                </colgroup>
+                
+                <thead>
+                <tr>
+                    <th>SN</th>
+                    <th>供应商</th>
+                    <th>项目</th>
+                    <th>报修时间</th>
+                    <th>故障现象</th>
+                    <th>维修状态</th>
+                    <th>返厂</th>
+                    <th>返厂状态</th>
+                    <th>维修完成时间</th>
+                    <th>维修主体</th>
+                    <th style="text-align: center;">截图</th>
+                    <th style="text-align: center;">日志</th>
+                    <th>详情</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for r in records %}
+                <tr class="row">
+                    <td class="mono" style="word-break: break-all; white-space: normal;">{{ r.server.sn }}</td>
+                    <td style="word-break: break-word; white-space: normal;">{{ r.server.supplier|default:"-" }}</td>
+                    <td style="word-break: break-word; white-space: normal;">{{ r.server.project.name|default:"-" }}</td>
+                    <td>{{ r.report_time|date:"Y-m-d" }}</td>
+                    
+                    <td class="cell-ellipsis-block" title="{{ r.fault_description|default:'-' }}">{{ r.fault_description|default:"-" }}</td>
+                    
+                    <td>
+                        {% if r.is_completed == "done" %}
+                            <span class="status done">已完成</span>
+                        {% elif r.is_completed == "doing" %}
+                            <span class="status doing">维修中</span>
+                        {% else %}
+                            <span class="status pending">待处理</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.get_is_return_factory_display }}</td>
+                    <td>{% if r.return_status %}已返厂{% else %}未返厂{% endif %}</td>
+                    <td>{{ r.repair_finish_time|date:"Y-m-d"|default:"-" }}</td>
+                    <td style="word-break: break-word; white-space: normal;">{{ r.repair_entity|default:"-" }}</td>
+                    
+                    <td style="text-align: center; white-space: nowrap;">{% if r.fault_screenshot %}<a class="detail-link" href="{{ r.fault_screenshot.url }}" target="_blank">查看</a>{% else %}-{% endif %}</td>
+                    <td style="text-align: center; white-space: nowrap;">{% if r.fault_log_file %}<a class="detail-link" href="{{ r.fault_log_file.url }}" target="_blank">下载</a>{% else %}-{% endif %}</td>
+                    
+                    <td class="table-actions" style="white-space: nowrap;">
+                        <a class="detail-link" href="{% url 'pm_repair_detail' r.server.project.id r.id %}">查看详情 →</a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
-    </form>
+        {% else %}
+            <div class="empty">未找到匹配数据</div>
+        {% endif %}
+    {% else %}
+        <div class="empty">请输入 SN 开始搜索</div>
+    {% endif %}
 
 </div>
-
-{# ===================== 核心：无搜索不展示 ===================== #}
-{% if sn %}
-    {% if records %}
-    <div class="table-wrap">
-        <table class="table">
-            <thead>
-            <tr>
-                <th>SN</th>
-                <th>供应商</th>
-                <th>项目</th>
-                <th>报修时间</th>
-                <th>故障现象</th>
-                <th>维修状态</th>
-                <th>返厂</th>
-                <th>返厂状态</th>
-                <th>维修完成时间</th>
-                <th>维修主体</th>
-                <th>截图</th>
-                <th>日志</th>
-                <th>详情</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for r in records %}
-            <tr class="row">
-                <td class="mono">{{ r.server.sn }}</td>
-                <td>{{ r.server.supplier|default:"-" }}</td>
-                <td>{{ r.server.project.name|default:"-" }}</td>
-                <td>{{ r.report_time|date:"Y-m-d H:i" }}</td>
-                <td class="desc">{{ r.fault_description|default:"-" }}</td>
-                <td>
-                    {% if r.is_completed == "done" %}
-                        <span class="status done">已完成</span>
-                    {% elif r.is_completed == "doing" %}
-                        <span class="status doing">维修中</span>
-                    {% else %}
-                        <span class="status pending">待处理</span>
-                    {% endif %}
-                </td>
-                <td>{{ r.get_is_return_factory_display }}</td>
-                <td>{% if r.return_status %}已返厂{% else %}未返厂{% endif %}</td>
-                <td>{{ r.repair_finish_time|default:"-"|date:"Y-m-d H:i" }}</td>
-                <td>{{ r.repair_entity|default:"-" }}</td>
-                <td>{% if r.fault_screenshot %}<a href="{{ r.fault_screenshot.url }}" target="_blank">查看</a>{% else %}-{% endif %}</td>
-                <td>{% if r.fault_log_file %}<a href="{{ r.fault_log_file.url }}" target="_blank">下载</a>{% else %}-{% endif %}</td>
-                <td><a class="detail-link" href="{% url 'pm_repair_detail' r.server.project.id r.id %}">查看详情 →</a></td>
-            </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% else %}
-        <div class="empty">未找到匹配数据</div>
-    {% endif %}
-{% else %}
-    <div class="empty">请输入 SN 开始搜索</div>
-{% endif %}
-
-<style>
-.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
-.search-box { position:relative; display:flex; }
-.search-box input {
-    width:260px; height:38px; padding:0 14px; border-radius:999px;
-    border:1px solid rgba(255,255,255,0.5); background:rgba(255,255,255,0.55);
-    backdrop-filter:blur(14px);
-}
-.search-box button { margin-left:8px; border-radius:999px; border:none; background:#2563eb; color:#fff; padding:0 14px; height:38px; }
-.suggest { position:absolute; top:calc(100% + 6px); left:0; right:0; background:rgba(255,255,255,0.95); border-radius:12px; display:none; z-index:9999; box-shadow:0 12px 30px rgba(0,0,0,0.12); }
-.suggest-item { padding:8px 10px; cursor:pointer; }
-.suggest-item:hover { background:#f3f4f6; }
-
-.status { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
-.status.done { color:#16a34a; background:#ecfdf5; }
-.status.doing { color:#d97706; background:#fffbeb; }
-.status.pending { color:#dc2626; background:#fef2f2; }
-
-.table-wrap { overflow-x:auto; border:1px solid #e5e7eb; border-radius:10px; }
-.table { width:100%; border-collapse:collapse; min-width:1200px; }
-.table th { text-align:left; font-size:12px; color:#6b7280; padding:10px; border-bottom:1px solid #e5e7eb; }
-.table td { padding:10px; font-size:13px; border-bottom:1px solid #f1f5f9; }
-.row:hover { background:#f9fafb; }
-.empty { padding:20px; color:#6b7280; }
-.mono { font-family: ui-monospace, monospace; }
-.desc { max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.detail-link { font-size:12px; color:#2563eb; text-decoration:none; font-weight:500; }
-.detail-link:hover { text-decoration:underline; color:#1d4ed8; }
-</style>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -154,5 +517,4 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", hide);
 });
 </script>
-
 {% endblock %}

@@ -89,3 +89,21 @@ CommandError: line 2880: invalid literal for int() with base 10: '-'
 latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=1, update=0, parse_errors=0
 latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
 latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 2881: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 2882: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 2883: invalid literal for int() with base 10: '-'
+CommandError: line 2883: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 2884: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/dlt2_asc.txt; rows=1, insert=0, update=1, parse_errors=0

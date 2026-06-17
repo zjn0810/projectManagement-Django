@@ -5,6 +5,8 @@ from django.db import transaction
 from projectManage.models import Project, RepairRecord, ServerAsset
 from dataclasses import dataclass, field
 from typing import List, Dict, Any
+
+
 @dataclass(frozen=True)
 class ImportResult:
     created: int = 0
@@ -87,6 +89,7 @@ UNFINISHED_STATUSES = [
     RepairRecord.RepairStatus.DOING,
 ]
 
+
 def sync_server_status(server: ServerAsset) -> None:
     has_unfinished_repair = server.repair_records.filter(
         is_deleted=False,
@@ -145,6 +148,7 @@ def import_servers_from_csv(project: Project, file_obj) -> ImportResult:
     return import_servers_from_table(project, file_obj)
 
 
+# 更新后的字段映射，包含所有新增的数量字段
 CONFIG_COLUMN_MAP = {
     "服务器SN": "sn",
     "SN": "sn",
@@ -157,19 +161,25 @@ CONFIG_COLUMN_MAP = {
     "服务器型号": "server_model",
     "CPU型号": "cpu_model",
     "内存型号": "memory_model",
+    "内存数量": "memory_count",  # 新增
     "内存SN": "memory_sns",
     "系统盘型号": "sys_disk_model",
+    "系统盘数量": "sys_disk_count",  # 新增
     "系统盘SN": "sys_disk_sns",
     "数据盘型号": "data_disk_model",
-    "数据盘SN":"data_disk_sns",
+    "数据盘数量": "data_disk_count",  # 新增
+    "数据盘SN": "data_disk_sns",
     "GPU型号": "gpu_model",
     "GPU数量": "gpu_count",
     "GPU_SN": "gpu_sns",
     "业务网卡型号": "service_network_card_model",
+    "业务网卡数量": "service_network_card_count",  # 新增
     "业务网卡SN": "service_network_card_sns",
-    "存储网卡型号": "service_network_card_model",
+    "存储网卡型号": "storage_network_card_model",
+    "存储网卡数量": "storage_network_card_count",  # 新增
     "存储网卡SN": "storage_network_card_sns",
     "计算网卡型号": "compute_network_card_model",
+    "计算网卡数量": "compute_network_card_count",  # 新增
     "计算网卡SN": "compute_network_card_sns",
     "备注": "remark",
 }
@@ -237,7 +247,6 @@ def import_server_config(project: Project, file_obj) -> ImportResult:
     )
 
 
-
 def _normalize_config_row(row: dict) -> dict:
     """
     将 Excel/CSV 原始行数据转换为 Django 模型可写入的数据格式
@@ -250,6 +259,17 @@ def _normalize_config_row(row: dict) -> dict:
     """
 
     normalized = {}
+
+    # 所有需要转换为整数的数量字段
+    count_fields = {
+        "gpu_count",
+        "memory_count",
+        "sys_disk_count",
+        "data_disk_count",
+        "service_network_card_count",
+        "storage_network_card_count",
+        "compute_network_card_count"
+    }
 
     # CONFIG_COLUMN_MAP:
     # Excel列名 → 模型字段名
@@ -267,17 +287,25 @@ def _normalize_config_row(row: dict) -> dict:
         value = str(value).strip()
 
         # 状态字段标准化（中文/数字 → 系统枚举）
-        #strip() 只清理字符串开头和结尾的空白字符（空格、tab、换行），不会影响中间内容。
         if model_key == "status":
             value = _normalize_status(value)
 
-        # GPU数量转整数
-        if model_key == "gpu_count":
-            value = int(value) if value.isdigit() else None
+        # 处理所有数量字段，转换为整数
+        if model_key in count_fields:
+            try:
+                # 处理空值
+                if value == "" or value.lower() in ("none", "null"):
+                    value = None
+                else:
+                    # 先转float再转int，支持 '8.0' → 8
+                    value = int(float(value))
+            except (ValueError, TypeError):
+                value = None
 
         # SN深度清洗
         if model_key.endswith("_sns") or model_key.endswith("_sn"):
             value = _normalize_sn(value)
+
         # 写入模型字段
         normalized[model_key] = value
 
@@ -297,17 +325,34 @@ def _normalize_status(value: str) -> str:
 def _build_diff(server: ServerAsset, defaults: dict) -> list[FieldDiff]:
     diffs = []
 
+    # 需要统一类型转换的数量字段列表
+    count_fields = [
+        "gpu_count",
+        "memory_count",
+        "sys_disk_count",
+        "data_disk_count",
+        "service_network_card_count",
+        "storage_network_card_count",
+        "compute_network_card_count"
+    ]
+
     for k, new_value in defaults.items():
         old_value = getattr(server, k, None)
+
+        # 处理数量字段，统一转换为整数或None进行比较
+        if k in count_fields:
+            old_value = int(old_value) if old_value is not None else None
+            new_value = int(new_value) if new_value is not None else None
 
         if old_value != new_value:
             diffs.append(FieldDiff(
                 field=k,
-                old=str(old_value),
-                new=str(new_value),
+                old=str(old_value) if old_value is not None else "",
+                new=str(new_value) if new_value is not None else "",
             ))
 
     return diffs
+
 
 def _render_diff(sn: str, diffs: list[FieldDiff]) -> dict:
     return {
@@ -321,6 +366,7 @@ def _render_diff(sn: str, diffs: list[FieldDiff]) -> dict:
             for d in diffs
         ]
     }
+
 
 # =========================
 # 冲突检测
@@ -404,6 +450,7 @@ def preview_import_server_config(project: Project, file_obj) -> DryRunResult:
         diffs=diffs,
     )
 
+
 # =========================
 # CSV / Excel 读取
 # =========================
@@ -454,5 +501,3 @@ def _render_diff_struct(sn: str, diffs: list[FieldDiff]) -> dict:
             for d in diffs
         ]
     }
-
-

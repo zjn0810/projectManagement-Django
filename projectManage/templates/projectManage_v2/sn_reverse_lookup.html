@@ -1,0 +1,358 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+<link rel="stylesheet" href="{% static 'projectManage/css/ui-glass.css' %}">
+
+<style>
+    /* ========== 输入区 ========== */
+    .lookup-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .lookup-row textarea {
+        flex: 1;
+        border: 1px solid #cfd6df;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        resize: none;
+        background: #fff;
+        color: #1e293b;
+        min-height: 38px;
+        max-height: 38px;
+        overflow-y: auto;
+        min-width: 0;
+    }
+    .lookup-row textarea:focus {
+        outline: none;
+        border-color: #1764c6;
+        box-shadow: 0 0 0 3px rgba(23,100,198,0.08);
+    }
+    .lookup-row textarea::placeholder {
+        color: #94a3b8;
+    }
+    .lookup-row .btn-group {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    /* ========== 统计行 ========== */
+    .stats-line {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        flex-wrap: wrap;
+    }
+    .stats-line .stat-label { color: #667085; }
+    .stats-line .stat-val { font-weight: 700; color: #0f172a; }
+    .stats-line .stat-val.green { color: #027a48; }
+    .stats-line .stat-val.red { color: #b42318; }
+    .stats-line .stat-sep { color: #d1d5db; }
+
+    /* ========== 结果表格 ========== */
+    .result-table-wrap {
+        border: 1px solid #e2e6ea;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #fff;
+    }
+    .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+        font-size: 13px;
+    }
+    .result-table thead th {
+        background: #fafbfc;
+        padding: 8px 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #475467;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #eef1f4;
+        white-space: nowrap;
+    }
+    .result-table tbody td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #eef1f4;
+        vertical-align: top;
+        color: #20242a;
+    }
+    .result-table tbody tr:last-child td { border-bottom: none; }
+    .result-table tbody tr:hover { background: #f8fafb; }
+
+    .td-server {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    .td-server .sn-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .td-server .sn-row .svr-icon { color: #1764c6; font-size: 12px; }
+    .td-server .prj-sub {
+        font-weight: 400;
+        font-size: 11px;
+        color: #667085;
+        margin-top: 2px;
+    }
+
+    .td-parts {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        line-height: 2;
+        word-break: break-all;
+    }
+    .part-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        margin: 1px 4px 1px 0;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 500;
+        background: #f6f7f9;
+        border: 1px solid #e2e6ea;
+        font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        color: #20242a;
+    }
+    .part-tag .strip { width: 3px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .strip.gpu    { background: #f59e0b; }
+    .strip.memory { background: #10b981; }
+    .strip.disk   { background: #3b82f6; }
+    .strip.nic    { background: #6366f1; }
+    .part-tag .type-abbr {
+        font-size: 9px;
+        font-weight: 700;
+        color: #667085;
+        text-transform: uppercase;
+    }
+
+    .td-count { white-space: nowrap; }
+    .count-num { font-weight: 700; font-size: 13px; color: #0f172a; }
+
+    /* ========== 未匹配 ========== */
+    .unmatched-line {
+        margin-top: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 12px;
+        color: #b42318;
+    }
+    .unmatched-line .um-label {
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .unmatched-line .um-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .um-tag {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        background: #fff1f0;
+        border: 1px solid #fecaca;
+        color: #b42318;
+        font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    }
+
+    /* ========== 空状态 ========== */
+    .empty-note {
+        color: #7a8594;
+        text-align: center;
+        padding: 32px 20px;
+        font-size: 13px;
+    }
+
+    /* ========== 小屏幕 ========== */
+    @media (max-width: 768px) {
+        .lookup-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .lookup-row textarea {
+            min-height: 60px;
+            max-height: none;
+        }
+        .lookup-row .btn-group {
+            justify-content: flex-end;
+        }
+
+        .stats-line {
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .result-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .result-table {
+            min-width: 500px;
+            font-size: 12px;
+        }
+        .result-table thead th,
+        .result-table tbody td {
+            padding: 6px 8px;
+        }
+
+        .td-server {
+            font-size: 12px;
+        }
+
+        .unmatched-line {
+            flex-direction: column;
+            gap: 6px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .result-table {
+            min-width: 420px;
+            font-size: 11px;
+        }
+        .part-tag {
+            font-size: 10px;
+            padding: 1px 6px;
+        }
+        .count-num {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<!-- ========== 页面头部 ========== -->
+<div class="page-head">
+    <div>
+        <h1>部件SN归属查询</h1>
+        <p>输入部件序列号，自动匹配所属服务器</p>
+    </div>
+</div>
+
+<!-- ========== 输入行 ========== -->
+<form method="post">
+    {% csrf_token %}
+    <div class="lookup-row">
+        <textarea
+            name="sn_list"
+            rows="1"
+            placeholder="粘贴部件 SN，换行 / 空格 / 逗号 / 中英文标点自动识别…"
+        >{{ input_text }}</textarea>
+        <div class="btn-group">
+            <button type="submit" class="button primary">查询</button>
+            <a href="{% url 'sn_reverse_lookup' %}" class="button">清空</a>
+        </div>
+    </div>
+</form>
+
+<!-- ========== 结果区 ========== -->
+{% if grouped_results or unmatched_list %}
+
+    <!-- 统计行 -->
+    <div class="stats-line">
+        <span class="stat-label">输入</span>
+        <span class="stat-val">{{ total_input }} 条</span>
+        <span class="stat-sep">|</span>
+        <span class="stat-label">匹配</span>
+        <span class="stat-val green">{{ matched_count }} 条</span>
+        <span class="stat-sep">|</span>
+        <span class="stat-label">未找到</span>
+        <span class="stat-val red">{{ unmatched_count }} 条</span>
+        <span class="stat-sep">|</span>
+        <span class="stat-label">涉及</span>
+        <span class="stat-val">{{ grouped_results|length }} 台</span>
+    </div>
+
+    <!-- 表格 -->
+    <div class="result-table-wrap">
+        <table class="result-table">
+            <colgroup>
+                <col style="width: 30%;">
+                <col style="width: 60%;">
+                <col style="width: 10%;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>服务器 SN</th>
+                    <th>匹配部件</th>
+                    <th>数量</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in grouped_results %}
+                <tr>
+                    <td class="td-server">
+                        <div class="sn-row">
+                            <span class="svr-icon"><i class="bi bi-server"></i></span>
+                            {{ group.server_sn }}
+                        </div>
+                        <div class="prj-sub">{{ group.project_name }}</div>
+                    </td>
+                    <td class="td-parts">
+                        {% for part in group.parts %}
+                        <span class="part-tag">
+                            <span class="strip
+                                {% if part.type == 'GPU' %}gpu
+                                {% elif part.type == '内存' %}memory
+                                {% elif '盘' in part.type %}disk
+                                {% elif '网卡' in part.type %}nic
+                                {% endif %}
+                            "></span>
+                            <span class="type-abbr">
+                                {% if part.type == 'GPU' %}GPU
+                                {% elif part.type == '内存' %}MEM
+                                {% elif '盘' in part.type %}DSK
+                                {% elif '网卡' in part.type %}NIC
+                                {% else %}{{ part.type }}{% endif %}
+                            </span>
+                            {{ part.sn }}
+                        </span>
+                        {% endfor %}
+                    </td>
+                    <td class="td-count">
+                        <span class="count-num">{{ group.count }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 未匹配 -->
+    {% if unmatched_list %}
+    <div class="unmatched-line">
+        <span class="um-label"><i class="bi bi-exclamation-triangle-fill" style="font-size:11px;"></i> 未匹配：</span>
+        <span class="um-tags">
+            {% for sn in unmatched_list %}
+            <span class="um-tag">{{ sn }}</span>
+            {% endfor %}
+        </span>
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="empty-note">输入部件 SN 后点击查询，结果将按服务器自动分组显示</div>
+{% endif %}
+
+{% endblock %}

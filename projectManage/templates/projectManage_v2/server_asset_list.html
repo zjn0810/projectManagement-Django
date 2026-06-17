@@ -1,0 +1,1642 @@
+{% extends "projectManage_v2/base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'projectManage/css/page_head.css' %}">
+
+<style>
+.page-zoom-wrapper {
+    zoom: 0.95;
+}
+
+@media (max-width: 1450px) {
+    .page-zoom-wrapper { zoom: 0.88; }
+}
+
+/* ========== 顶部栏 ========== */
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 8px 16px;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #eef2ff;
+}
+.top-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.project-picker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    padding: 4px 12px;
+    border-radius: 32px;
+}
+.project-picker .icon {
+    font-size: 14px;
+}
+.project-picker label {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.project-picker select {
+    height: 32px;
+    min-width: 180px;
+    padding: 0 24px 0 8px;
+    font-size: 13px;
+    border: none;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+    font-weight: 500;
+    color: #1e293b;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+}
+
+.search-wrapper {
+    position: relative;
+    width: 260px;
+}
+.search-wrapper .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 13px;
+}
+.search-wrapper .search-input {
+    width: 100%;
+    padding: 8px 32px 8px 34px;
+    font-size: 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 32px;
+    background: #f8fafc;
+    outline: none;
+}
+.search-wrapper .search-input:focus {
+    border-color: #3b82f6;
+    background: #fff;
+}
+.search-wrapper .search-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 13px;
+    display: none;
+}
+.search-wrapper .search-clear:hover {
+    color: #ef4444;
+}
+
+.stats-badge {
+    background: #f1f5f9;
+    padding: 5px 14px;
+    border-radius: 32px;
+    font-size: 12px;
+    color: #475569;
+    white-space: nowrap;
+}
+.stats-badge strong {
+    font-weight: 700;
+    color: #1e293b;
+    margin-left: 4px;
+}
+
+/* 搜索下拉 */
+.search-dropdown {
+    position: fixed;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-top: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 10000;
+    display: none;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+}
+.search-dropdown.show {
+    display: block;
+}
+.dropdown-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: monospace;
+    border-bottom: 1px solid #f1f5f9;
+}
+.dropdown-item:hover {
+    background: #f8fafc;
+}
+.dropdown-item .highlight {
+    background: #fef3c7;
+    font-weight: 600;
+}
+.dropdown-empty {
+    padding: 16px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* ========== 数量校验卡片 ========== */
+.check-card {
+    background: #fff;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #eef2ff;
+}
+.check-card-header {
+    padding: 12px 18px;
+    background: #fafcff;
+    border-bottom: 1px solid #f0f2f5;
+}
+.check-card-header .title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.check-card-header .title .desc {
+    font-size: 11px;
+    font-weight: normal;
+    color: #94a3b8;
+}
+.check-card-body {
+    padding: 12px 18px;
+}
+.check-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.check-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+}
+.check-list label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #334155;
+    cursor: pointer;
+}
+.check-list label:hover {
+    color: #3b82f6;
+}
+.check-list input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #3b82f6;
+}
+.btn-group-sm {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: 0;
+}
+.btn-outline-sm {
+    padding: 4px 12px;
+    font-size: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #475569;
+}
+.btn-outline-sm:hover {
+    background: #f1f5f9;
+}
+.help-icon {
+    cursor: pointer;
+    color: #e31212;
+    font-size: 14px;
+    font-weight: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #f6db39;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.help-icon:hover {
+    background: #f6db39;
+    color: #3b82f6;
+}
+
+/* 说明弹窗 */
+.help-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.help-modal-content {
+    background: #ffffff;
+    border-radius: 16px;
+    width: 400px;
+    max-width: 90%;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+}
+.help-modal-header {
+    padding: 16px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #eef2ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.help-modal-header h4 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+.help-modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #94a3b8;
+}
+.help-modal-body {
+    padding: 20px;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.6;
+}
+.help-modal-body ul {
+    margin: 12px 0;
+    padding-left: 20px;
+}
+.help-modal-body li {
+    margin: 8px 0;
+}
+.help-tip {
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+/* ========== 表格 - Excel网格风格 ========== */
+/* ========== 表格 - Excel网格风格 ========== */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #d0d5dd;
+}
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    table-layout: auto;
+}
+.data-table th,
+.data-table td {
+    padding: 0;
+    height: 36px;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid #d1d5db;
+}
+.data-table th {
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.data-table td {
+    background: #fff;
+}
+.data-table tbody tr:hover td {
+    background: #f9fafb;
+}
+.hide-col {
+    display: none;
+}
+.col-index {
+    color: #9ca3af;
+    width: 1%;
+    white-space: nowrap;
+    padding: 0 8px !important;
+}
+.col-sn {
+    font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    padding: 0 12px !important;
+    min-width: 120px;
+}
+
+/* 编辑按钮 - 填满整个格子 */
+.edit-btn {
+    display: block;
+    width: 100%;
+    height: 36px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    color: #374151;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    outline: none;
+    white-space: nowrap;
+    line-height: 36px;
+}
+.edit-btn.warning {
+    background: #ec4242;
+    color: #ffffff;
+    font-weight: 600;
+}
+.edit-btn.green {
+    background: rgb(4 227 37);
+    color: #070707;
+    font-weight: 600;
+}
+
+/* 数量显示 - 纯数字 */
+.count-cell {
+    font-weight: 500;
+    color: #374151;
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 0 8px !important;
+}
+/* ========== 滑出面板 ========== */
+.slide-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+    display: none;
+    backdrop-filter: blur(2px);
+}
+.slide-overlay.show {
+    display: block;
+}
+.slide-panel {
+    position: fixed;
+    top: 0;
+    right: -540px;
+    width: 540px;
+    height: 100%;
+    background: #fff;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+    z-index: 1000;
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+.slide-panel.open {
+    right: 0;
+}
+.panel-header {
+    padding: 16px 20px;
+    background: #fafcff;
+    border-bottom: 1px solid #eef2ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.panel-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+.panel-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #94a3b8;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+}
+.panel-close:hover {
+    background: #f1f5f9;
+}
+.panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+.panel-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #eef2ff;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+.btn-primary {
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    padding: 6px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+}
+.btn-primary:hover {
+    background: #2563eb;
+}
+.btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    padding: 6px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+/* 编辑面板内部 */
+.info-card {
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.info-label {
+    font-size: 12px;
+    color: #64748b;
+}
+.info-value {
+    font-family: monospace;
+    font-weight: 600;
+    font-size: 12px;
+}
+.info-badge {
+    font-size: 11px;
+    color: #3b82f6;
+    background: #eff6ff;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+.edit-toolbar-inner {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+}
+.toolbar-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.toolbar-row:last-child {
+    margin-bottom: 0;
+}
+.btn-icon {
+    padding: 4px 10px;
+    font-size: 11px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.btn-icon:hover {
+    background: #f1f5f9;
+}
+.color-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+.color-label {
+    font-size: 11px;
+    color: #64748b;
+}
+.color-option {
+    padding: 2px 8px;
+    font-size: 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+}
+.color-option.default.active {
+    background: #64748b;
+    border-color: #64748b;
+    color: #fff;
+}
+.color-option.green {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #16a34a;
+}
+.color-option.green.active {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
+}
+.batch-textarea {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 11px;
+    font-family: monospace;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    resize: vertical;
+}
+.batch-textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+.sn-header {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.sn-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+.sn-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 4px 8px;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+.sn-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    min-width: 40px;
+}
+.sn-input {
+    flex: 1;
+    padding: 5px 6px;
+    font-size: 11px;
+    font-family: monospace;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    background: #fff;
+}
+.sn-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+.sn-remove {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 14px;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+}
+.sn-remove:hover {
+    background: #fee2e2;
+}
+.warning-text {
+    color: #dc2626;
+    font-size: 11px;
+    margin-left: 6px;
+}
+
+@media (max-width: 900px) {
+    .top-bar { flex-direction: column; align-items: stretch; }
+    .top-bar-left { justify-content: space-between; }
+    .search-wrapper { width: 100%; }
+    .check-row { flex-direction: column; align-items: flex-start; }
+}
+</style>
+
+<div class="page-zoom-wrapper">
+
+    <div class="page-head">
+        <div>
+            <h1>资产管理</h1>
+            <p>服务器硬件配置全览</p>
+        </div>
+    </div>
+
+    <!-- 顶部栏 -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <div class="project-picker">
+                <span class="icon">📂</span>
+                <label>项目</label>
+                <select name="project_id" id="projectSelect">
+                    {% for project in projects %}
+                    <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>
+                        {{ project.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="snSearchInput" class="search-input" placeholder="搜索SN..." autocomplete="off">
+                <button id="clearSearchBtn" class="search-clear">✕</button>
+            </div>
+        </div>
+        <div class="stats-badge">
+            📊 服务器总数 <strong id="serverCount">{{ servers|length }}</strong>
+        </div>
+    </div>
+
+    <!-- 搜索下拉 -->
+    <div id="searchResults" class="search-dropdown"></div>
+
+    <!-- 数量校验卡片 -->
+    <div class="check-card">
+        <div class="check-card-header">
+            <div class="title">
+                <span>🔍</span>
+                <span>数量校验设置</span>
+                <span class="desc">勾选后，SN数量不匹配时显示红色</span>
+                <span class="help-icon" id="helpIcon">?</span>
+            </div>
+        </div>
+        <div class="check-card-body">
+            <div class="check-row">
+                <div class="check-list" id="validatorOptions">
+                    <label><input type="checkbox" value="gpu" data-col="colGpu" checked> GPU SN</label>
+                    <label><input type="checkbox" value="memory" data-col="colMemory" checked> 内存SN</label>
+                    <label><input type="checkbox" value="sys_disk" data-col="colSysDisk" checked> 系统盘SN</label>
+                    <label><input type="checkbox" value="data_disk" data-col="colDataDisk" checked> 数据盘SN</label>
+                    <label><input type="checkbox" value="service_network_card" data-col="colServiceCard" checked> 业务网卡SN</label>
+                    <label><input type="checkbox" value="storage_network_card" data-col="colStorageCard" checked> 存储网卡SN</label>
+                    <label><input type="checkbox" value="compute_network_card" data-col="colComputeCard" checked> 计算网卡SN</label>
+                </div>
+                <div class="btn-group-sm">
+                    <button type="button" class="btn-outline-sm" id="selectAllBtn">✓ 全选</button>
+                    <button type="button" class="btn-outline-sm" id="deselectAllBtn">✗ 取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 表格 -->
+    <div class="table-wrapper">
+        <table class="data-table" id="assetTable">
+            <thead>
+                <tr>
+                    <th class="always-show">#</th>
+                    <th class="always-show">SN</th>
+                    <th id="colGpuCount">GPU数量</th>
+                    <th id="colGpu">GPU SN</th>
+                    <th id="colMemoryCount">内存数量</th>
+                    <th id="colMemory">内存SN</th>
+                    <th id="colSysDiskCount">系统盘数量</th>
+                    <th id="colSysDisk">系统盘SN</th>
+                    <th id="colDataDiskCount">数据盘数量</th>
+                    <th id="colDataDisk">数据盘SN</th>
+                    <th id="colServiceCardCount">业务网卡数量</th>
+                    <th id="colServiceCard">业务网卡SN</th>
+                    <th id="colStorageCardCount">存储网卡数量</th>
+                    <th id="colStorageCard">存储网卡SN</th>
+                    <th id="colComputeCardCount">计算网卡数量</th>
+                    <th id="colComputeCard">计算网卡SN</th>
+{#                    <th class="always-show">备注</th>#}
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% for server in servers %}
+                <tr data-sn="{{ server.sn }}">
+                    <td class="always-show col-index">{{ forloop.counter }}</td>
+                    <td class="always-show col-sn" title="{{ server.sn }}">{{ server.sn }}</td>
+                    <td class="count-cell">{{ server.gpu_count|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                                data-field="gpu_sns"
+                                data-server-id="{{ server.id }}"
+                                data-server-name="{{ server.sn }}"
+                                data-current-value="{% if server.gpu_sns and server.gpu_sns != 'None' %}{{ server.gpu_sns }}{% endif %}"
+                                data-expected-count="{{ server.gpu_count }}"
+                                data-green-status="{% if server.gpu_sns_green %}true{% else %}false{% endif %}">
+                            编辑
+                        </button>
+                    </td>
+                    <td class="count-cell">{{ server.memory_count|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                                data-field="memory_sns"
+                                data-server-id="{{ server.id }}"
+                                data-server-name="{{ server.sn }}"
+                                data-current-value="{% if server.memory_sns and server.memory_sns != 'None' %}{{ server.memory_sns }}{% endif %}"
+                                data-expected-count="{{ server.memory_count }}"
+                                data-green-status="{% if server.memory_sns_green %}true{% else %}false{% endif %}">
+                            编辑
+                        </button>
+                    </td>
+                    <td class="count-cell">{{ server.sys_disk_count|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                                data-field="sys_disk_sns"
+                                data-server-id="{{ server.id }}"
+                                data-server-name="{{ server.sn }}"
+                                data-current-value="{% if server.sys_disk_sns and server.sys_disk_sns != 'None' %}{{ server.sys_disk_sns }}{% endif %}"
+                                data-expected-count="{{ server.sys_disk_count }}"
+                                data-green-status="{% if server.sys_disk_sns_green %}true{% else %}false{% endif %}">
+                            编辑
+                        </button>
+                    </td>
+                    <td class="count-cell">{{ server.data_disk_count|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                                data-field="data_disk_sns"
+                                data-server-id="{{ server.id }}"
+                                data-server-name="{{ server.sn }}"
+                                data-current-value="{% if server.data_disk_sns and server.data_disk_sns != 'None' %}{{ server.data_disk_sns }}{% endif %}"
+                                data-expected-count="{{ server.data_disk_count }}"
+                                data-green-status="{% if server.data_disk_sns_green %}true{% else %}false{% endif %}">
+                            编辑
+                        </button>
+                    </td>
+                    <td class="count-cell">{{ server.service_network_card_count|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                                data-field="service_network_card_sns"
+                                data-server-id="{{ server.id }}"
+                                data-server-name="{{ server.sn }}"
+                                data-current-value="{% if server.service_network_card_sns and server.service_network_card_sns != 'None' %}{{ server.service_network_card_sns }}{% endif %}"
+                                data-expected-count="{{ server.service_network_card_count }}"
+                                data-green-status="{% if server.service_network_card_sns_green %}true{% else %}false{% endif %}">
+                            编辑
+                        </button>
+                    </td>
+                    <td class="count-cell">{{ server.storage_network_card_count|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                                data-field="storage_network_card_sns"
+                                data-server-id="{{ server.id }}"
+                                data-server-name="{{ server.sn }}"
+                                data-current-value="{% if server.storage_network_card_sns and server.storage_network_card_sns != 'None' %}{{ server.storage_network_card_sns }}{% endif %}"
+                                data-expected-count="{{ server.storage_network_card_count }}"
+                                data-green-status="{% if server.storage_network_card_sns_green %}true{% else %}false{% endif %}">
+                            编辑
+                        </button>
+                    </td>
+                    <td class="count-cell">{{ server.compute_network_card_count|default:"-" }}</td>
+                    <td>
+                        <button class="edit-btn"
+                                data-field="compute_network_card_sns"
+                                data-server-id="{{ server.id }}"
+                                data-server-name="{{ server.sn }}"
+                                data-current-value="{% if server.compute_network_card_sns and server.compute_network_card_sns != 'None' %}{{ server.compute_network_card_sns }}{% endif %}"
+                                data-expected-count="{{ server.compute_network_card_count }}"
+                                data-green-status="{% if server.compute_network_card_sns_green %}true{% else %}false{% endif %}">
+                            编辑
+                        </button>
+                    </td>
+{#                    <td class="always-show">{{ server.remark|default:"-" }}</td>#}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="16" style="text-align:center; padding:40px;">暂无服务器数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 右侧滑出面板 -->
+<div class="slide-overlay" id="slidePanelOverlay"></div>
+<div class="slide-panel" id="slidePanel">
+    <div class="panel-header">
+        <h3 id="slidePanelTitle">编辑 SN</h3>
+        <button class="panel-close" id="closeSlidePanel">×</button>
+    </div>
+    <div class="panel-body" id="slidePanelBody"></div>
+    <div class="panel-footer">
+        <button class="btn-secondary" id="cancelBtn">取消</button>
+        <button class="btn-primary" id="saveBtn">保存</button>
+    </div>
+</div>
+
+<script>
+// 所有服务器SN列表
+let allServerSns = [];
+
+// 列映射
+const columnMapping = {
+    'gpu': { snCol: 'colGpu', countCol: 'colGpuCount' },
+    'memory': { snCol: 'colMemory', countCol: 'colMemoryCount' },
+    'sys_disk': { snCol: 'colSysDisk', countCol: 'colSysDiskCount' },
+    'data_disk': { snCol: 'colDataDisk', countCol: 'colDataDiskCount' },
+    'service_network_card': { snCol: 'colServiceCard', countCol: 'colServiceCardCount' },
+    'storage_network_card': { snCol: 'colStorageCard', countCol: 'colStorageCardCount' },
+    'compute_network_card': { snCol: 'colComputeCard', countCol: 'colComputeCardCount' }
+};
+
+const checkboxFields = ['gpu', 'memory', 'sys_disk', 'data_disk', 'service_network_card', 'storage_network_card', 'compute_network_card'];
+
+let currentEditServerId = null;
+let currentEditServerName = null;
+let currentEditField = null;
+let currentEditOriginalValue = '';
+let currentEditExpectedCount = 0;
+let currentEditFieldLabel = '';
+let currentGreenStatus = false;
+let isCountMismatch = false;
+
+const slidePanel = document.getElementById('slidePanel');
+const slidePanelOverlay = document.getElementById('slidePanelOverlay');
+const slidePanelBody = document.getElementById('slidePanelBody');
+const slidePanelTitle = document.getElementById('slidePanelTitle');
+const closeSlidePanelBtn = document.getElementById('closeSlidePanel');
+const cancelBtn = document.getElementById('cancelBtn');
+const saveBtn = document.getElementById('saveBtn');
+
+const fieldNames = {
+    'gpu_sns': 'GPU SN',
+    'memory_sns': '内存SN',
+    'sys_disk_sns': '系统盘SN',
+    'data_disk_sns': '数据盘SN',
+    'service_network_card_sns': '业务网卡SN',
+    'storage_network_card_sns': '存储网卡SN',
+    'compute_network_card_sns': '计算网卡SN'
+};
+
+// ========== 帮助说明弹窗 ==========
+function showHelpModal() {
+    const modalHtml = `
+        <div id="helpModal" class="help-modal">
+            <div class="help-modal-content">
+                <div class="help-modal-header">
+                    <h4>📋 校验说明</h4>
+                    <button class="help-modal-close" onclick="closeHelpModal()">×</button>
+                </div>
+                <div class="help-modal-body">
+                    <p><strong>🔍 数量校验功能</strong></p>
+                    <ul>
+                        <li><strong style="color:#dc2626;">红色按钮</strong>：表示当前SN数量与期望数量不匹配</li>
+                        <li><strong style="color:#16a34a;">绿色按钮</strong>：手动标记为已完成/正常状态,若前期SN混乱，在后期运维阶段，维修时搜集信息，来标记本条SN确认无误</li>
+                        <li><strong>灰色按钮</strong>：默认状态，数量匹配且未标记</li>
+                    </ul>
+                    <p><strong>📌 使用说明</strong></p>
+                    <ul>
+                        <li>勾选需要校验的列，该列SN数量不匹配时会显示红色按钮</li>
+                        <li>取消勾选后，该列不再进行数量校验</li>
+                        <li>点击"编辑"按钮可以修改SN列表，且同步到对应项目的服务器数据</li>
+                        <li>批量粘贴支持空格、逗号、换行分隔，自动去重</li>
+                        <li>SN列表中的重复项会被标红提示</li>
+                    </ul>
+                    <div class="help-tip">
+                        💡 提示：数量不匹配时无法设置绿色标记，请先调整SN数量
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = document.getElementById('helpModal');
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeHelpModal();
+    });
+}
+
+function closeHelpModal() {
+    const modal = document.getElementById('helpModal');
+    if (modal) modal.remove();
+}
+
+// 绑定帮助按钮
+document.getElementById('helpIcon')?.addEventListener('click', showHelpModal);
+
+// ========== 搜索功能 ==========
+function initSearchData() {
+    const rows = document.querySelectorAll('#tableBody tr');
+    allServerSns = [];
+    rows.forEach(row => {
+        const snCell = row.querySelector('td:nth-child(2)');
+        if (snCell && row.style.display !== 'none') {
+            allServerSns.push(snCell.textContent.trim());
+        }
+    });
+}
+
+function highlightText(text, keyword) {
+    if (!keyword) return text;
+    const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    return text.replace(regex, '<span class="highlight">$1</span>');
+}
+
+function updateSearchPosition() {
+    const input = document.getElementById('snSearchInput');
+    const dropdown = document.getElementById('searchResults');
+    if (input && dropdown) {
+        const rect = input.getBoundingClientRect();
+        dropdown.style.position = 'fixed';
+        dropdown.style.top = (rect.bottom + 4) + 'px';
+        dropdown.style.left = rect.left + 'px';
+        dropdown.style.width = rect.width + 'px';
+    }
+}
+
+function performSearch(keyword) {
+    const dropdown = document.getElementById('searchResults');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    updateSearchPosition();
+    if (!keyword || keyword.trim() === '') {
+        dropdown.classList.remove('show');
+        clearBtn.style.display = 'none';
+        document.querySelectorAll('#tableBody tr').forEach(row => row.style.display = '');
+        updateServerCount();
+        return;
+    }
+    clearBtn.style.display = 'flex';
+    const lowerKeyword = keyword.toLowerCase().trim();
+    const matched = allServerSns.filter(sn => sn.toLowerCase().includes(lowerKeyword));
+    if (matched.length === 0) {
+        dropdown.innerHTML = '<div class="dropdown-empty">未找到匹配的SN</div>';
+        dropdown.classList.add('show');
+    } else {
+        dropdown.innerHTML = matched.map(sn => `<div class="dropdown-item" data-sn="${sn}">${highlightText(sn, keyword)}</div>`).join('');
+        dropdown.classList.add('show');
+        document.querySelectorAll('.dropdown-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const selected = item.getAttribute('data-sn');
+                document.getElementById('snSearchInput').value = selected;
+                dropdown.classList.remove('show');
+                filterTable(selected);
+            });
+        });
+    }
+}
+
+function filterTable(sn) {
+    const rows = document.querySelectorAll('#tableBody tr');
+    let visible = 0;
+    rows.forEach(row => {
+        const snCell = row.querySelector('td:nth-child(2)');
+        if (snCell) {
+            if (!sn || snCell.textContent.trim() === sn) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    });
+    updateServerCount(visible);
+    setTimeout(() => initSearchData(), 100);
+}
+
+function updateServerCount(count) {
+    const span = document.getElementById('serverCount');
+    if (span) span.textContent = count !== undefined ? count : document.querySelectorAll('#tableBody tr:not([style*="display: none"])').length;
+}
+
+function clearSearch() {
+    const input = document.getElementById('snSearchInput');
+    const dropdown = document.getElementById('searchResults');
+    input.value = '';
+    dropdown.classList.remove('show');
+    filterTable(null);
+}
+
+// ========== 列控制 ==========
+function hideColumn(id) {
+    const th = document.getElementById(id);
+    if (th) {
+        th.classList.add('hide-col');
+        const idx = Array.from(th.parentNode.children).indexOf(th);
+        document.querySelectorAll('#tableBody tr').forEach(row => {
+            const td = row.children[idx];
+            if (td) td.classList.add('hide-col');
+        });
+    }
+}
+
+function showColumn(id) {
+    const th = document.getElementById(id);
+    if (th) {
+        th.classList.remove('hide-col');
+        const idx = Array.from(th.parentNode.children).indexOf(th);
+        document.querySelectorAll('#tableBody tr').forEach(row => {
+            const td = row.children[idx];
+            if (td) td.classList.remove('hide-col');
+        });
+    }
+}
+
+function updateColumns() {
+    checkboxFields.forEach(field => {
+        const cb = document.querySelector(`#validatorOptions input[value="${field}"]`);
+        const cols = columnMapping[field];
+        if (cb && cols) {
+            if (cb.checked) {
+                showColumn(cols.snCol);
+                showColumn(cols.countCol);
+            } else {
+                hideColumn(cols.snCol);
+                hideColumn(cols.countCol);
+            }
+        }
+    });
+}
+
+// ========== 面板 ==========
+function openPanel() {
+    slidePanel.classList.add('open');
+    slidePanelOverlay.classList.add('show');
+}
+
+function closePanel() {
+    slidePanel.classList.remove('open');
+    slidePanelOverlay.classList.remove('show');
+}
+
+// ========== SN编辑 ==========
+function getSnList() {
+    const inputs = document.querySelectorAll('.sn-input');
+    const values = [], seen = new Set();
+    inputs.forEach(input => {
+        const val = input.value.trim();
+        if (val && !seen.has(val)) {
+            seen.add(val);
+            values.push(val);
+        }
+    });
+    return values;
+}
+
+function getRawSnList() {
+    const inputs = document.querySelectorAll('.sn-input');
+    const values = [];
+    inputs.forEach(input => {
+        const val = input.value.trim();
+        if (val) values.push(val);
+    });
+    return values;
+}
+
+function hasDuplicate() {
+    const inputs = document.querySelectorAll('.sn-input');
+    const seen = new Set();
+    for (let input of inputs) {
+        const val = input.value.trim();
+        if (val && seen.has(val)) return true;
+        if (val) seen.add(val);
+    }
+    return false;
+}
+
+function highlightDuplicates() {
+    const inputs = document.querySelectorAll('.sn-input');
+    const seen = new Map();
+    inputs.forEach(input => {
+        const val = input.value.trim();
+        if (val) {
+            if (!seen.has(val)) seen.set(val, []);
+            seen.get(val).push(input);
+        }
+    });
+    let hasDuplicate = false;
+    for (let [val, positions] of seen.entries()) {
+        if (positions.length > 1) {
+            hasDuplicate = true;
+            positions.forEach(input => {
+                input.style.borderColor = '#dc2626';
+                input.style.backgroundColor = '#fef2f2';
+            });
+        } else {
+            positions.forEach(input => {
+                input.style.borderColor = '#e2e8f0';
+                input.style.backgroundColor = '#fff';
+            });
+        }
+    }
+    return hasDuplicate;
+}
+
+function updateSnCount() {
+    const list = getSnList();
+    const rawList = getRawSnList();
+    const actual = list.length;
+    const rawActual = rawList.length;
+    const hasDup = hasDuplicate();
+    const header = document.querySelector('.sn-header');
+    const warningSpan = document.getElementById('snListWarning');
+    isCountMismatch = (actual !== currentEditExpectedCount);
+    if (header) {
+        let warn = '';
+        if (isCountMismatch) warn = `⚠ 数量不匹配 (去重后:${actual}/${currentEditExpectedCount})`;
+        else if (hasDup) warn = `⚠ 存在重复的SN`;
+        if (warningSpan) warningSpan.innerHTML = warn;
+        header.innerHTML = `SN 列表（去重后 ${actual} / ${currentEditExpectedCount} 个，原始 ${rawActual} 个）`;
+        if (warn) {
+            const existing = header.querySelector('.warning-text');
+            if (!existing) {
+                const span = document.createElement('span');
+                span.className = 'warning-text';
+                span.innerHTML = warn;
+                header.appendChild(span);
+            } else {
+                existing.innerHTML = warn;
+            }
+        }
+    }
+    updateColorState();
+    highlightDuplicates();
+}
+
+function updateColorState() {
+    const green = document.getElementById('greenStatusBtn');
+    const def = document.getElementById('defaultStatusBtn');
+    if (isCountMismatch) {
+        if (green) { green.disabled = true; green.style.opacity = '0.5'; }
+        if (def) { def.disabled = false; def.style.opacity = '1'; }
+        if (currentGreenStatus) currentGreenStatus = false;
+        if (def && !def.classList.contains('active')) def.classList.add('active');
+        if (green && green.classList.contains('active')) green.classList.remove('active');
+    } else {
+        if (green) { green.disabled = false; green.style.opacity = '1'; }
+        if (def) { def.disabled = false; def.style.opacity = '1'; }
+        if (def) currentGreenStatus ? def.classList.remove('active') : def.classList.add('active');
+        if (green) currentGreenStatus ? green.classList.add('active') : green.classList.remove('active');
+    }
+}
+
+function parseSn(text) {
+    const sns = text.split(/[\s,;、\n\r\t]+/).filter(s => s.trim() !== '');
+    const seen = new Set();
+    return sns.filter(s => { const t = s.trim(); if (!seen.has(t)) { seen.add(t); return true; } return false; });
+}
+
+function showDiff(added, removed, duplicate, total, expected, isOverLimit, overCount) {
+    return new Promise((resolve) => {
+        const modalHtml = `
+            <div id="diffModal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:center;justify-content:center;">
+                <div style="background:#fff;border-radius:16px;width:520px;max-width:90%;max-height:80%;overflow:hidden;display:flex;flex-direction:column;">
+                    <div style="padding:16px 20px;border-bottom:1px solid #eef2ff;display:flex;justify-content:space-between;">
+                        <h3 style="margin:0;font-size:16px;">📋 智能合并预览</h3>
+                        <button id="closeDiffModal" style="background:none;border:none;font-size:24px;cursor:pointer;">×</button>
+                    </div>
+                    <div style="flex:1;overflow-y:auto;padding:20px;">
+                        <div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:12px;">
+                            <div style="font-weight:600;margin-bottom:8px;">📊 变更统计</div>
+                            <div style="display:flex;gap:20px;flex-wrap:wrap;">
+                                <div style="color:#16a34a;">✅ 新增: ${added.length} 个</div>
+                                <div style="color:#ef4444;">❌ 移除: ${removed.length} 个</div>
+                                <div style="color:#f59e0b;">🔄 重复: ${duplicate} 个</div>
+                            </div>
+                            <div style="margin-top:8px;color:#64748b;">总计: ${total} 个SN，期望: ${expected} 个</div>
+                            ${isOverLimit ? `<div style="margin-top:8px;color:#dc2626;font-weight:500;">⚠️ 超出 ${overCount} 个SN，将截断至期望数量</div>` : ''}
+                            ${total < expected ? `<div style="margin-top:8px;color:#f59e0b;">⚠️ 不足 ${expected - total} 个SN，将补充空位</div>` : ''}
+                        </div>
+                        ${added.length > 0 ? `<div style="margin-bottom:16px;"><div style="font-weight:600;margin-bottom:8px;color:#16a34a;">➕ 新增的SN</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${added.map(s => `<span style="background:#dcfce7;padding:2px 10px;border-radius:6px;font-family:monospace;">${escapeHtml(s)}</span>`).join('')}</div></div>` : ''}
+                        ${removed.length > 0 ? `<div style="margin-bottom:16px;"><div style="font-weight:600;margin-bottom:8px;color:#ef4444;">❌ 将被移除的SN</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${removed.map(s => `<span style="background:#fee2e2;padding:2px 10px;border-radius:6px;font-family:monospace;">${escapeHtml(s)}</span>`).join('')}</div></div>` : ''}
+                    </div>
+                    <div style="padding:16px 20px;border-top:1px solid #eef2ff;display:flex;gap:12px;justify-content:flex-end;">
+                        <button id="cancelDiffBtn" class="btn-secondary">取消</button>
+                        <button id="confirmDiffBtn" class="btn-primary">确认合并</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        const modal = document.getElementById('diffModal');
+        const close = () => { modal.remove(); resolve(false); };
+        const confirm = () => { modal.remove(); resolve(true); };
+        document.getElementById('closeDiffModal')?.addEventListener('click', close);
+        document.getElementById('cancelDiffBtn')?.addEventListener('click', close);
+        document.getElementById('confirmDiffBtn')?.addEventListener('click', confirm);
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    });
+}
+
+async function batchMerge() {
+    const text = document.getElementById('batchPasteTextarea').value;
+    if (!text.trim()) { showToast('请先粘贴要合并的SN'); return; }
+    const newSns = parseSn(text);
+    if (newSns.length === 0) { showToast('未能识别到有效的SN'); return; }
+
+    const currentInputs = document.querySelectorAll('.sn-input');
+    const current = [];
+    currentInputs.forEach(input => { const v = input.value.trim(); if (v) current.push(v); });
+    const currentSet = new Set(current);
+    const newSet = new Set(newSns);
+
+    const added = newSns.filter(s => !currentSet.has(s));
+    const removed = current.filter(s => !newSet.has(s));
+    const duplicate = newSns.length - added.length;
+    const total = newSns.length;
+    const isOverLimit = total > currentEditExpectedCount;
+    const overCount = total - currentEditExpectedCount;
+
+    const confirmed = await showDiff(added, removed, duplicate, total, currentEditExpectedCount, isOverLimit, overCount);
+    if (!confirmed) return;
+
+    const container = document.getElementById('snListContainer');
+    while (container.firstChild) container.removeChild(container.firstChild);
+
+    let finalSns = newSns.slice(0, currentEditExpectedCount);
+
+    finalSns.forEach((sn, idx) => {
+        container.insertAdjacentHTML('beforeend', `<div class="sn-item"><span class="sn-label">SN${idx+1}:</span><input type="text" class="sn-input" value="${escapeHtml(sn)}" placeholder="请输入SN" data-index="${idx}"><button class="sn-remove" data-index="${idx}">✕</button></div>`);
+    });
+
+    for (let i = finalSns.length; i < currentEditExpectedCount; i++) {
+        container.insertAdjacentHTML('beforeend', `<div class="sn-item"><span class="sn-label">SN${i+1}:</span><input type="text" class="sn-input" placeholder="请输入SN" data-index="${i}"><button class="sn-remove" data-index="${i}">✕</button></div>`);
+    }
+
+    bindEvents();
+    renumber();
+    updateSnCount();
+    document.getElementById('batchPasteTextarea').value = '';
+
+    let message = `合并完成`;
+    if (added.length > 0) message += `：新增 ${added.length} 个`;
+    if (removed.length > 0) message += `，移除 ${removed.length} 个`;
+    if (duplicate > 0) message += `，跳过 ${duplicate} 个重复`;
+    if (isOverLimit) message += `，截断 ${overCount} 个超出部分`;
+    showToast(message);
+}
+
+function bindEvents() {
+    document.querySelectorAll('.sn-remove').forEach(btn => {
+        btn.removeEventListener('click', handleRemove);
+        btn.addEventListener('click', handleRemove);
+    });
+    document.querySelectorAll('.sn-input').forEach(input => {
+        input.removeEventListener('input', updateSnCount);
+        input.addEventListener('input', updateSnCount);
+    });
+}
+
+function handleRemove(e) { removeItem(parseInt(this.getAttribute('data-index'))); }
+
+function addItem() {
+    const container = document.getElementById('snListContainer');
+    if (!container) return;
+    const current = document.querySelectorAll('.sn-item').length;
+    if (current >= currentEditExpectedCount) { showToast(`已达到期望数量 ${currentEditExpectedCount}`); return; }
+    container.insertAdjacentHTML('afterbegin', `<div class="sn-item"><span class="sn-label">SN1:</span><input type="text" class="sn-input" placeholder="请输入SN" data-index="0"><button class="sn-remove" data-index="0">✕</button></div>`);
+    bindEvents();
+    renumber();
+    updateSnCount();
+}
+
+function removeItem(idx) {
+    const items = document.querySelectorAll('.sn-item');
+    if (items[idx]) { items[idx].remove(); renumber(); updateSnCount(); }
+}
+
+function renumber() {
+    const items = document.querySelectorAll('.sn-item');
+    items.forEach((item, newIdx) => {
+        const label = item.querySelector('.sn-label');
+        if (label) label.textContent = `SN${newIdx + 1}:`;
+        const btn = item.querySelector('.sn-remove');
+        if (btn) btn.setAttribute('data-index', newIdx);
+        const input = item.querySelector('.sn-input');
+        if (input) input.setAttribute('data-index', newIdx);
+    });
+}
+
+function setGreen(active) {
+    if (isCountMismatch) { showToast('数量不匹配时无法设置绿色标记'); return; }
+    currentGreenStatus = active;
+    const green = document.getElementById('greenStatusBtn');
+    const def = document.getElementById('defaultStatusBtn');
+    if (active) { if (green) green.classList.add('active'); if (def) def.classList.remove('active'); }
+    else { if (green) green.classList.remove('active'); if (def) def.classList.add('active'); }
+}
+
+function renderEdit() {
+    let list = [];
+    if (currentEditOriginalValue && currentEditOriginalValue !== 'None' && currentEditOriginalValue !== 'null') {
+        list = currentEditOriginalValue.trim().split(/\s+/);
+    }
+
+    // 显示所有SN（不截断）
+    while (list.length < currentEditExpectedCount) list.push('');
+
+    // 标记超出期望数量的行
+    const isOverLimit = list.length > currentEditExpectedCount;
+    const itemsHtml = list.map((sn, idx) => {
+        const isExtra = isOverLimit && idx >= currentEditExpectedCount;
+        return `<div class="sn-item ${isExtra ? 'sn-item-warning' : ''}" data-extra="${isExtra}">
+            <span class="sn-label">SN${idx+1}:</span>
+            <input type="text" class="sn-input" value="${escapeHtml(sn)}" placeholder="请输入SN" data-index="${idx}">
+            <button class="sn-remove" data-index="${idx}">✕</button>
+        </div>`;
+    }).join('');
+
+    slidePanelBody.innerHTML = `<div>
+        <div class="info-card">
+            <span class="info-label">服务器 SN</span>
+            <span class="info-value">${escapeHtml(currentEditServerName)}</span>
+            <span class="info-badge">期望: ${currentEditExpectedCount} 个</span>
+        </div>
+        ${isOverLimit ? `<div class="warning-banner" style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px; margin-bottom:16px; color:#dc2626;">
+            ⚠️ 当前有 ${list.length} 个SN，超过期望数量 ${currentEditExpectedCount} 个！请删除多余的行后再保存。
+        </div>` : ''}
+        <div class="edit-toolbar-inner">
+            <div class="toolbar-row">
+                <div class="color-group">
+                    <span class="color-label">标记</span>
+                    <button id="defaultStatusBtn" class="color-option default ${!currentGreenStatus ? 'active' : ''}">默认</button>
+                    <button id="greenStatusBtn" class="color-option green ${currentGreenStatus ? 'active' : ''}">绿色</button>
+                </div>
+            </div>
+            <div class="toolbar-row">
+                <button id="addSnBtn" class="btn-icon">+ 添加 SN</button>
+            </div>
+            <div class="toolbar-row">
+                <textarea id="batchPasteTextarea" class="batch-textarea" rows="2" placeholder="批量粘贴SN（支持空格、逗号、换行分隔，自动去重）"></textarea>
+                <button id="batchAddBtn" class="btn-icon batch-btn">智能合并</button>
+            </div>
+        </div>
+        <div class="sn-header">SN 列表（共 ${list.filter(s => s).length} / ${currentEditExpectedCount} 个）<span id="snListWarning" class="warning-text"></span></div>
+        <div id="snListContainer" class="sn-list">${itemsHtml}</div>
+    </div>`;
+
+    bindEvents();
+    document.getElementById('addSnBtn')?.addEventListener('click', addItem);
+    document.getElementById('batchAddBtn')?.addEventListener('click', batchMerge);
+    document.getElementById('greenStatusBtn')?.addEventListener('click', () => setGreen(true));
+    document.getElementById('defaultStatusBtn')?.addEventListener('click', () => setGreen(false));
+
+    // 高亮超出行
+    if (isOverLimit) {
+        document.querySelectorAll('.sn-item-warning').forEach(item => {
+            item.style.border = '1px solid #dc2626';
+            item.style.backgroundColor = '#fef2f2';
+        });
+    }
+    updateSnCount();
+}
+
+function editSN(id, name, field, value, expected, green) {
+    currentEditServerId = id;
+    currentEditServerName = name;
+    currentEditField = field;
+    currentEditOriginalValue = (value && value !== 'None' && value !== 'null') ? value : '';
+    currentEditExpectedCount = expected || 0;
+    currentEditFieldLabel = fieldNames[field] || field;
+    currentGreenStatus = green === true;
+    isCountMismatch = false;
+    slidePanelTitle.innerHTML = `编辑 ${currentEditFieldLabel}`;
+    renderEdit();
+    openPanel();
+}
+
+function showToast(msg) {
+    let toast = document.getElementById('snToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'snToast';
+        toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;z-index:1001;opacity:0;transition:opacity 0.3s;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    setTimeout(() => toast.style.opacity = '0', 2000);
+}
+
+async function saveEdit() {
+    // 检查是否有超过期望数量的行
+    const totalRows = document.querySelectorAll('.sn-item').length;
+    if (totalRows > currentEditExpectedCount) {
+        alert(`当前有 ${totalRows} 个SN，超过期望数量 ${currentEditExpectedCount} 个！请删除多余的行后再保存。`);
+        return;
+    }
+
+    if (hasDuplicate()) {
+        alert('存在重复的SN，请先处理重复项后再保存');
+        return;
+    }
+
+    const list = getSnList();
+    const actual = list.length;
+    const newValue = list.join(' ');
+    let finalGreen = currentGreenStatus;
+
+    if (actual !== currentEditExpectedCount) {
+        finalGreen = false;
+        if (!confirm(`当前有 ${actual} 个SN，期望 ${currentEditExpectedCount} 个。数量不一致，绿色标记将被清除。是否继续？`)) return;
+    }
+
+    try {
+        const res = await fetch(`/pm/api/server/${currentEditServerId}/update-sn/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({ field: currentEditField, value: newValue, green_status: finalGreen })
+        });
+        const data = await res.json();
+        if (data.success) { closePanel(); location.reload(); }
+        else alert('更新失败: ' + data.error);
+    } catch(e) { alert('请求失败'); }
+}
+function escapeHtml(t) { if (!t) return ''; return t.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+
+function getCookie(n) {
+    let v = null;
+    if (document.cookie) {
+        const cookies = document.cookie.split(';');
+        for (let c of cookies) {
+            c = c.trim();
+            if (c.startsWith(n + '=')) { v = decodeURIComponent(c.substring(n.length + 1)); break; }
+        }
+    }
+    return v;
+}
+
+function updateButtonColors() {
+    const checked = Array.from(document.querySelectorAll('#validatorOptions input:checked')).map(cb => cb.value);
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+        const field = btn.getAttribute('data-field');
+        const prefix = field.replace('_sns', '');
+        const expected = parseInt(btn.getAttribute('data-expected-count'));
+        let val = btn.getAttribute('data-current-value') || '';
+        const green = btn.getAttribute('data-green-status') === 'true';
+        if (val === 'None' || val === 'null') val = '';
+        const actual = val.trim() === '' ? 0 : val.trim().split(/\s+/).length;
+        const mismatch = checked.includes(prefix) && actual !== expected;
+        btn.classList.remove('warning', 'green');
+        if (mismatch) {
+            btn.classList.add('warning');
+            btn.textContent = '编辑';
+        } else if (green && actual === expected) {
+            btn.classList.add('green');
+            btn.textContent = '编辑';
+        } else {
+            btn.textContent = '编辑';
+        }
+    });
+}
+
+function bindEdits() {
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.removeEventListener('click', handleEdit);
+        btn.addEventListener('click', handleEdit);
+    });
+}
+
+function handleEdit(e) {
+    const btn = e.currentTarget;
+    let val = btn.getAttribute('data-current-value') || '';
+    if (val === 'None' || val === 'null') val = '';
+    editSN(btn.getAttribute('data-server-id'), btn.getAttribute('data-server-name'), btn.getAttribute('data-field'), val, parseInt(btn.getAttribute('data-expected-count')), btn.getAttribute('data-green-status') === 'true');
+}
+
+function bindChecks() {
+    document.querySelectorAll('#validatorOptions input').forEach(cb => {
+        cb.removeEventListener('change', handleCheck);
+        cb.addEventListener('change', handleCheck);
+    });
+    document.getElementById('selectAllBtn')?.addEventListener('click', selectAll);
+    document.getElementById('deselectAllBtn')?.addEventListener('click', deselectAll);
+}
+
+async function handleCheck() {
+    updateButtonColors();
+    updateColumns();
+    await saveState();
+}
+
+async function selectAll() {
+    document.querySelectorAll('#validatorOptions input').forEach(cb => cb.checked = true);
+    updateButtonColors();
+    updateColumns();
+    await saveState();
+}
+
+async function deselectAll() {
+    document.querySelectorAll('#validatorOptions input').forEach(cb => cb.checked = false);
+    updateButtonColors();
+    updateColumns();
+    await saveState();
+}
+
+async function saveState() {
+    const pid = getCurrentProjectId();
+    if (!pid) return;
+    const states = {};
+    checkboxFields.forEach(f => { const cb = document.querySelector(`#validatorOptions input[value="${f}"]`); if (cb) states[f] = cb.checked; });
+    try {
+        await fetch('/pm/api/save-checkbox-state/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({ project_id: pid, states: states })
+        });
+    } catch(e) { console.error(e); }
+}
+
+async function loadState() {
+    const pid = getCurrentProjectId();
+    if (!pid) return null;
+    try {
+        const res = await fetch(`/pm/api/load-checkbox-state/${pid}/`, { headers: { 'X-CSRFToken': getCookie('csrftoken') } });
+        const data = await res.json();
+        return data.success && data.states ? data.states : null;
+    } catch(e) { return null; }
+}
+
+function applyState(s) {
+    if (!s) return;
+    checkboxFields.forEach(f => {
+        const cb = document.querySelector(`#validatorOptions input[value="${f}"]`);
+        if (cb && s.hasOwnProperty(f)) cb.checked = s[f];
+    });
+}
+
+function setDefaultState() {
+    checkboxFields.forEach(f => { const cb = document.querySelector(`#validatorOptions input[value="${f}"]`); if (cb) cb.checked = true; });
+}
+
+function getCurrentProjectId() { return document.getElementById('projectSelect')?.value; }
+
+async function init() {
+    initSearchData();
+    const saved = await loadState();
+    if (saved) applyState(saved);
+    else setDefaultState();
+    updateColumns();
+    bindEdits();
+    bindChecks();
+    updateButtonColors();
+    await saveState();
+
+    const input = document.getElementById('snSearchInput');
+    const clear = document.getElementById('clearSearchBtn');
+    input?.addEventListener('input', (e) => performSearch(e.target.value));
+    input?.addEventListener('focus', () => { updateSearchPosition(); if (input.value.trim()) performSearch(input.value); });
+    clear?.addEventListener('click', clearSearch);
+    window.addEventListener('scroll', updateSearchPosition);
+    window.addEventListener('resize', updateSearchPosition);
+    document.addEventListener('click', (e) => {
+        const dd = document.getElementById('searchResults');
+        if (!input?.contains(e.target) && !dd?.contains(e.target)) dd?.classList.remove('show');
+    });
+}
+
+const projectSelect = document.getElementById('projectSelect');
+if (projectSelect) projectSelect.addEventListener('change', () => window.location.href = `?project_id=${projectSelect.value}`);
+
+closeSlidePanelBtn?.addEventListener('click', closePanel);
+slidePanelOverlay?.addEventListener('click', closePanel);
+cancelBtn?.addEventListener('click', closePanel);
+saveBtn?.addEventListener('click', saveEdit);
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+{% endblock %}

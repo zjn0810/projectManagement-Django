@@ -164,7 +164,7 @@ EMAIL_HOST_USER = "2443464529@qq.com"
 
 EMAIL_HOST_PASSWORD = "yfhnjdhfzwyfecjc"
 
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = "项目交付管理平台 <2443464529@qq.com>" 
 
 REPAIR_NOTIFY_EMAILS = [
     "zhangjiannan@bjuci.com.cn",
@@ -174,10 +174,10 @@ REPAIR_NOTIFY_EMAILS = [
 
 
 # 1. Session过期时间（单位秒）
-SESSION_COOKIE_AGE = 60 * 120   # 30分钟
+#SESSION_COOKIE_AGE = 60 * 120   # 30分钟
 
 # 2. 浏览器关闭即失效（可选）
-SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+#SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 # 3. 每次请求刷新 session 过期时间（滑动过期）
-SESSION_SAVE_EVERY_REQUEST = True
+#SESSION_SAVE_EVERY_REQUEST = True
