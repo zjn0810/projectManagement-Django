@@ -106,3 +106,47 @@ latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, 
 latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
 CommandError: line 3465: invalid literal for int() with base 10: '-'
 latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3466: invalid literal for int() with base 10: '-'
+CommandError: line 3466: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=0, insert=0, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3467: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: IncompleteRead(0 bytes read, 492576 more expected)
+CommandError: line 3468: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3469: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3470: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3471: invalid literal for int() with base 10: '-'
+CommandError: line 3471: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3472: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: IncompleteRead(0 bytes read, 493237 more expected)
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3473: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+CommandError: line 3474: invalid literal for int() with base 10: '-'
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=1, update=0, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0
+latest sync from https://data.17500.cn/ssq_asc.txt; rows=1, insert=0, update=1, parse_errors=0

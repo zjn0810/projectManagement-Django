@@ -5,6 +5,7 @@ class LoginRequiredMiddleware:
             "/login/",
             "/admin/",
             "/static/",
+            "/portfolio/",
         ]
 
     def __call__(self, request):

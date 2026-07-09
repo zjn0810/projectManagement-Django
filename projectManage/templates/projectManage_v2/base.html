@@ -504,15 +504,27 @@
     </nav>
 
     {% if user.is_authenticated %}
-    <div class="sidebar-user-footer">
-        <span class="sidebar-username" title="{{ user.get_username }}">
-            👤 {{ user.get_username }}
-        </span>
-        <a href="#"
-           class="sidebar-logout-link"
-           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-            退出
-        </a>
+    <!-- 修改此处的包裹容器，改用 flex-direction: column 让其支持多行排列 -->
+    <div class="sidebar-user-footer" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 20px;">
+        <!-- 第一行：保留原有的用户名和退出 -->
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 12px;">
+            <span class="sidebar-username" title="{{ user.get_username }}">
+                👤 {{ user.get_username }}
+            </span>
+            <a href="#"
+               class="sidebar-logout-link"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                退出
+            </a>
+        </div>
+
+        <!-- 第二行：新增的备案号（紧跟在用户名下方） -->
+        <div style="font-size: 11px; color: #64748b; text-align: left; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.04);">
+            <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none; transition: color 0.2s;">
+                京ICP备2026036817号-1
+            </a>
+        </div>
+
         <form id="logout-form"
               action="{% url 'logout' %}"
               method="post"

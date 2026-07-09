@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ detail.title }} - zhangjiannan</title>
+    <link rel="stylesheet" href="{% static 'portfolio/css/index.css' %}">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="{% url 'portfolio:index' %}" aria-label="返回首页">
+        <span class="brand-mark"></span>
+        <span>zhangjiannan</span>
+      </a>
+      <nav class="nav" aria-label="主要导航">
+        <a href="{% url 'portfolio:index' %}#cases">项目案例</a>
+        <a href="{% url 'portfolio:index' %}#capability">能力矩阵</a>
+        <a href="{% url 'portfolio:index' %}#delivery">交付流程</a>
+        <a href="{% url 'portfolio:index' %}#contact">联系</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="detail-hero">
+        <p class="eyebrow">{{ detail.category }}</p>
+        <h1>{{ detail.title }}</h1>
+        <p class="lead">{{ detail.summary }}</p>
+        <a class="button secondary" href="{% url 'portfolio:index' %}">返回首页</a>
+      </section>
+
+      <section class="detail-body">
+        <div class="detail-panel">
+          <span class="detail-slug">{{ detail.slug }}</span>
+          {% for section in detail.sections %}
+            <p>{{ section }}</p>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -701,16 +701,17 @@ td.fault-cell {
         <div class="table-responsive">
             <table id="repairTable">
                 <colgroup>
-                    <col style="width: 12%;">  <!-- SN -->
-                    <col style="width: 6%;">   <!-- 供应商 - 收窄 -->
-                    <col style="width: 11%;">  <!-- 项目 -->
-                    <col style="width: 9%;">   <!-- 报修时间 -->
-                    <col style="width: 14%;">  <!-- 故障现象 -->
+                    <col style="width: 11%;">  <!-- SN -->
+                    <col style="width: 6%;">   <!-- 供应商 -->
+                    <col style="width: 10%;">  <!-- 项目 -->
+                    <col style="width: 8%;">   <!-- 报修时间 -->
+                    <col style="width: 13%;">  <!-- 故障现象 -->
                     <col style="width: 8%;">   <!-- 维修状态 -->
-                    <col style="width: 6%;">   <!-- 返厂 -->
+                    <col style="width: 5%;">   <!-- 返厂 -->
                     <col style="width: 7%;">   <!-- 返厂状态 -->
-                    <col style="width: 9%;">   <!-- 维修完成时间 -->
-                    <col style="width: 8%;">   <!-- 维修主体 -->
+                    <col style="width: 8%;">   <!-- 返回时间 -->
+                    <col style="width: 8%;">   <!-- 维修完成时间 -->
+                    <col style="width: 7%;">   <!-- 维修主体 -->
                     <col style="width: 4%;">   <!-- 详情 -->
                     <col style="width: 3%;">   <!-- 截图 -->
                     <col style="width: 3%;">   <!-- 日志 -->
@@ -718,7 +719,7 @@ td.fault-cell {
                 <thead>
                     <tr>
                         <th>SN</th><th>供应商</th><th>项目</th><th>报修时间</th>
-                        <th>故障现象</th><th>维修状态</th><th>返厂</th><th>返厂状态</th>
+                        <th>故障现象</th><th>维修状态</th><th>返厂</th><th>返厂状态</th><th>返回时间</th>
                         <th>维修完成时间</th><th>维修主体</th><th style="text-align: center;">详情</th><th style="text-align: center;">截图</th><th style="text-align: center;">日志</th>
                     </tr>
                 </thead>
@@ -744,6 +745,13 @@ td.fault-cell {
                                 {% if record.return_status %}🚚 已寄出{% else %}📦 未寄出{% endif %}
                             {% else %}
                                 -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if record.return_time == NULL  %}
+                                -
+                            {% else %}
+                                {{ record.return_time|date:"Y-m-d"}}
                             {% endif %}
                         </td>
                         <td>{{ record.repair_finish_time|date:"Y-m-d"|default:"-" }}</td>

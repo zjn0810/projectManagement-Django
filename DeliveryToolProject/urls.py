@@ -44,6 +44,7 @@ urlpatterns = [
     path("lottery/", include("lottery.urls")),
     path("logtool/", include("logtool.urls")),
     path("pm/", include("projectManage.urls")),
+    path("portfolio/", include("portfolio.urls")),
 
 ]
 

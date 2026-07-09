@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'accounts',
 #    'projectManage',
     'projectManage.apps.ProjectManageConfig',
+    'portfolio.apps.PortfolioConfig',
 ]
 
 MIDDLEWARE = [
